@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOPUS Design Changelog</title>
+<style>
+/* Minimal: white page, near-black type, hairlines, bracketed controls.
+   The opera lives only in small accents: velvet, dimmed gold, dark wood, halogen.
+   Type: Allo (SIL OFL 1.1, assets/fonts). The data block near the end is written by build.py. */
+@font-face {
+  font-family: "Allo";
+  src: url("assets/fonts/AlloVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #171717;
+  --ink-2: #4d4d4d;
+  --faint: #8c8c8c;
+  --line: rgba(23, 23, 23, .09);
+  --fill: #f8f7f4;  /* Current design and How to read: warm paper */
+
+  --velvet: #8e1b2a;
+  --gold: #a8843f;
+  --wood: #5b3a26;
+  --halogen: #e8890c;
+
+  --lane-0: var(--ink);
+  --lane-1: var(--velvet);
+  --lane-2: var(--gold);
+  --lane-3: var(--wood);
+
+  --gutter: 17px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --font: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; overflow-anchor: none; scroll-snap-type: y proximity; scroll-padding-top: var(--top-h, 56px); }  /* the tree resizing corrects the scroll itself (sizeTree), the same in every browser */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variation-settings: "ROND" 30;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--bg); }
+
+.label {
+  font-size: 13px; font-weight: 450; text-transform: uppercase; letter-spacing: .02em; line-height: 1.4;
+}
+.faint { color: var(--faint); }
+
+/* bracketed controls: [ Like this ] */
+.bk {
+  display: inline-flex; align-items: center; gap: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 450; text-transform: uppercase; letter-spacing: .02em; color: var(--ink);
+  white-space: nowrap;
+}
+.bk::before, .bk::after { color: var(--faint); transition: margin .25s var(--ease), color .25s; }
+.bk::before { content: "["; margin-right: .55em; }
+.bk::after { content: "]"; margin-left: .55em; }
+.bk:hover::before { margin-right: .85em; color: var(--ink); }
+.bk:hover::after { margin-left: .85em; color: var(--ink); }
+.bk:disabled { color: var(--line); cursor: default; }
+.bk:disabled::before, .bk:disabled::after { color: var(--line); margin: 0 .55em; }
+.bk:disabled::before { margin-left: 0; } .bk:disabled::after { margin-right: 0; }
+
+/* ── top bar ── */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  padding: var(--gutter);
+  background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px);
+}
+.top .brand { display: inline-flex; gap: .6em; align-items: baseline; }
+.top .brand b { font-weight: 650; }
+.top nav { display: flex; gap: 18px; }
+.top .right { justify-self: end; }
+
+/* ── hero ── */
+.hero { padding: 12vh var(--gutter) 9vh; }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+.eyebrow i { width: 8px; height: 8px; background: var(--velvet); }
+h1 {
+  margin: 0; font-size: clamp(64px, 14vw, 196px); line-height: .86; font-weight: 300; letter-spacing: -.045em;
+  font-variation-settings: "ROND" 30, "opsz" 32;
+}
+.sub { margin: 22px 0 0; font-size: clamp(18px, 2.2vw, 24px); font-weight: 400; letter-spacing: -.01em; }
+.intro { margin: 8px 0 0; max-width: 46ch; color: var(--ink-2); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 40px 0 0; padding: 0; list-style: none; }
+.stats li { white-space: nowrap; }
+.stats li + li::before { content: "/"; margin: 0 .7em; color: var(--line); }
+.stats b { font-weight: 600; font-feature-settings: "tnum"; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .5em; vertical-align: .08em; }
+.d-kept { background: var(--gold); }
+.d-open { background: var(--halogen); }
+.d-superseded { box-shadow: inset 0 0 0 1.5px var(--faint); }
+.d-discarded { box-shadow: inset 0 0 0 1.5px var(--velvet); }
+
+/* ── sections ── */
+section { border-top: 1px solid var(--line); }
+#current, #legend { background: var(--fill); }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--gutter); }
+.sec-head h2 { margin: 0; }
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s var(--ease); }
+section.closed .fold { grid-template-rows: 0fr; }
+.fold > div { overflow: hidden; min-height: 0; }
+.pad { padding: 4px var(--gutter) 28px; }
+
+/* ── horizontal tree ── */
+.tree-wrap { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.tree-canvas { position: relative; min-width: 100%; }
+/* while centred, the tree section fills the screen under the top bar; elsewhere it is a compact, normal section */
+#tree { display: flex; flex-direction: column; transition: min-height .7s var(--ease); }
+#tree.full { min-height: calc(100svh - var(--top-h, 56px)); scroll-snap-align: start; }
+#tree .tree-wrap { flex: 1 0 auto; padding: 24px 0 28px; transition: padding .7s var(--ease); }
+/* full: the tree plus room for a ~400px card sit centred on a desktop screen (--tree-h is set by the script);
+   the tree doesn't move when the card opens under it */
+#tree.full .tree-wrap { padding: max(20px, calc((100svh - var(--top-h, 56px) - 48px - var(--tree-h, 300px) - 28px - 400px) / 2)) 0 20px; }
+.tree-wrap svg { display: block; overflow: visible; }
+.edge { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nd { cursor: pointer; outline: none; }
+.nd .hit { fill: transparent; }
+.nd .m { transition: transform .3s var(--ease); transform-box: fill-box; transform-origin: center; }
+.nd:hover .m, .nd:focus-visible .m, .nd.sel .m { transform: scale(1.4); }
+.nd .ring { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; transition: opacity .2s; }
+.nd.pin .ring { opacity: 1; }
+.nd .stem { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0; transition: opacity .2s; }
+.nd:hover .stem, .nd:focus-visible .stem, .nd.sel .stem { opacity: .5; }
+.nd .num { font: 450 13px var(--font); fill: var(--faint); text-anchor: middle; font-feature-settings: "tnum"; transition: fill .2s; }
+.nd:hover .num, .nd:focus-visible .num, .nd.sel .num { fill: var(--ink); font-weight: 650; }
+.m.kept { fill: var(--gold); }
+.m.open { fill: var(--halogen); }
+.m.superseded { fill: var(--bg); stroke: var(--faint); stroke-width: 1.5; }
+.m.discarded { fill: var(--bg); stroke: var(--velvet); stroke-width: 1.5; }
+.m.merge { fill: var(--bg); stroke: var(--ink); stroke-width: 1.2; }
+
+/* draw the tree in, left to right */
+.drawn .edge { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s var(--ease) forwards; animation-delay: var(--d); }
+.drawn .nd { opacity: 0; animation: fade .35s var(--ease) forwards; animation-delay: var(--d); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade { to { opacity: 1; } }
+
+/* ── the inspector: a floating card under the tree, tied to its point by a dotted line ── */
+.hint { margin: 0 var(--gutter) 24px; }
+#tree.has-step .hint { display: none; }
+.tether { position: absolute; width: 0; border-left: 1px dotted var(--ink); opacity: .55; display: none; pointer-events: none; }
+.step {
+  display: none; position: relative; margin-top: 28px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 20px 24px 28px; background: var(--bg); border: 1px solid var(--line);
+  box-shadow: 0 22px 60px -28px rgba(23, 23, 23, .3);
+}
+#tree.has-step .tether, #tree.has-step .step { display: block; }
+.step.swap { animation: swap .3s var(--ease); }
+@keyframes swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.s-head { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 18px; align-items: baseline; }
+.s-id { font-weight: 650; font-feature-settings: "tnum"; }
+.s-title b { font-weight: 600; }
+.s-title span { color: var(--ink-2); }
+.s-title.discarded span { text-decoration: line-through; text-decoration-color: var(--velvet); text-decoration-thickness: 1px; }
+.s-nav { display: inline-flex; align-items: baseline; gap: 14px; }
+.s-pos { font-feature-settings: "tnum"; min-width: 5.5em; text-align: center; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 20px; }
+.meta a { border-bottom: 1px solid var(--line); transition: border-color .2s; }
+.meta a:hover { border-color: var(--ink); }
+.lane-sw { display: inline-block; width: 14px; height: 1.5px; margin-right: .6em; vertical-align: .3em; }
+/* Plan / Act / Observe / Reflect and the image thumbnails share one grid of square, thin-ruled tiles */
+.step { --cols: 4; --gap: 16px; --tile: calc((min(860px, 100vw - 2 * var(--gutter)) - 50px - (var(--cols) - 1) * var(--gap)) / var(--cols)); width: min(860px, calc(100vw - 2 * var(--gutter))); }  /* card width minus padding and border */
+.tiles { display: grid; grid-template-columns: repeat(var(--cols), var(--tile)); gap: var(--gap); margin: 0; }
+.paor { grid-auto-rows: minmax(var(--tile), auto); }  /* square, or as tall as the longest text in the row */
+.paor > div { margin: 0; padding: 12px 14px 14px; border: 1px solid var(--ink); }
+.paor dt { margin: 0 0 8px; }
+.paor dd { margin: 0; font-size: 14px; line-height: 1.45; }
+.thumbs { margin-top: 32px; row-gap: 32px; align-items: start; }
+.thumbs figure { position: relative; margin: 0; }
+.thumbs figure::before { content: ""; position: absolute; left: 50%; top: -33px; height: 32px; border-left: 1px dotted var(--ink); }
+.thumbs a { display: block; aspect-ratio: 1; padding: 8px; border: 1px solid var(--ink); background: var(--bg); }
+.thumbs img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .3s var(--ease); }
+.thumbs a { cursor: zoom-in; }
+.thumbs a:hover img { transform: scale(1.04); }
+
+/* the enlarged image: centred over a veiled page, in the same thin black frame as its thumbnail */
+.lightbox { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 6vh var(--gutter); background: rgba(255, 255, 255, .88); backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s var(--ease); cursor: zoom-out; }
+.lightbox[hidden] { display: none; }
+.lightbox.on { opacity: 1; }
+.lb-fig { margin: 0; max-width: 100%; transform: scale(.96); transition: transform .3s var(--ease); }
+.lightbox.on .lb-fig { transform: none; }
+.lb-frame { padding: 10px; border: 1px solid var(--ink); background: var(--bg); box-shadow: 0 22px 60px -28px rgba(23, 23, 23, .3); }
+.lb-frame > [hidden] { display: none; }
+.lb-frame > img { display: block; height: calc(84vh - 70px); width: auto; max-width: calc(100vw - 2 * var(--gutter) - 22px); margin: 0 auto; object-fit: contain; }  /* scaled up to most of the screen height */
+.lb-fig figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 10px; }
+/* notes & ideas: a list in the step card; each opens rendered in the same frame as an enlarged image */
+.notes { margin-top: 28px; }
+.notes ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.notes li { border-top: 1px solid var(--line); }
+.notes button { display: flex; gap: 12px; align-items: baseline; width: 100%; padding: 9px 0; border: 0; background: none; font: inherit; font-size: 15px; color: inherit; text-align: left; cursor: pointer; }
+.notes button:hover b { border-bottom: 1px solid var(--ink); }
+.notes .n-type { width: 70px; flex: none; }
+.lb-note { width: min(760px, calc(100vw - 2 * var(--gutter) - 22px)); max-height: calc(84vh - 70px); overflow: auto; overscroll-behavior: contain; padding: 4px 18px 18px; font-size: 15px; line-height: 1.55; cursor: auto; }
+.lb-note h1, .lb-note h2, .lb-note h3, .lb-note h4 { margin: 1.4em 0 .5em; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: normal; text-transform: none; }
+.lb-note h1 { margin-top: .6em; font-size: 26px; font-weight: 450; }
+.lb-note h2 { font-size: 20px; font-weight: 450; }
+.lb-note img { max-width: 100%; height: auto; }
+.lb-note a { border-bottom: 1px solid var(--line); }
+.lb-note blockquote { margin: 0 0 1em; padding-left: 14px; border-left: 1px solid var(--ink); color: var(--faint); }
+.lb-note table { margin-bottom: 1em; }
+.thumbs figcaption { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ── tables & legend ── */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 0 16px 10px 0; color: var(--faint); font-weight: 450; }
+td { padding: 11px 16px 11px 0; border-top: 1px solid var(--line); vertical-align: baseline; font-size: 15px; }
+td:first-child { font-weight: 600; }
+td a { border-bottom: 1px solid var(--line); }
+td a:hover { border-color: var(--ink); }
+td.dropped { color: var(--faint); }
+.scroll-x { overflow-x: auto; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+.legend ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 24px 110px 1fr; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.legend svg { overflow: visible; }
+
+.desc { max-width: 70ch; }
+
+footer { display: flex; justify-content: space-between; gap: 16px; padding: 60px var(--gutter) var(--gutter); }
+
+@media (max-width: 760px) {
+  .top { grid-template-columns: 1fr auto; }
+  .top .right { display: none; }
+  .top nav { gap: 12px; }
+  .top .brand span { display: none; }
+  #tree-hint { display: none; }
+  .hero { padding: 9vh var(--gutter) 6vh; }
+  .stats { gap: 8px 18px; }
+  .stats li + li::before { display: none; }
+  .step { padding: 16px 16px 22px; }
+  .s-head { grid-template-columns: auto 1fr; }
+  .s-nav { grid-column: 1 / -1; justify-content: space-between; margin-top: 8px; }
+  .step { --cols: 2; --gap: 12px; --tile: calc((100vw - 2 * var(--gutter) - 34px - var(--gap)) / 2); }
+  .thumbs { row-gap: 32px; }
+}
+@media (max-width: 420px) { .top nav .opt { display: none; } }
+
+/* desktop: every card is the same size. Five columns (four tiles and an image slot; a step without an image
+   spreads its tiles over all five), at the fixed height place() sets. The image scales into its slot,
+   and a tile whose text runs long scrolls inside itself. Phones keep the stacked tiles at their natural height. */
+@media (min-width: 761px) {
+  .step { --tile: min(225px, calc((100vw - 2 * var(--gutter) - 50px - 4 * var(--gap)) / 5)); width: calc(5 * var(--tile) + 4 * var(--gap) + 50px); }
+  #tree.has-step .step { display: flex; flex-direction: column; }
+  .s-row { flex: 1; min-height: 0; display: flex; gap: var(--gap); }
+  .s-row .paor { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .paor > div { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .s-row .thumbs { flex: 0 0 var(--tile); margin: 0; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); align-items: stretch; }
+  .s-row .thumbs figure { display: flex; flex-direction: column; min-height: 0; }
+  .s-row .thumbs a { flex: 1; min-height: 0; aspect-ratio: auto; }
+  .s-row .thumbs figure::before { left: calc(-1 * var(--gap) - 1px); top: 50%; width: var(--gap); height: 0; border-left: 0; border-top: 1px dotted var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top label">
+  <a class="brand" href="#"><b id="brand"></b><span class="faint" id="brand-sub"></span></a>
+  <nav aria-label="Sections">
+    <a class="bk" href="#tree">Tree</a>
+    <a class="bk" href="#current">Current</a>
+    <a class="bk opt" href="#legend">Guide</a>
+  </nav>
+  <span class="right faint" id="updated"></span>
+</header>
+
+<main>
+  <div class="hero">
+    <p class="eyebrow label"><i aria-hidden="true"></i><span id="eyebrow"></span></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <p class="intro" id="intro"></p>
+    <ul class="stats label" id="stats" aria-label="Summary"></ul>
+  </div>
+
+  <section id="legend" class="closed" aria-labelledby="h-legend">
+    <div class="sec-head">
+      <h2 class="label" id="h-legend">How to read</h2>
+      <button class="bk fold-btn" type="button" aria-expanded="false" aria-controls="legend-body">+</button>
+    </div>
+    <div class="fold" id="legend-body"><div><div class="pad legend">
+      <div><h3 class="label faint">Status</h3><ul id="legend-status"></ul></div>
+      <div><h3 class="label faint">Scale</h3><ul id="legend-scale"></ul></div>
+    </div></div></div>
+  </section>
+
+  <section id="tree" aria-labelledby="h-tree">
+    <div class="sec-head">
+      <h2 class="label" id="h-tree">Design tree <span class="faint">/ oldest left</span></h2>
+      <span class="label faint" id="tree-hint">Scroll sideways · click a point to pin it</span>
+    </div>
+    <div class="tree-wrap" id="tree-wrap"><div class="tree-canvas" id="tree-canvas">
+      <div class="tether" id="tether" aria-hidden="true"></div>
+      <div class="step" id="step" aria-live="polite"></div>
+    </div></div>
+    <p class="hint label faint">Hover a point to preview its step. Click to pin it; click another to switch.</p>
+  </section>
+
+  <section id="current" class="closed" aria-labelledby="h-current">
+    <div class="sec-head">
+      <h2 class="label" id="h-current">Current design</h2>
+      <button class="bk fold-btn" type="button" aria-expanded="false" aria-controls="current-body">+</button>
+    </div>
+    <div class="fold" id="current-body"><div><div class="pad scroll-x">
+      <table>
+        <thead class="label"><tr><th>Variable</th><th>Current design</th><th>Step</th><th>Under test</th></tr></thead>
+        <tbody id="current-rows"></tbody>
+      </table>
+    </div></div></div>
+  </section>
+
+  <section id="desc-panel" class="closed" aria-labelledby="h-desc" hidden>
+    <div class="sec-head">
+      <h2 class="label" id="h-desc">The game as it stands</h2>
+      <button class="bk fold-btn" type="button" aria-expanded="false" aria-controls="desc-body">+</button>
+    </div>
+    <div class="fold" id="desc-body"><div><div class="pad">
+      <p class="label faint" id="desc-meta"></p>
+      <div class="desc" id="desc"></div>
+    </div></div></div>
+  </section>
+</main>
+
+<footer class="label faint">
+  <span id="foot-l"></span>
+  <a class="bk" href="#">Top</a>
+</footer>
+
+<script type="application/json" id="data">{
+ "title": "Game Design Changelog",
+ "heading": "GAME DESIGN LOG : VOPUS : Design Changelog",
+ "project": "VOPUS",
+ "intro": "log of the game design, one variable per step, one branch per major change",
+ "major": "changes how a design pillar shows up in play; opens a branch",
+ "minor": "any other change; stays on its branch",
+ "nodes": [
+  {
+   "id": "AR-00",
+   "variable": "Base game",
+   "change": "Starting concept",
+   "branch": "main",
+   "scale": "major",
+   "parents": [],
+   "date": "2026-11-29",
+   "evidence": "desk analysis",
+   "state": "kept",
+   "by": null,
+   "plan": "Write down the game as it stands before any change is logged, so every later step has something to change.",
+   "act": "The brief: a co-op game inside the VOPUS Platform (Horizon Europe, 2026–2029) that a group enters together from a room in the Lobby; it should be fun, put communication between players first, and quietly teach what goes into making an opera.",
+   "observe": "No build or playtest yet; everything known so far comes from desk work (the brief, the EU project pages and the co-op research breakdown of 23 Nov 2026).",
+   "reflect": "The first steps are ideation: set the foundations (pillars, platform, devices), then log the first concept proposals as open branches to test.",
+   "images": [],
+   "kind": "step",
+   "gparents": [],
+   "notes": []
+  },
+  {
+   "id": "AR-01",
+   "variable": "Design pillars",
+   "change": "Five pillars, in order of importance",
+   "branch": "main",
+   "scale": "minor",
+   "parents": [
+    "AR-00"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "kept",
+   "by": null,
+   "plan": "Set the design pillars first, since they decide what counts as a major step and give every later idea something to be judged against.",
+   "act": "Wrote `Game Design Pillars/Game Design Pillars.md`: 1 Order the chaos, 2 Simple embodied interactions, 3 Teach what opera crew does not how, 4 Teamwork is key, 5 Replayability and progress through learning and creativity.",
+   "observe": "The co-op research breakdown (`Sketches/`, 23 Nov 2026) finds the same levers in Overcooked! 2, Moving Out, Unrailed!, PlateUp! and Lovers: visible overload (P1), jobs readable in seconds (P2) and work spread so no one player directs everyone (P4).",
+   "reflect": "The pillars match what works in the genre; P3 (the breadth of opera roles) and the single-player wish in P4 have no genre precedent and need their own testing.",
+   "images": [
+    {
+     "caption": "The chaos loop from the co-op research breakdown",
+     "src": "assets/ar-01-chaos-loop.svg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-00"
+   ],
+   "notes": [
+    "Sketches/Chaos-Management Co-op Games - A Design Breakdown.md"
+   ]
+  },
+  {
+   "id": "AR-02",
+   "variable": "Platform architecture",
+   "change": "Game sits between the Lobby and Live",
+   "branch": "main",
+   "scale": "minor",
+   "parents": [
+    "AR-01"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "kept",
+   "by": null,
+   "plan": "Place the game in the wider VOPUS Platform so its design knows where players come from and where they go after a run.",
+   "act": "Wrote `Game Design Pillars/Game High-Level Architecture.md`: the Lobby (digital opera museum, rooms, real-opera info), the Game (group runs entered from a Lobby room) and Live (live digitised opera, not yet defined), with SSH research across all three.",
+   "observe": "Rooms are the link from the Lobby to the Game; the EU materials (CORDIS, vopus.eu) call the shared world Operaland and plan three pilots, growing from one opera house to a networked premiere.",
+   "reflect": "The game must fit the platform's rooms and accounts and build in research logging from the start; the overlap between the Game and Live is still undefined.",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-01"
+   ],
+   "notes": []
+  },
+  {
+   "id": "AR-03",
+   "variable": "Target devices",
+   "change": "Desktop, phone, phone AR and VR from one Unity build",
+   "branch": "main",
+   "scale": "minor",
+   "parents": [
+    "AR-02"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "kept",
+   "by": null,
+   "plan": "Fix the device targets early, since they limit processing, input, movement and UI for every later idea.",
+   "act": "Wrote `Game Design Pillars/Game Design Limitations.md`: desktop browser, phone browser, phone browser AR and VR headsets, 3D in Unity, UI that works at every size, plus limits on networking, voice, accessibility, research data and rights.",
+   "observe": "Desk research (Nov 2026): Unity has WebGPU web builds but no official WebXR export, and iOS Safari has no WebXR, so browser AR on phones is Android-only for now.",
+   "reflect": "Design for a mid-range phone with one verb set mapped to every device; open questions remain on browser or native VR and on the scale of the world in AR.",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-02"
+   ],
+   "notes": []
+  },
+  {
+   "id": "AR-04",
+   "variable": "Core premise",
+   "change": "Players run an opera night after the crew calls in sick",
+   "branch": "crew-night",
+   "scale": "major",
+   "parents": [
+    "AR-03"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pillar 3 (teach what opera crew does) and Pillar 4 (teamwork is key): give the game a premise that puts players in many crew roles at once and makes them need each other.",
+   "act": "Thibaud's concept board (`Sketches/VOPUS game concepts by Thibaud.md`): the whole crew called in sick, the guests are already arriving, and the players have to run the entire night between them.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending.",
+   "images": [
+    {
+     "caption": "Game start: the guests arrive",
+     "src": "assets/ar-04-premise.jpg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-03"
+   ],
+   "notes": [
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-05",
+   "variable": "Team size",
+   "change": "Five players per room",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-04"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Set how many players share a run, since team size decides how many jobs each player holds and how much they have to talk.",
+   "act": "The concept board teams up five players in the Main Hall, who then step through the portal together into a run.",
+   "observe": "Desk note: the co-op research breakdown targets four-player sessions, and the pillars also ask for single player, so five is untested against both.",
+   "reflect": "Pending; test whether five fits the five crew jobs, or whether runs need to scale from one to five players.",
+   "images": [
+    {
+     "caption": "Meeting other players in the Main Hall",
+     "src": "assets/ar-05-main-hall.jpg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-04"
+   ],
+   "notes": [
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-06",
+   "variable": "Crew jobs",
+   "change": "Seat, pit, light, sets and actor",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-05"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pick a small set of crew jobs that shows the breadth of a performance without going deep into any one of them.",
+   "act": "Concept board jobs: seat the guests, set the orchestra in the pit, rig and aim the lighting and bring in the scenography, plus an actor role in the roles diagram.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; `Sketches/VOPUS mini-game ideas.md` holds first designs for these jobs, plus wardrobe and cable patching.",
+   "images": [
+    {
+     "caption": "Five roles around the crew of five",
+     "src": "assets/ar-06-five-roles.svg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-05"
+   ],
+   "notes": [
+    "Ideas/Lights on the floor.md",
+    "Ideas/Patch the rig.md",
+    "Ideas/Props on a moving stage.md",
+    "Ideas/Seat the stragglers.md",
+    "Ideas/The pit - broken instruments, missing instruments, wandering musicians.md",
+    "Ideas/Wardrobe run.md",
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-07",
+   "variable": "Run timing",
+   "change": "About 10 minutes, the arias are the timer",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-06"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pace the run so the pressure builds by itself instead of through extra rules.",
+   "act": "Concept board: a run lasts about 10 minutes, the length of the arias, and each aria sets off a new disaster, building up to the finale.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending.",
+   "images": [
+    {
+     "caption": "Chaos rising across the arias",
+     "src": "assets/ar-07-arias.svg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-06"
+   ],
+   "notes": [
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-08",
+   "variable": "Run timing",
+   "change": "20 minutes, 10 of organisation then a 10-minute aria",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-07"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Try a run that also shows the work before the curtain goes up, while the house fills.",
+   "act": "Thibaud's timing sketch (`Sketches/VOPUS game timing by Thibaud.md`): Organisation from 0 to 10 min with the doors opening at 4:00, then the Aria from 10 to 20 min with the house seated and dark.",
+   "observe": "Desk note: this contradicts the 10-minute run in AR-07, and 20 minutes is long for phone battery and VR comfort (AR-03).",
+   "reflect": "Pending; test both lengths and keep one.",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-07"
+   ],
+   "notes": [
+    "Sketches/VOPUS game timing by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-09",
+   "variable": "Crew communication",
+   "change": "Proximity voice plus a crew walkie-talkie channel",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-08"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Let the team coordinate with simple, limited means, which is also what the communication research needs to observe.",
+   "act": "The concept board compares directed taps (who, where, do) with just talking, and leans towards proximity voice up close plus a walkie-talkie channel for the crew.",
+   "observe": "Desk note: the limitations doc requires the game to stay playable without voice, and the co-op research names strangers without a microphone as the genre's least solved problem.",
+   "reflect": "Pending; voice needs a non-verbal fallback such as pings or quick commands.",
+   "images": [
+    {
+     "caption": "Two crew members on the walkie-talkie",
+     "src": "assets/ar-09-walkie-talkie.svg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-08"
+   ],
+   "notes": [
+    "Ideas/The walkie-talkie is an object.md",
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-10",
+   "variable": "Physics toolbox",
+   "change": "Momentum, weight and collision, creative and destructive",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-09"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Let players solve a room in more than one way without adding more controls.",
+   "act": "Concept board: players can't stretch their body to cheat, but can use momentum, weight and collision, and the same physics can send a priceless instrument crashing to the floor.",
+   "observe": "Desk note: physics that matters for gameplay is the hardest thing to keep in sync between five players on mobile networks (AR-03).",
+   "reflect": "Pending; keep few gameplay physics objects and make the rest cosmetic.",
+   "images": [
+    {
+     "caption": "A broken instrument: physics gone wrong",
+     "src": "assets/ar-10-broken-instrument.jpg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-09"
+   ],
+   "notes": [
+    "Ideas/Attach anything to anything.md",
+    "Ideas/The pit - broken instruments, missing instruments, wandering musicians.md",
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-11",
+   "variable": "House generation",
+   "change": "House regenerates every run by real theatre types",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-10"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Make every run different while keeping it grounded in real stages.",
+   "act": "Concept board: the house regenerates each run following the typologies of real performance spaces (courtyard, threshold, temple, circle, longhouse, round, horseshoe).",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; Pillar 5 also wants players to gain from knowing an aria, so test how much of the house may change between runs.",
+   "images": [
+    {
+     "caption": "Floor plans of the theatre typologies",
+     "src": "assets/ar-11-typologies.svg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-10"
+   ],
+   "notes": [
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-12",
+   "variable": "Run keepsake",
+   "change": "Keep a 10–15 s clip and place it in the Main Hall",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-11"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Give players something that lasts beyond one run, so a community can grow across runs.",
+   "act": "Concept board: at the end of a run players scrub back, pick the best 10–15 seconds and place the clip in the world, so the Main Hall grows outward.",
+   "observe": "Desk note: clips record other players too, so they need consent and moderation (AR-03).",
+   "reflect": "Pending; this also lives on the Lobby side of the platform (AR-02).",
+   "images": [
+    {
+     "caption": "Scrubbing back to pick the clip",
+     "src": "assets/ar-12-clip-scrub.jpg"
+    }
+   ],
+   "kind": "step",
+   "gparents": [
+    "AR-11"
+   ],
+   "notes": [
+    "Sketches/VOPUS game concepts by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-13",
+   "variable": "Radio item",
+   "change": "Walkie-talkie is a droppable object with static",
+   "branch": "crew-night",
+   "scale": "minor",
+   "parents": [
+    "AR-12"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Turn communication itself into part of the chaos.",
+   "act": "Mini-game ideas: the walkie-talkie is a physical item players can drop or hand over, and some disasters cause static or cut the channel for a while.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; radio trouble must never lock out players who use the non-verbal fallback (AR-09).",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-12"
+   ],
+   "notes": [
+    "Ideas/The walkie-talkie is an object.md"
+   ]
+  },
+  {
+   "id": "AR-14",
+   "variable": "Noise cover",
+   "change": "Loud work only safe from 4:00 to 10:00",
+   "branch": "noise-cover",
+   "scale": "major",
+   "parents": [
+    "AR-08"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pillar 1 (order the chaos): add pressure from the room itself, so the team works around the audience instead of planning.",
+   "act": "Timing sketch: audience chatter covers the crew's noise only from doors open (4:00) to curtain up (10:00); before that the room is quiet, and during the aria every step is heard.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; watch that saving loud jobs for the window doesn't turn into the planning that Pillar 1 warns against.",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-08"
+   ],
+   "notes": [
+    "Sketches/VOPUS game timing by Thibaud.md"
+   ]
+  },
+  {
+   "id": "AR-15",
+   "variable": "Core verbs",
+   "change": "Grab, place, use, push, throw and jump",
+   "branch": "core-verbs",
+   "scale": "major",
+   "parents": [
+    "AR-06"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pillar 2 (simple, embodied interactions): build every job from one small set of verbs that works on every device.",
+   "act": "Mini-game ideas: all ten ideas come down to grab or carry, place, use a tool, push, throw and jump or climb, each mapped to a tap, a click or a controller.",
+   "observe": "Desk note: every idea fits the six verbs, and the limitations doc requires each verb to work on phone, desktop, AR and VR.",
+   "reflect": "Pending; prototype the verbs on a phone first, since a verb that fails there leaves the game.",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-06"
+   ],
+   "notes": [
+    "Ideas/Attach anything to anything.md",
+    "Ideas/Lights on the floor.md",
+    "Ideas/Movement - jumping and running faster.md",
+    "Ideas/Patch the rig.md",
+    "Sketches/VOPUS mini-game ideas.md"
+   ]
+  },
+  {
+   "id": "AR-16",
+   "variable": "Opposition",
+   "change": "The performance itself is the enemy",
+   "branch": "performance-enemy",
+   "scale": "major",
+   "parents": [
+    "AR-07"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pillar 1 (order the chaos) and Pillar 4 (teamwork is key): decide what works against the crew without setting players against each other.",
+   "act": "Mini-game ideas: the enemy is the clock, fragile things and the audience, building aria by aria; a secret saboteur stays only an optional advanced mode with capped power.",
+   "observe": "Desk note: a saboteur breaks Pillar 4 (no one player should undermine the team), while the other enemies fit Pillar 1.",
+   "reflect": "Pending.",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-07"
+   ],
+   "notes": [
+    "Ideas/Who is the enemy.md"
+   ]
+  },
+  {
+   "id": "AR-17",
+   "variable": "Stage access",
+   "change": "Nobody on stage during the show",
+   "branch": "performance-enemy",
+   "scale": "minor",
+   "parents": [
+    "AR-16"
+   ],
+   "date": "2026-11-30",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Keep the crew out of sight once the curtain is up, so props have to reach the stage by indirect routes.",
+   "act": "Mini-game ideas: a crew member seen on stage is booed and pelted with tomatoes and the team loses score; props reach the stage by throwing, flying panels or trolleys.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; this teaches a basic crew rule (Pillar 3) and pairs with noise cover (AR-14).",
+   "images": [],
+   "kind": "step",
+   "gparents": [
+    "AR-16"
+   ],
+   "notes": [
+    "Ideas/Nobody on stage during the show.md"
+   ]
+  }
+ ],
+ "branches": [
+  {
+   "name": "main",
+   "base": null,
+   "major": "AR-00",
+   "state": "trunk",
+   "first": "AR-00",
+   "last": "AR-03",
+   "fork": null
+  },
+  {
+   "name": "crew-night",
+   "base": "main",
+   "major": "AR-04",
+   "state": "open",
+   "first": "AR-04",
+   "last": "AR-13",
+   "fork": "AR-03"
+  },
+  {
+   "name": "noise-cover",
+   "base": "crew-night",
+   "major": "AR-14",
+   "state": "open",
+   "first": "AR-14",
+   "last": "AR-14",
+   "fork": "AR-08"
+  },
+  {
+   "name": "core-verbs",
+   "base": "crew-night",
+   "major": "AR-15",
+   "state": "open",
+   "first": "AR-15",
+   "last": "AR-15",
+   "fork": "AR-06"
+  },
+  {
+   "name": "performance-enemy",
+   "base": "crew-night",
+   "major": "AR-16",
+   "state": "open",
+   "first": "AR-16",
+   "last": "AR-17",
+   "fork": "AR-07"
+  }
+ ],
+ "notes": {
+  "Ideas/Attach anything to anything.md": {
+   "title": "Attach anything to anything",
+   "type": "idea",
+   "steps": [
+    "AR-10",
+    "AR-15"
+   ],
+   "pillars": [
+    "1",
+    "2",
+    "5"
+   ],
+   "status": "open",
+   "body": "\n# Attach anything to anything\n\nIdea 8 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Can attach anything to anything → lights to the head of an actor → musicians to the flying panels\"*\n\n**How it plays:** a single *attach* verb that sticks any object to any other object, such as a lamp taped to a singer's head or a cellist flown in on a set panel. Ridiculous combinations are allowed, and they can solve problems in unexpected ways.\n\n**Pillars:**\n- **P2:** one extra verb, many solutions. This is exactly \"solve the same challenge in multiple ways\".\n- **P5:** creative freedom for experienced players.\n- **Fit with the concept board:** matches its \"creative & destructive\" physics.\n\n**Similar games:**\n- [The Legend of Zelda: Tears of the Kingdom](https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Tears_of_the_Kingdom): Ultrahand, gluing any object to any other.\n- [Besiege](https://en.wikipedia.org/wiki/Besiege_(video_game)) and [Garry's Mod](https://en.wikipedia.org/wiki/Garry%27s_Mod): free-form physics building.\n\n**Tension:**\n- **P1:** free-form building invites slow tinkering and planning. It should stay a quick improvised fix, not a construction mode.\n- **Limitations:** every attached combination is an extra physics object to sync between players.\n\n**Suggestion:** limit it to a single tool (tape?) with a limited supply.\n"
+  },
+  "Ideas/Lights on the floor.md": {
+   "title": "Lights on the floor",
+   "type": "idea",
+   "steps": [
+    "AR-06",
+    "AR-15"
+   ],
+   "pillars": [
+    "2",
+    "3",
+    "4"
+   ],
+   "status": "open",
+   "body": "\n# Lights on the floor\n\nIdea 2 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Fix things around, like all the lights fall on the ground at the beginning of the play\"*\n> *\"Need to change all the light bulbs in the lights (hell because they are up high, so need to get there → help of cables? How to get them down if not?)\"*\n> *\"Needing a drilling machine to unscrew the lights?\"*\n\n**How it plays:** the run opens with the lighting rig scattered across the floor, or with dead bulbs in lamps hanging up high. Players have to:\n1. **Get to the lamp:** climb the truss or a ladder, swing on a cable, or do what real crews do and **lower the bar**. On a [fly system](https://en.wikipedia.org/wiki/Fly_system), one player works the rope while another changes the lamp at stage level.\n2. **Open it:** some lamps need a **tool** (a drill or screwdriver) before the bulb can be swapped.\n3. **Put it back:** hang the lamp and point it at the right spot.\n\n**Pillars:**\n- **P2:** a strong case for \"tools that play with the same limited verbs\". The drill is just a *use* on a lamp, and cable, ladder and fly bar are three ways to solve the same \"it's up high\" problem.\n- **P3:** lowering the bar is real crew practice, shown in a simplified way.\n- **P4:** the fly-bar route needs two players (one on the rope, one on the lamp).\n\n**Similar games:**\n- [Tools Up!](https://en.wikipedia.org/wiki/Tools_Up!): chaotic co-op renovation where tools get passed between players.\n- [Moving Out](https://en.wikipedia.org/wiki/Moving_Out_(video_game)): co-op physics carrying.\n- [Human: Fall Flat](https://en.wikipedia.org/wiki/Human:_Fall_Flat): clumsy physical climbing and grabbing.\n\n**Open questions:**\n- Is the drill a single tool the team has to share and hand around? That could be a nice source of P4 pressure.\n- How does climbing work in VR and AR? Lowering the bar might be the only route that works well on every device.\n"
+  },
+  "Ideas/Movement - jumping and running faster.md": {
+   "title": "Movement: jumping and running faster",
+   "type": "idea",
+   "steps": [
+    "AR-15"
+   ],
+   "pillars": [
+    "2",
+    "5"
+   ],
+   "status": "open",
+   "body": "\n# Movement: jumping and running faster\n\nIdea 10 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"REALLY PLAYERS SHOULD BE ABLE TO JUMP\"*\n> *\"Runs faster? Maybe that's something you unlock\"*\n\n**Jumping:**\n- **P2:** jumping is the most obvious physical verb there is. It lets players get up to gantries and over orchestra seats, and it's fun to have in a chaotic co-op game.\n- **Similar games:** [PEAK](https://en.wikipedia.org/wiki/Peak_(video_game)) (from the concept board) and [Human: Fall Flat](https://en.wikipedia.org/wiki/Human:_Fall_Flat) both build their fun on clumsy jumping and climbing.\n- **Watch out:** jumping in VR causes motion sickness for many players (see [[Game Design Limitations]]), so it needs a comfortable version there.\n\n**Running faster as an unlock:**\n- **P5:** a progression reward.\n- **Tension with P4:** in mixed rooms, a permanently faster player can carry the team.\n- **Safer alternatives:**\n  - An unlock that gives options rather than raw power (e.g. a new tool or a shortcut route).\n  - A temporary speed-up found during the run (e.g. a skateboard or a rolling chair).\n"
+  },
+  "Ideas/Nobody on stage during the show.md": {
+   "title": "Nobody on stage during the show",
+   "type": "idea",
+   "steps": [
+    "AR-17"
+   ],
+   "pillars": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "status": "open",
+   "body": "\n# Nobody on stage during the show\n\nIdea 9 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Anyone stepping on the stage (not the side stage) during the performance makes the team lose points or something (the crowd throws tomatoes). If you want to put something on stage you need to throw it, or find a mechanical way with flying panels, trolleys, etc.\"*\n\n**How it plays:**\n- Once the curtain is up, **the stage is off-limits**. A crew member seen on stage gets booed and pelted with tomatoes, and the team loses score.\n- Anything needed on stage has to arrive **indirectly**: thrown from the wings, flown in on a panel, rolled on a trolley, or attached to an actor (see idea 8).\n- The **wings** (the side stage) are safe.\n\n**Pillars:**\n- **P3:** teaches the most basic rule of stage crew: the audience shouldn't see you.\n- **P2:** *throw* becomes a core verb, and the flying system and trolleys become tools that reuse it.\n- **P1:** a mistake here costs something visible right away (the tomatoes).\n- **P4:** one player loads the trolley or flies the panel, another catches.\n\n**Similar games:**\n- [Hitman](https://en.wikipedia.org/wiki/Hitman_(2016_video_game)): restricted areas where being seen has consequences.\n- [Meccha Chameleon](https://store.steampowered.com/app/4704690/MECCHA_CHAMELEON/) (from the concept board): hiding in plain sight on a living stage.\n\n**Open questions:** Could a crew member go on stage *in costume* to stay hidden? That would connect to idea 6 and the concept board's Meccha Chameleon reference.\n"
+  },
+  "Ideas/Patch the rig.md": {
+   "title": "Patch the rig",
+   "type": "idea",
+   "steps": [
+    "AR-06",
+    "AR-15"
+   ],
+   "pillars": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "status": "open",
+   "body": "\n# Patch the rig\n\nIdea 3 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Connect the cables from the console to the lights, so you have to walk around and go all the way up to the lights or speakers\"*\n\n**How it plays:** a cable comes out of the lighting or sound console. A player grabs the end and walks it through the house to a lamp or speaker. The cable trails behind them, has a maximum length, and can snag on things or trip other players. Plugging it in turns the device on.\n\n**Pillars:**\n- **P1:** cables crossing the house become their own small mess.\n- **P2:** the whole job is only *grab → carry → place*.\n- **P3:** shows that light and sound are controlled from a console, without teaching DMX.\n- **P4:** cables crossing each other mean players have to agree on routes.\n\n**Similar games:**\n- [Unravel](https://en.wikipedia.org/wiki/Unravel_(video_game)) and [Unravel Two](https://en.wikipedia.org/wiki/Unravel_Two): a yarn line that trails behind you and has a limited length.\n- [Unrailed!](https://en.wikipedia.org/wiki/Unrailed!): co-op laying a track across the map against the clock.\n\n**Open questions:** Can the same cable later carry other things (a lamp, a prop) to tie into idea 8? Cables that bend and drape are expensive to simulate and to sync over the network, so a simplified straight-segment cable may be needed.\n"
+  },
+  "Ideas/Props on a moving stage.md": {
+   "title": "Props on a moving stage",
+   "type": "idea",
+   "steps": [
+    "AR-06"
+   ],
+   "pillars": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "status": "open",
+   "body": "\n# Props on a moving stage\n\nIdea 4 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"The scene starts moving, like up and down (hell to place the props)\"*\n> *\"How to know where to place the props?\"*\n\n**How it plays:**\n- The stage has **lifts and moving platforms** that rise, sink and slide between scenes, and players have to get props onto the right spot as it moves.\n- **Where things go:** real crews mark positions with [spike marks](https://en.wikipedia.org/wiki/Spike_(stagecraft)), small coloured tape marks on the stage floor. The game can show these as coloured tape shapes that match the prop's colour or shape, so you can see at a glance where it belongs.\n\n**Pillars:**\n- **P1:** a moving target makes a simple *place* action frantic.\n- **P2:** placing a prop on matching tape is obvious and needs no explanation.\n- **P3:** spike marks are a real crew habit, taught without saying so.\n- **P5:** every aria could move different lifts. Once players know a scene, they know where things go before the stage moves.\n\n**Similar games:**\n- [Overcooked](https://en.wikipedia.org/wiki/Overcooked): kitchens that split apart and shift mid-level.\n- [Unpacking](https://en.wikipedia.org/wiki/Unpacking_(video_game)): reading a space to work out where objects belong.\n\n**Open questions:** Do spike marks disappear on harder levels or later playthroughs (P5)? What happens if a prop is in the wrong place when the lights come up?\n"
+  },
+  "Ideas/Seat the stragglers.md": {
+   "title": "Seat the stragglers",
+   "type": "idea",
+   "steps": [
+    "AR-06"
+   ],
+   "pillars": [
+    "1",
+    "3"
+   ],
+   "status": "open",
+   "body": "\n# Seat the stragglers\n\nIdea 1 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Shepherd people to their place (maybe only a couple)\"*\n\n**How it plays:** most of the audience seats itself. A few guests don't: they're lost, wandering, chatting in the aisle, or sitting in someone else's seat. Players walk them to their seats, either by leading them (guests follow the nearest usher) or by taking them by the hand. Only a handful need help at once, but they keep drifting off while you're busy with something else.\n\n**Pillars:**\n- **P1:** a small number of guests who keep wandering creates constant low-level chaos without the player having to plan anything.\n- **P3:** this is what ushers really do. It's a gentler, cheaper version of Thibaud's \"Seat the crowd, fast\", and matches his \"only a couple\" note.\n- **Device limits:** leading a few guests is much cheaper than simulating hundreds (see [[Game Design Limitations]]).\n\n**Similar games:**\n- [Lemmings](https://en.wikipedia.org/wiki/Lemmings_(video_game)): guiding crowds that walk wherever they like.\n- [Pikmin](https://en.wikipedia.org/wiki/Pikmin): small followers that trail behind the player.\n\n**Open questions:** How does a player see a guest's seat (a ticket in their hand, a glowing seat)? Do stragglers get worse as the arias go on?\n"
+  },
+  "Ideas/The pit - broken instruments, missing instruments, wandering musicians.md": {
+   "title": "The pit: broken instruments, missing instruments, wandering musicians",
+   "type": "idea",
+   "steps": [
+    "AR-06",
+    "AR-10"
+   ],
+   "pillars": [
+    "1",
+    "2",
+    "3"
+   ],
+   "status": "open",
+   "body": "\n# The pit: broken instruments, missing instruments, wandering musicians\n\nIdea 5 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"All instruments start broken and you have to find tape to fix them, or glue or something\"*\n> *\"Musicians could be walking instead of sitting (hard to give them instruments)\"*\n> *\"To tell what's missing, for example instruments, we can have the musicians playing even without the instrument, so you see what's missing (they can pull weird faces, like 'wtf, I'm playing wind, GIVE ME') or the opposite: an instrument with no player, playing in the air. A bit abstract but fun\"*\n\n**How it plays:** this builds on Thibaud's \"Set the orchestra\":\n1. **Repair:** instruments arrive broken. Players find [gaffer tape](https://en.wikipedia.org/wiki/Gaffer_tape) or glue and *use* it on the instrument.\n2. **Read what's missing:** a musician without an instrument **mimes playing** it, pulling faces at the crew. An instrument without a musician **plays itself in the air**. The orchestra itself shows what's missing, with no UI needed.\n3. **Deliver:** musicians wander instead of sitting still, so you have to catch them to hand over their instrument.\n\n**Pillars:**\n- **P2:** miming is a very readable way to tell the player what's needed, and works on every device and in every language.\n- **P3:** shows that an orchestra is a set of specific players and instruments, without teaching how to play them.\n- **P1:** wandering musicians turn a simple delivery into a chase.\n- **Concept board link:** connects to Thibaud's \"physics is your toolbox\": a dropped instrument breaks again.\n\n**Similar games:**\n- [Overcooked](https://en.wikipedia.org/wiki/Overcooked): prepare, then deliver under pressure.\n- [Diner Dash](https://en.wikipedia.org/wiki/Diner_Dash): customers show what they need through their animations.\n- [Trombone Champ](https://en.wikipedia.org/wiki/Trombone_Champ): a model for the comic, silly tone of musicians miming.\n\n**Open questions:** Can you hear which instrument is missing (that section is silent in the music)? That would tie in with the aria being the timer.\n"
+  },
+  "Ideas/The walkie-talkie is an object.md": {
+   "title": "The walkie-talkie is an object",
+   "type": "idea",
+   "steps": [
+    "AR-09",
+    "AR-13"
+   ],
+   "pillars": [
+    "1",
+    "3",
+    "4"
+   ],
+   "status": "open",
+   "body": "\n# The walkie-talkie is an object\n\nIdea 7 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"You carry the walkie-talkie? Can you lose it? The connection between players gets lost or very bad at moments\"*\n\n**How it plays:** this builds on the concept board's preferred communication option (proximity voice + a crew radio). The radio is a **physical item**: you can drop it, put it down or hand it to someone. If you lose it, you can only talk to players near you. Some aria disasters cause **static or drop the channel for a while**, so the team has to fall back on gestures or on walking over to each other.\n\n**Pillars:**\n- **P4:** this puts communication itself in play.\n- **P1:** losing contact turns order into chaos.\n- **P3:** ushers and crew really do run a performance over radio.\n- **Research:** a useful tool for the SSH research into how players communicate, because the researchers can see what happens when the channel degrades.\n\n**Similar games:**\n- [Phasmophobia](https://en.wikipedia.org/wiki/Phasmophobia_(video_game)): local proximity voice plus walkie-talkies for long range.\n- [Lethal Company](https://en.wikipedia.org/wiki/Lethal_Company): walkie-talkies as items you buy and carry.\n\n**Watch out:** [[Game Design Limitations]] says the game must be playable without voice. Radio disruption must never shut out players who are already using the non-verbal fallback.\n"
+  },
+  "Ideas/Wardrobe run.md": {
+   "title": "Wardrobe run",
+   "type": "idea",
+   "steps": [
+    "AR-06"
+   ],
+   "pillars": [
+    "2",
+    "3",
+    "4"
+   ],
+   "status": "open",
+   "body": "\n# Wardrobe run\n\nIdea 6 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Put a lot of costumes on the costume rack and go around giving them to the artists?\"*\n\n**How it plays:** a player pushes a costume rack (it has momentum, and it's hard to turn) through the narrow backstage corridors. Singers are getting ready in different rooms and each one needs a specific costume. Their bare outfit (or the colour of their dressing-room door) hints at which one.\n\n**Pillars:**\n- **P2:** the same *grab / carry / place* verbs, plus *push* for the rack.\n- **P3:** shows that wardrobe is its own crew role.\n- **P4:** one player steers the rack while another hands out costumes.\n\n**Similar games:**\n- [Moving Out](https://en.wikipedia.org/wiki/Moving_Out_(video_game)): pushing awkward, heavy objects through tight spaces.\n- [Diner Dash](https://en.wikipedia.org/wiki/Diner_Dash): matching items to people.\n\n**Open questions:** Does this happen before the show (prep) or during it (quick changes between scenes, which is more frantic and fits P1 better)?\n"
+  },
+  "Ideas/Who is the enemy.md": {
+   "title": "Who is the enemy?",
+   "type": "idea",
+   "steps": [
+    "AR-16"
+   ],
+   "pillars": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "status": "open",
+   "body": "\n# Who is the enemy?\n\nA design question from [[VOPUS mini-game ideas]].\n\n> *\"What is the enemy in this game? Time? The fragility of things? Artists? Spectators? Silence? Lights? Scenography? A spy infiltrated in the ranks? Maybe one of us could be the one trying to destroy the evening, but he has to not be caught!!\"*\n\n| Possible enemy | How it shows up | Pillar fit |\n| --- | --- | --- |\n| **Time** | the arias are the timer (from the concept board) | ✅ P1, already the base of the concept |\n| **Fragility** | physics breaks props and instruments | ✅ P1, matches the concept board's physics toolbox |\n| **Spectators** | tomatoes, booing, impatience (idea 9) | ✅ P1 and P3, a clear, visible penalty |\n| **Artists** | wandering musicians, demanding singers (ideas 5 and 6) | ✅ P1, chaos rather than an enemy |\n| **Silence** | a moment where the music must not stop (dead air) | ✅ P3, a real fear in live performance |\n| **A saboteur among the crew** | one player secretly ruins the evening without being caught | ⚠️ **Conflicts with P4**: \"no one player should be able to … undermine the whole team effort\" |\n\n**Suggestion:** the enemy is **the performance itself**: the clock, things breaking and the audience, all of which build up with each aria. That keeps the whole crew on the same side and the difficulty in P1.\n\nA saboteur could still work as an **optional, advanced mode** (P5: \"options for complexity\"), but only if its power is capped so it can cause trouble without wrecking the run.\n\n**Similar games:**\n- [Among Us](https://en.wikipedia.org/wiki/Among_Us) (from the concept board).\n- [Project Winter](https://en.wikipedia.org/wiki/Project_Winter): co-op survival with hidden traitors.\n- [Deceit](https://en.wikipedia.org/wiki/Deceit_(video_game)).\n"
+  },
+  "Sketches/Chaos-Management Co-op Games - A Design Breakdown.md": {
+   "title": "Chaos-Management Co-op Games: A Design Breakdown",
+   "type": "research",
+   "steps": [
+    "AR-01"
+   ],
+   "pillars": [],
+   "status": "",
+   "body": "\n# Chaos-Management Co-op Games: A Design Breakdown\n\nNov 23, 2026 · @Zak Lennard\n\n## Purpose and method\n\nChaos-management co-op games give a small team more jobs than hands, then make the scramble funny instead of stressful. This breakdown tests that formula against peer-reviewed games research and established design books, then applies it to one target design.\n\n**The target design.** Four-player sessions of friends *or* strangers. Players play a run of games together, then may join other players' sessions online. Parties are temporary; the player and the wider player base are what persist.\n\n**What counts as evidence here.** Three tiers, kept separate throughout:\n\n- **Empirical studies** (CHI, CHI PLAY, Motivation and Emotion, Simulation & Gaming): controlled experiments or systematic analyses of cooperative play.\n- **Design theory** (books and frameworks): MDA, Lazzaro's Four Keys, Koster's *A Theory of Fun*, Juul's *The Art of Failure*, Murray / Wardrip-Fruin on agency.\n- **Developer intent** (interviews and official pages from Ghost Town Games, Team17, It's happening, Indoor Astronaut, Asteroid Base).\n\n**An honest limit.** Almost no published study measures these commercial games directly. The research mostly uses purpose-built prototypes. The breakdowns therefore *map* each game onto patterns that have been tested, and flag where that mapping is my analysis rather than a finding.\n\n## Shortlist: five chaos-management games\n\nFive well-known games share the same core loop: too many tasks, too few hands, a clock, and one shared space. Only some of them support the online, mixed-stranger play your design depends on.\n\n| Game | Year · Studio | Players | Online play | Chaos hook in one line |\n| --- | --- | --- | --- | --- |\n| Overcooked! 2 / All You Can Eat | 2018 / 2020 · Ghost Town Games, Team17 | 1–4 | Yes; [cross-play in All You Can Eat](https://steamdb.info/patchnotes/6406880) | Shared kitchen, more jobs than chefs, layout keeps breaking |\n| Moving Out 1–2 | 2020 / 2023 · SMG Studio, DevM | 1–4 | Moving Out 2: [local and online](https://www.gamepressure.com/games/addons.asp?ID=25629) | Physics furniture that two players must carry together |\n| Unrailed! | 2020 · Indoor Astronaut | Up to 4 | All modes [local or online](https://unrailed-wiki.com/page/Game_Modes) | Lay track ahead of a train that never stops |\n| PlateUp! | 2022 · It's happening | 1–4 | [Up to 4 online](https://www.playstation.com/en-us/games/plateup) | Overcooked-style kitchen plus a roguelite layout you design together |\n| Lovers in a Dangerous Spacetime | 2015 · Asteroid Base | 1–4 | Couch co-op ([Steam](https://store.steampowered.com/sub/30822)) | One ship, many stations, players run between them |\n\n## The research toolkit\n\nEight bodies of work do most of the explaining. Each row names the finding and the question it lets you ask of a game.\n\n| Framework | Source | Key finding or idea | Question to ask of a game |\n| --- | --- | --- | --- |\n| Cooperative mechanics | [Rocha, Mascarenhas & Prada 2008](https://gaips.inesc-id.pt/component/gaips/publications/showPublication/3/87) | Six recurring patterns: complementarity, synergies between abilities, abilities usable only on a partner, shared goals, synergies between goals, special team rules | Which patterns does it use, and are roles different or merely shared? |\n| Cooperative patterns + Cooperative Performance Metrics (CPMs) | [Seif El-Nasr et al., CHI 2010](https://doi.org/10.1145/1753326.1753363) | Patterns from 14 games, extended with camera setting, shared puzzles, shared objects, shared characters, limited resources. Six observable metrics: laughing/excitement together, worked-out strategies, helping, global strategies, waiting for each other, getting in each other's way. Split screen or a first-player-led camera produced more waiting and collisions ([summary](https://press.etc.cmu.edu/file/download/886/9bd3a724-8b36-42f7-931a-62f9af2e2c07)) | During a playtest, how often do players laugh together, plan, help, wait, collide? |\n| Close vs loose coupling | [Beznosyk et al., APCHI 2012](https://documentserver.uhasselt.be/bitstream/1942/13935/1/APCHI%20p11.pdf); [ICEC 2012](https://documentserver.uhasselt.be/handle/1942/14230) | Tightly coupled tasks (complementary roles, moving one object together) were rated most enjoyable even though teams were *less efficient*. A pure shared-goal game was least enjoyed; partners felt like NPCs or rivals. Waiting hurt enjoyment most in tightly coupled games | Does one player's action directly change the other's next move? |\n| Interdependence & social closeness | [Depping & Mandryk, CHI PLAY 2017](https://blogs.tuni.fi/playlab/game-research-highlights/how-to-design-games-that-promote-social-closeness-between-players/); [Depping et al., CHI PLAY 2018](https://researchgate.net/profile/Colby-Johanson/publication/328549813_Designing_for_Friendship_Modeling_Properties_of_Play_In-Game_Social_Capital_and_Psychological_Well-being/links/5bfdde13a6fdcc35428c9c9a/Designing-for-Friendship-Modeling-Properties-of-Play-In-Game-Social-Capital-and-Psychological-Well-being.pdf) | Cooperation and interdependence each raise social closeness and their effects add up. In a later field study, interdependence (and toxicity, negatively) predicted in-game social bonds more strongly than cooperation itself | Is the team goal shared *and* impossible without the partner? |\n| Asymmetric play | [Harris, Hancock & Scott, CHI PLAY 2016](https://uwaterloo.ca/touchlab/references/leveraging-asymmetries-multiplayer-games-investigating); [Harris & Hancock, CHI 2019](https://uwaterloo.ca/touchlab/references/asymmetry-and-beyond-improving-social-connectedness) | Asymmetric co-op raised perceived connectedness, engagement, immersion and comfort with controls versus symmetric co-op. Outcomes shift further with the *timing* of joint actions and the *direction* of dependence | Who depends on whom, and do their actions have to land at the same moment? |\n| Collaborative board-game lessons | [Zagal, Rick & Hsi 2006, Simulation & Gaming](https://ideas.repec.org/a/sae/simgam/v37y2006i1p24-40.html) | Four lessons: build tension between individual and team benefit; let players act without team consent; let players trace payoffs to their own decisions; give players different abilities or responsibilities. Key pitfall: the game collapsing into one player directing everyone ([summary](https://papers.academic-conferences.org/index.php/ecgbl/article/download/1461/1704)) | Can one confident player solve it for everyone? |\n| Self-Determination Theory (SDT) | [Ryan, Rigby & Przybylski 2006](https://www.rochester.edu/warner/lida/wp-content/uploads/2022/11/02bfe513dd59366750000000.pdf) | Autonomy, competence and relatedness each independently predicted enjoyment and intent to keep playing. Intuitive controls supported competence and autonomy | Does each player feel capable, free and connected, all three? |\n| Agency | Murray, *Hamlet on the Holodeck* (1997); [Wardrip-Fruin et al., DiGRA 2009](https://www.cs.uky.edu/~sgware/reading/papers/wardripfruin2009agency.pdf) | Agency is the felt power to act meaningfully and see consequences. Wardrip-Fruin et al. reframe it as a match between the actions a player *wants* to take and those the game supports | Does the game invite exactly the actions it lets players take? |\n\nThree design books complete the toolkit:\n\n- **Fun.** Nicole Lazzaro's [Four Keys](https://edisciplinas.usp.br/pluginfile.php/7739573/mod_resource/content/1/Game_Usability_2008_cap20_Nicole_Lazzaro.pdf) split fun into Hard (mastery), Easy (curiosity), Serious (changing your state) and People (social) Fun. She reports [wider, more intense emotions](https://bigthink.com/videos/big-think-interview-with-nicole-lazzaro/) when people play in the same room.\n- **Failure.** Jesper Juul's *The Art of Failure* (MIT Press, 2013) frames the [paradox of failure](https://blogs.oregonstate.edu/inspire/?p=3275): we avoid failure, yet seek games that make us fail. Feeling responsible for a failure is what lets us feel responsible for escaping it.\n- **Structure.** The [Living Framework for Cooperative Games](https://publikationen.bibliothek.kit.edu/1000171103/152952006) (Pais et al., CHI 2024) analysed 129 co-op games. Its vocabulary (shared vs intertwined goals, strict vs free task arrangement, information/ability asymmetry, space as a shared resource) is used in the breakdowns below.\n\n## Game breakdowns\n\nEach game gets the same five lenses: its **pillars**, why it is **fun**, what **forces collaboration**, where **agency** lives, and the **research link**. Developer statements are labelled as such; the research link marks which tested pattern the game uses.\n\n### Overcooked! 2: designed panic\n\n**Pillars (developer-stated).** Communication first; more tasks than chefs; panic as a goal; dishes everyone already understands. Ghost Town Games built levels with [more jobs than players](https://en.wikipedia.org/wiki/Overcooked) and slow actions so nobody can camp one station. Phil Duncan called panic [part of the design from the start](https://mcvuk.com/the-develop-post-mortem-overcooked/).\n\n- **Fun.** Mostly People Fun: failure is loud, shared and comic. Short rounds make Juul's paradox cheap, since a burnt kitchen costs minutes. Star ratings add Hard Fun for teams that want mastery.\n- **Forced collaboration.** Shared interactables (pots, plates, ingredients) and *space* as a shared resource. When the CHI 2024 framework team coded Overcooked, player collisions led them to create a [shared-space negotiation](https://publikationen.bibliothek.kit.edu/1000171103/152952006) category. Moving and splitting kitchens add disruptions the developers say [demand close communication](https://en.wikipedia.org/wiki/Overcooked).\n- **Agency.** Task arrangement is *free*: no role is assigned, so players self-organise. Duncan notes teams develop [shorthand and fall into familiar roles](https://co-optimus.com/interview/1838/page/1/indie-ana-co-op-and-the-overcooked-interview.html). Every dish is traceable to who did what, satisfying Zagal's payoff-tracing lesson. Simple controls support SDT competence.\n- **Research link.** Interacting with the same object, limited resources, shared goals under time pressure: all closely coupled patterns. The El-Nasr metric \"got in each other's way\" is normally a defect; here it is the content.\n- **Risk.** A head chef barking orders is Zagal's one-player-decides pitfall. The developers admit the game encourages communication [maybe a bit too aggressively](https://www.nintendolife.com/features/interview-were-not-making-a-party-game-now-its-more-of-an-evening-thing-ghost-town-is-moving-on-from-overcooked); Depping et al. found toxicity is a strong negative predictor of in-game social bonds. Overcooked 2 added online [emotes alongside voice](https://www.pushsquare.com/news/2018/08/interview_chewing_the_fat_with_overcooked_2_developer_ghost_town_games).\n\n### Moving Out: the couch you can only lift together\n\n- **Fun.** Physics slapstick: People Fun from objects behaving badly, plus Hard Fun from par times.\n- **Forced collaboration.** Heavy items need two carriers, which is the *interacting with the same object* pattern. In Beznosyk et al.'s experiment that pattern was ranked the most enjoyable of six, despite lower team efficiency.\n- **Agency.** Free arrangement and multiple solutions (carry it through the door or throw it through the window) give players authorship of the plan.\n- **Research link.** Sykownik, Emmerich & Masuch found that losing some individual control in shared-control mechanics [need not feel negative](https://unpaywall.org/10.1007%2F978-3-319-76270-8_57) and can be a legitimate source of enjoyment, which is the whole joke of two people steering one couch.\n\n### Unrailed!: a clock you can see\n\n- **Fun.** Hard Fun under time pressure; procedural maps keep runs different, avoiding Zagal's replay pitfall.\n- **Forced collaboration.** The train never stops, so tasks (chop, mine, craft, lay track) must run in parallel. Resources are limited and shared. Roles are not assigned but emerge, as in Overcooked.\n- **Agency.** Players choose and swap roles freely; the consequence of each choice is visible metres ahead on the track, a clean payoff trace.\n- **Research link.** Limited resources + temporal dependency. Beznosyk et al. found limited resources the *least* collaborative of their tightly coupled patterns on its own, so Unrailed pairs it with role specialisation and spatial pressure.\n\n### PlateUp!: kitchen chaos plus a planning phase\n\n- **Fun.** Overcooked-style People Fun during service; Serious-ish Fun between days when the team redesigns the restaurant and sees efficiency improve.\n- **Forced collaboration.** Shared unlockables and a jointly designed layout add *global strategies*, one of El-Nasr's metrics that pure chaos games rarely trigger.\n- **Agency.** The strongest strategic agency on this list: players shape the level itself, so failures can be traced to team decisions, not just hands.\n- **Risk.** A planning phase invites one expert to design everything; Zagal's alpha-player pitfall moves from service to setup.\n\n### Lovers in a Dangerous Spacetime: one ship, many seats\n\n- **Fun.** Arcade combat with People Fun from shouting \"who's on shields?\"\n- **Forced collaboration.** One shared ship whose stations (guns, shield, engine) must be manned. The CHI 2024 framework uses it as its example of [free cooperation](https://publikationen.bibliothek.kit.edu/1000171103/152952006): players take whichever station they want.\n- **Agency.** High autonomy (pick your seat) combined with high interdependence (an empty seat hurts everyone): the pairing Depping & Mandryk's results favour.\n- **Research link.** Spatial dependency: running between stations costs time, so position becomes a team decision.\n\n## Synthesis: fun, collaboration and agency in chaos games\n\nAll five games pull one lever: **visible overload**, more jobs than hands in one shared space. Overload makes failure shared and funny (fun), makes every partner necessary (collaboration), and lets each player pick and own a job (agency).\n\n| Your question | What the evidence says | Design levers | Clearest examples |\n| --- | --- | --- | --- |\n| What makes it fun? | Mostly People Fun: Lazzaro sees more intense emotion when players share a room, and El-Nasr's top metric is laughing together. Koster: fun lasts while there is a pattern still to learn. Juul: failure you feel responsible for makes recovery satisfying | Time pressure, short rounds, comic failure states, readable chaos | Overcooked! 2, Moving Out |\n| What encourages collaboration? | Interdependence predicts social closeness and in-game bonds better than a shared goal alone (Depping & Mandryk). Tight coupling beats loose coupling for enjoyment (Beznosyk) | More tasks than players, shared objects, shared space, limited shared resources | Moving Out (shared objects), Unrailed! (parallel jobs, scarce resources) |\n| How do players feel agency? | SDT: autonomy and competence each predict enjoyment. Zagal: players must act without team consent and trace payoffs to their own choices | Free choice of station or job; every dish, track piece or delivery attributable; a planning phase for strategic ownership | PlateUp! (layout design), Lovers (pick your station) |\n\n**Four pillars to carry into your own design.**\n\n1. **More jobs than hands, in one shared space.** Overload is what turns four individuals into a team.\n2. **Jobs anyone can read in seconds.** Ghost Town Games chose dishes everyone already understands so players [focus on the chaos, not the recipe](https://www.pressreader.com/australia/play-uk-1/20210921/284485756649452). With strangers joining mid-stream, instant legibility matters even more.\n3. **Failure that is fast, shared and funny.** Time pressure plus cheap retries turns friction into laughter instead of blame.\n4. **Free role choice with traceable payoffs.** Players choose their job, and the game shows what each job contributed. Watch for a head chef taking over (Zagal's pitfall).\n\n![The chaos loop: 5 steps around visible overload](../Sketches/assets/coop-research/chaos-loop.svg)\n\nEach lap teaches the team a new pattern, which is why failure in these games feels like progress rather than punishment. With strangers, the \"shout, ping, hand off\" step is the one most likely to break.\n\n## Pitfalls the research warns about\n\nSix failure modes recur in the research; each has a known counter. The last one matters most for a game that mixes strangers.\n\n| Pitfall | Evidence | Counter-design | Example in the genre |\n| --- | --- | --- | --- |\n| One player directs everyone (\"head chef\") | Zagal, Rick & Hsi 2006 | Spread the work across space so nobody can see or reach everything; let players self-assign | Overcooked's split and moving kitchens; Lovers' one-seat-per-station ship |\n| Partner feels like an NPC | Beznosyk et al. 2012: shared-goal-only game least enjoyed | Make one player's action change the other's next move | Moving Out's two-person furniture; Overcooked's shared plates and pots |\n| Waiting for the partner | Beznosyk et al. 2012; El-Nasr et al. 2010 | Always have a parallel job; avoid camera leashes | Overcooked and Unrailed! (there is always another task) |\n| Friction turns toxic | Depping et al. 2018: toxicity strongly predicts weaker in-game bonds | Comic, cheap failure; non-verbal channels; reward good teammates (see *Designing for strangers*) | Overcooked! 2 emotes; short rounds everywhere |\n| Novelty wears off | Koster; Zagal pitfall on repeat play | New content drops or procedural layouts that create new *coordination* problems | PlateUp! and Unrailed! (procedural), Overcooked! 2 (seasonal kitchens) |\n| Strangers can't coordinate | Beznosyk et al. 2012: the most enjoyable, tightly coupled patterns suffered most without communication | Context-sensitive pings and emotes that work without a microphone | Mostly unsolved in this genre; see *Designing for strangers* |\n\nOne further caution from a 2025 study of casual co-op: players judged teammates by [comparison and cooperative attitude](https://arxiv.org/pdf/2508.19230) more than raw task performance, so frameworks built for competitive esports may not transfer.\n\n## Applying it to your design: sessions of friends and strangers\n\nThis section answers three design questions for your session model. Each answer opens with a **suggested answer** you could give in a pitch or design review, then the evidence and genre examples behind it.\n\n### Your session model: what changes\n\nThe five games above mostly assume a fixed couch party. Your model breaks five of those assumptions, and each break has a design consequence.\n\n| Fixed-party assumption | In your model | Design consequence |\n| --- | --- | --- |\n| The party persists | Only the player and the player base persist | Put progress, recognition and history on the player, not the party |\n| Replay comes from mastering levels | Replay comes mostly from new partners | Onboard a new team inside one round; rotate games across sessions |\n| Teammates already trust each other | Trust has to form within a round | Use interdependence itself as the introduction (Depping et al. 2016, below) |\n| Talking is free (same sofa) | Voice with strangers is optional and risky | Non-verbal tools must be enough to coordinate |\n| A team can be ranked over time | No stable team to rank | Favour cooperative recognition over leaderboards |\n\n**Online is not the problem; unfamiliarity is.** Studies of social setting found that whether you play with [friends or strangers matters, while co-located versus remote matters much less](https://www-users.york.ac.uk/~pc530/pubs/Hudson_CIHB.pdf). Cairns et al. found [no meaningful immersion difference between online and co-located play](https://www-users.york.ac.uk/~pc530/pubs/Cairns_IJHCS2013.pdf), even accounting for friends versus strangers. So the design effort belongs in helping strangers become a team fast, not in recreating the sofa.\n\n### What makes these games replayable?\n\n**Suggested answer.** *Every session is a new team. Players can learn the levels, but four different people never play a kitchen the same way, so the replay engine is the partner pool. The game's job is to make a brand-new team functional within one round: jobs readable at a glance, no setup, and a rotating set of games so content stays fresh as players move between sessions.*\n\n**Why that works.** Raph Koster's *A Theory of Fun* argues that a game is fun while it still teaches a pattern and turns [boring once the pattern is mastered](https://www.raphkoster.com/gaming/atof/theoryoffun.pdf). Jesper Juul's split between games of *emergence* and games of *progression* explains the escape route: emergence games (few rules, much variation) [tend to be replayable](https://jesperjuul.net/text/openandtheclosed.html), while pure progression games can be completed and then have little replay value. Chaos games sit on the emergence side because the other players are the main source of variation. Zagal et al.'s third pitfall says the same for co-op: the challenge has to differ on repeat.\n\nFour replay engines show up across the family:\n\n| Replay engine | What it varies | How each game uses it |\n| --- | --- | --- |\n| **Procedural layouts** | The map itself | PlateUp!: every restaurant is [procedurally generated with its own climate, customers and conditions](https://store.steampowered.com/app/1599600). Unrailed!: [procedural worlds and 5+ biomes](https://www.mobygames.com/game/150532/unrailed/?s=platform). Lovers: [randomised level layouts](https://loversinadangerousspacetime.fandom.com/wiki/Lovers_in_a_Dangerous_Spacetime_Wiki) |\n| **Score tiers on fixed levels** | The bar, not the map | Overcooked! 2: three stars per kitchen, plus [New Game+ adding a fourth star](https://www.team17.com/?p=36192). Moving Out 2: [five objectives per level](https://press-start.com.au/guides/2023/08/15/moving-out-2-trophy-guide/amp/) including Pro times and side goals |\n| **Endless / survival modes** | Length and pressure | Unrailed!: [endless mode](https://unrailed-wiki.com/page/Game_Modes) with distance milestones. Overcooked: [survival and practice modes](https://store.steampowered.com/app/1243830/_/) |\n| **New content drops** | Fresh patterns to learn | Overcooked! 2: a run of free seasonal updates, e.g. [Kevin's Christmas Cracker](https://www.team17.com/?p=36192) (new kitchens, recipes, chefs) and Spring Festival |\n\nIn your model a fifth engine becomes the main one: **the team itself**. Swapping even one player changes who covers which station, so the same level becomes a new coordination problem. Ghost Town Games noted fixed teams drift into [shorthand and familiar roles](https://co-optimus.com/interview/1838/page/1/indie-ana-co-op-and-the-overcooked-interview.html); session-hopping resets that every time, which is a replay source the fixed-party games above cannot offer. The cost is that every round starts with strangers who share no shorthand, so the game has to supply it (see *Designing for strangers*).\n\n**Watch-outs.** Fixed levels exhaust fastest once three-starred, so they need either a harder tier or new drops. Random layouts help only if they create new *coordination* problems, not just new scenery; a player-sentiment summary of Lovers, for example, flags [repetitiveness and minimal progression](https://vaporlens.app/app/252110/lovers_in_a_dangerous_spacetime.md) as its main weakness despite randomised maps.\n\n### What upgrade path do players get, and what makes them feel they achieved something?\n\n**Suggested answer.** *Progress belongs to the player; power belongs to the session. Inside a session, the four players share upgrades that help them survive the run. Across sessions, each player carries a profile into whatever party they join next: unlocked characters and cosmetics, mastery badges for the jobs they have learned, and a visible record of being a good teammate. Nothing a player earns should make them need their next team any less.*\n\n**Why that works.** In SDT terms, achievement is felt *competence*. Sailer et al.'s experiment found that leaderboards, badges and performance graphs raised [competence need satisfaction](https://opus.bibliothek.uni-augsburg.de/opus4/files/109059/109059.pdf), while teammates and meaningful stories fed relatedness. Juul's failure argument adds that a star rating feels earned only because the team could have missed it. Koster's point applies here too: the best upgrades add a new pattern to master (a conveyor, a new wagon), not just a bigger number.\n\n| Progress layer | Timescale | What it rewards | Examples |\n| --- | --- | --- | --- |\n| **In-run upgrades** | Minutes, one session | Smart team decisions under pressure | Unrailed!: spend bolts on [10+ upgradable wagons](https://www.mobygames.com/game/150532/unrailed/?s=platform). PlateUp!: buy and place new equipment between days, chaining appliances into [automated kitchens](https://rawg.io/games/plateup). Lovers: throw gems into stations; gems are [lost at campaign end](https://codesapp.netlify.app/lovers-in-a-dangerous-spacetime-gems) |\n| **Mastery ratings** | Per level, replayable | Execution and coordination | Overcooked! 2: 1–3 stars, fourth star in [New Game+](https://www.team17.com/?p=36192). Moving Out 2: stars from main and optional objectives raise the team's [F.A.R.T. rank, which unlocks levels](https://twinfinite.net/?p=973015) |\n| **Permanent meta-unlocks** | Weeks | Long-term commitment | PlateUp!: survive 15 days to unlock a new franchise and carry [unlocks and upgrades](https://store.epicgames.com/p/plateup-a99631) to the next location. Lovers: rescuing critters raises rank, which [permanently adds a second gem slot](https://codesapp.netlify.app/lovers-in-a-dangerous-spacetime-gems) and unlocks ships |\n| **Discovery and identity** | Any time | Curiosity, self-expression | Overcooked! 2: hidden [Kevin levels unlocked by star or combo targets](https://gamerant.com/overcooked-2-how-to-unlock-all-the-kevin-levels/). Moving Out 2: crates unlock new movers, arcade carts unlock [bonus arcade levels](https://www.powerpyx.com/?p=209420). PlateUp!: an HQ to [view achievements and customise characters](https://www.microsoft.com/store/apps/9P2HHT3VS7MP) |\n\n**Design principles for your own upgrade path.**\n\n1. **Upgrade the team inside a session; reward the player across sessions.** Shared in-run upgrades keep the interdependence that drives enjoyment (Depping & Mandryk). Persistent rewards should be cosmetic, expressive or about cooperation, so a veteran joining a new party does not turn the game into parallel play.\n2. **Make the next goal visible before the attempt.** Reviewers criticised Moving Out 2 for revealing bonus objectives [only after a stage's first playthrough](https://nintendolife.com/reviews/nintendo-switch/moving-out-2); Zagal's lesson is that players must be able to trace payoffs to their decisions.\n3. **Offer an easier route without removing the badge.** Overcooked! All You Can Eat's [Assist Mode](https://steamdb.info/patchnotes/6406880) extends timers and boosts scores; Moving Out 2 still awards trophies [with Assist Mode on](https://www.powerpyx.com/moving-out-2-trophy-guide-roadmap). In mixed sessions this keeps new and veteran players in the same game.\n4. **Let permanent unlocks widen choice, not just raise numbers.** PlateUp!'s unlocks change what a team can build; that is new autonomy and a new pattern, both of which outlast a stat bonus.\n5. **Reward cooperation itself.** Achievement can come from *how* someone played with others, not just scores: Overwatch's endorsements let players reward [good teammates, with levels that rise and fall](https://kotaku.com/blizzard-says-overwatch-toxicity-is-down-40-percent-1833506700).\n\n### How do you give players a sense of community beyond the closed party?\n\n**Suggested answer.** *The community is the player base itself, because every session mixes people. The design job is to make those encounters add up: let players find good teammates again, make good teamwork visible, and give everyone the same shared moment, such as a weekly kitchen or seasonal event that every session plays.*\n\n**Why that works.** Steinkuehler & Williams argue online games can act as [\"third places\"](https://academic.oup.com/jcmc/article/11/4/885/4617703) for informal sociability, building *bridging* social capital: wide, light ties to people unlike you, [rather than deep emotional support](https://www.sciencedaily.com/releases/2006/08/060818014551.htm). Your session model is a bridging machine by design: a stream of light ties across sessions, with occasional deeper bonds when people choose to play together again. Because strangers share the kitchen, Depping et al.'s finding that toxicity strongly erodes in-game bonds becomes a core design constraint, not an edge case.\n\nCommunity can be layered in rings outward from the party:\n\n| Ring | Mechanism | Who does it |\n| --- | --- | --- |\n| **Wider play circle** | Online and cross-platform play, mixed local + online parties | Overcooked! 2's update let [two local players team up with or against two others online](https://www.team17.com/overcooked-2-kevins-christmas-cracker-free-update-available-now); All You Can Eat added [cross-play for every kitchen](https://steamdb.info/patchnotes/6406880) |\n| **Rival teams** | Team-vs-team modes | Unrailed!: [2v2 Versus](https://unrailed-wiki.com/page/Game_Modes); Overcooked! 2 versus play |\n| **Shared challenges** | Same seed or same event for everyone | Unrailed! encodes mode and difficulty in [shareable seeds](https://unrailed-wiki.com/page/Game_Modes); Overcooked! 2's free seasonal kitchens launched for all players at once ([Moon Harvest](https://www.trueachievements.com/n43408/overcooked-2-new-update), [Sun's Out Buns Out](https://destructoid.com/overcooked-2-is-back-on-the-menu-with-five-free-suns-out-buns-out-levels)) |\n| **Audience in the loop** | Viewers act inside the game | PlateUp!'s Twitch integration lets viewers [visit the restaurant and vote on events](https://steamcommunity.com/app/1599600/discussions/0/3464976518707047461); Overcooked! All You Can Eat ran a [Twitch Rivals showdown with viewer drops](https://www.team17.com/news/overcooked-all-you-can-eat-twitch-rivals) |\n| **Community spaces** | Hubs outside the game | PlateUp!'s official Discord lists about [50,000 members](https://discord.com/game/plateup-1124351820576342026) |\n\n**On leaderboards: use them, but shape them.** The evidence is mixed rather than simply positive:\n\n- A high placement raised players' sense of competence, and a low placement [did not reduce it](https://Www.Gwern.net/doc/psychology/2018-velez.pdf); neither affected autonomy (Velez et al., 2018).\n- High ranks can breed [complacency, with players choosing easy ways to hold position](https://emerald.com/insight/content/doi/10.1108/INTR-12-2021-0897/full/pdf) (Na & Han).\n- In a classroom study, *relative* leaderboards showing nearby competitors led to [higher engagement than full rankings](https://hub.hku.hk/bitstream/10722/368255/1/content.pdf).\n\nSo for your model: **skip per-party rankings** (parties don't persist). If you rank at all, use a **shared weekly kitchen** where each session's score is credited to all four players, show **near neighbours** rather than the global top 100, and reset it each week. Put more weight on **cooperative recognition** (endorsements, \"played together again\") than on skill rank, since rank comparison among strangers invites blame.\n\n**A note on what I could not confirm.** I did not find a reliable source on whether Overcooked! 2 or Moving Out ship global score leaderboards, so neither is claimed above.\n\n### Designing for strangers\n\nStrangers can become a real team through play, but only if the game hands them what friends bring with them: trust, a shared language, and a reason to be kind.\n\n1. **Let interdependence do the introductions.** In Depping et al.'s experiment, a game built on risk and interdependence [built trust between strangers better than a social icebreaker](https://www.aminer.org/pub/58437789ac44360f1084377c/trust-me-social-games-are-better-than-social-icebreakers-at-building-trust), and the authors conclude play creates genuine bonds rather than weaker copies of conversation. For you: the very first round should need everyone, early.\n2. **Give every player a voice without a microphone.** Apex Legends' context-sensitive pings let strangers [coordinate in complete silence](https://pcgamer.com/apex-legends-review); Respawn tuned them by testing with [voice chat disabled and fake names](https://www.gamesradar.com/respawn-used-fake-names-and-disabled-voice-chat-to-test-apex-legends-amazing-ping-system) to mimic random teammates. A chaos-kitchen equivalent: ping an ingredient or station, \"I've got this\", \"need hands here\", \"thanks\". Toups et al. call these explicit communication mechanics. Overcooked! 2 went part of the way with emotes.\n3. **Reward good teammates, publicly.** Blizzard reported that Overwatch's endorsement system, together with Looking for Group, brought a [40% drop in matches with disruptive behaviour](https://www.pcgamer.com/overwatchs-endorsement-system-has-cut-disruptive-behavior-by-40-percent), with 50–70% of players handing out endorsements. Endorsement levels fall if you stop earning them, which Blizzard framed as a path to redemption. Treat these as company-reported figures, not peer-reviewed results.\n4. **Make finding people again a feature.** Journey paired anonymous strangers and [left it to players whether to stay together or walk away](https://adventuregamers.com/article/designing_journey). Your equivalent is the end-of-session moment: \"play again with this group\", follow a teammate, or endorse them.\n5. **Design for mixed parties of friends and strangers.** Journey's team capped co-op at two partly to avoid an [\"us versus them\" split that leaves some players out](https://adventuregamers.com/article/designing_journey). With two friends plus two strangers that risk is real: friends on voice can quietly exclude the others. Counter it by making the non-verbal channel the shared default and by spreading stations so friends don't automatically pair up (my suggestion, untested).\n6. **Keep blame out of the kitchen.** Score the team, not individuals, during play. The 2025 casual co-op study found players judged teammates by [comparison and cooperative attitude](https://arxiv.org/pdf/2508.19230) rather than raw output, so attitude is what strangers will notice.\n\n## References\n\n**Peer-reviewed studies and frameworks**\n\n- Beznosyk, Quax, Coninx & Lamotte (2012). [The Influence of Cooperative Game Design Patterns for Remote Play on Player Experience](https://documentserver.uhasselt.be/bitstream/1942/13935/1/APCHI%20p11.pdf). APCHI '12.\n- Beznosyk, Quax, Lamotte & Coninx (2012). [The Effect of Closely-coupled Interaction on Player Experience in Casual Games](https://documentserver.uhasselt.be/handle/1942/14230). ICEC 2012.\n- Depping & Mandryk (2017). [Cooperation and Interdependence: How Multiplayer Games Increase Social Closeness](https://bibtex.github.io/CHI-PLAY-2017-DeppingM.html). CHI PLAY '17.\n- Depping, Johanson & Mandryk (2018). [Designing for Friendship: Modeling Properties of Play, In-Game Social Capital, and Psychological Well-being](https://researchgate.net/profile/Colby-Johanson/publication/328549813_Designing_for_Friendship_Modeling_Properties_of_Play_In-Game_Social_Capital_and_Psychological_Well-being/links/5bfdde13a6fdcc35428c9c9a/Designing-for-Friendship-Modeling-Properties-of-Play-In-Game-Social-Capital-and-Psychological-Well-being.pdf). CHI PLAY '18.\n- Harris, Hancock & Scott (2016). [Leveraging Asymmetries in Multiplayer Games](https://uwaterloo.ca/touchlab/references/leveraging-asymmetries-multiplayer-games-investigating). CHI PLAY '16.\n- Harris & Hancock (2019). [To Asymmetry and Beyond!](https://uwaterloo.ca/touchlab/references/asymmetry-and-beyond-improving-social-connectedness) CHI '19.\n- Pais et al. (2024). [A Living Framework for Understanding Cooperative Games](https://publikationen.bibliothek.kit.edu/1000171103/152952006). CHI '24.\n- Rocha, Mascarenhas & Prada (2008). [Game Mechanics for Cooperative Games](https://gaips.inesc-id.pt/component/gaips/publications/showPublication/3/87). ZON Digital Games 2008.\n- Ryan, Rigby & Przybylski (2006). [The Motivational Pull of Video Games: A Self-Determination Theory Approach](https://www.rochester.edu/warner/lida/wp-content/uploads/2022/11/02bfe513dd59366750000000.pdf). Motivation and Emotion 30.\n- Seif El-Nasr et al. (2010). [Understanding and Evaluating Cooperative Games](https://doi.org/10.1145/1753326.1753363). CHI '10. Pattern and metric list via [University of Rochester lecture slides](https://www.cs.rochester.edu/courses/112/spring2013/15Gaming.pdf) and [Game Developer summary](https://gamedeveloper.com/business/ready-player-two-co-op-is-a-new-big-thing-).\n- Sykownik, Emmerich & Masuch (2018). [Exploring Patterns of Shared Control in Digital Multiplayer Games](https://unpaywall.org/10.1007%2F978-3-319-76270-8_57). ACE 2017.\n- Toups et al. (2014). [A Framework for Cooperative Communication Game Mechanics from Grounded Theory](https://www.bibsonomy.org/bibtex/1e843d266927bbd53856ddfb26100cb1c). CHI PLAY '14.\n- Wardrip-Fruin, Mateas, Dow & Sali (2009). [Agency Reconsidered](https://www.cs.uky.edu/~sgware/reading/papers/wardripfruin2009agency.pdf). DiGRA 2009.\n- Zagal, Rick & Hsi (2006). [Collaborative Games: Lessons Learned from Board Games](https://ideas.repec.org/a/sae/simgam/v37y2006i1p24-40.html). Simulation & Gaming 37(1). Lessons summarised via [ECGBL paper](https://papers.academic-conferences.org/index.php/ecgbl/article/download/1461/1704); the original PDF was not reachable.\n- Casual co-op teammate study (2025). [Beyond Competitive Gaming](https://arxiv.org/pdf/2508.19230). arXiv preprint.\n\n**Books and design theory**\n\n- Juul, J. (2013). *The Art of Failure: An Essay on the Pain of Playing Video Games*. MIT Press. [Publisher page](https://jesperjuul.net/artoffailure/about.html).\n- Lazzaro, N. (2008). The Four Fun Keys. In *Game Usability*, ch. 20. [Chapter PDF](https://edisciplinas.usp.br/pluginfile.php/7739573/mod_resource/content/1/Game_Usability_2008_cap20_Nicole_Lazzaro.pdf).\n- Murray, J. (1997). *Hamlet on the Holodeck*. MIT Press.\n- Hunicke, LeBlanc & Zubek (2004). MDA: A Formal Approach to Game Design and Game Research. AAAI Workshop.\n\n**Developer interviews**\n\n- Ghost Town Games: [Develop post-mortem (MCV)](https://mcvuk.com/the-develop-post-mortem-overcooked/), [Co-Optimus](https://co-optimus.com/interview/1838/page/1/indie-ana-co-op-and-the-overcooked-interview.html), [Push Square](https://www.pushsquare.com/news/2018/08/interview_chewing_the_fat_with_overcooked_2_developer_ghost_town_games), [Nintendo Life](https://www.nintendolife.com/features/interview-were-not-making-a-party-game-now-its-more-of-an-evening-thing-ghost-town-is-moving-on-from-overcooked), [Play UK interview](https://www.pressreader.com/australia/play-uk-1/20210921/284485756649452), [Overcooked (Wikipedia)](https://en.wikipedia.org/wiki/Overcooked).\n\n**Added for the chaos-management deep dive**\n\n- Juul, J. (2002). [The Open and the Closed: Games of Emergence and Games of Progression](https://jesperjuul.net/text/openandtheclosed.html). CGDC Conference, Tampere.\n- Koster, R. (2004). *A Theory of Fun for Game Design*. Paraglyph Press. [Original keynote slides](https://www.raphkoster.com/gaming/atof/theoryoffun.pdf).\n- Sailer, Hense, Mayr & Mandl (2017). [How gamification motivates](https://opus.bibliothek.uni-augsburg.de/opus4/files/109059/109059.pdf). Computers in Human Behavior.\n- Steinkuehler & Williams (2006). [Where Everybody Knows Your (Screen) Name: Online Games as \"Third Places\"](https://academic.oup.com/jcmc/article/11/4/885/4617703). Journal of Computer-Mediated Communication 11(4).\n- Velez et al. (2018). [Leaderboards, social comparison and need satisfaction](https://Www.Gwern.net/doc/psychology/2018-velez.pdf).\n- Na & Han. [Leaderboard positions and motivation](https://emerald.com/insight/content/doi/10.1108/INTR-12-2021-0897/full/pdf). Internet Research.\n- [Absolute vs relative leaderboards study](https://hub.hku.hk/bitstream/10722/368255/1/content.pdf). University of Hong Kong.\n- Game facts: [PlateUp! (Steam)](https://store.steampowered.com/app/1599600), [PlateUp! Twitch setup](https://steamcommunity.com/app/1599600/discussions/0/3464976518707047461), [Unrailed! game modes wiki](https://unrailed-wiki.com/page/Game_Modes), [Overcooked! 2 FAQ (Team17)](https://www.team17.com/?p=36192), [Overcooked! All You Can Eat patch notes](https://steamdb.info/patchnotes/6406880), [Moving Out 2 trophy guide](https://www.powerpyx.com/moving-out-2-trophy-guide-roadmap), [Lovers gem guide](https://codesapp.netlify.app/lovers-in-a-dangerous-spacetime-gems).\n\n**Added for the session model and stranger play**\n\n- Depping, Mandryk, Johanson, Bowey & Thomson (2016). [Trust Me: Social Games Are Better Than Social Icebreakers at Building Trust](https://archive.cps-vo.org/node/35258). CHI PLAY '16.\n- Cairns, Cox, Day, Martin & Perryman (2013). [Three experiments on social setting and immersion in digital games](https://www-users.york.ac.uk/~pc530/pubs/Cairns_IJHCS2013.pdf). International Journal of Human-Computer Studies.\n- Hudson & Cairns. [Two studies on winning, losing and social presence in team games](https://www-users.york.ac.uk/~pc530/pubs/Hudson_CIHB.pdf). Computers in Human Behavior.\n- Gajadhar, de Kort & IJsselsteijn (2008). [Shared Fun Is Doubled Fun: Player Enjoyment as a Function of Social Setting](https://link.springer.com/chapter/10.1007/978-3-540-88322-7_11). Fun and Games 2008.\n- Industry reports: [Overwatch endorsements (PC Gamer)](https://www.pcgamer.com/overwatchs-endorsement-system-has-cut-disruptive-behavior-by-40-percent), [Overwatch endorsements (Kotaku)](https://kotaku.com/blizzard-says-overwatch-toxicity-is-down-40-percent-1833506700), [Apex Legends pings tested without voice (GamesRadar)](https://www.gamesradar.com/respawn-used-fake-names-and-disabled-voice-chat-to-test-apex-legends-amazing-ping-system), [Apex Legends review (PC Gamer)](https://pcgamer.com/apex-legends-review), [Designing Journey, GDC 2013 (Adventure Gamers)](https://adventuregamers.com/article/designing_journey).\n"
+  },
+  "Sketches/VOPUS game concepts by Thibaud.md": {
+   "title": "VOPUS game concepts by Thibaud",
+   "type": "sketch",
+   "steps": [
+    "AR-04",
+    "AR-05",
+    "AR-06",
+    "AR-07",
+    "AR-09",
+    "AR-10",
+    "AR-11",
+    "AR-12"
+   ],
+   "pillars": [],
+   "status": "",
+   "body": "\n# VOPUS game concepts by Thibaud\n\n> *Five ushers. Two thousand guests. One premiere that absolutely will not go to plan.*\n\nThis note takes apart Thibaud's interactive concept board, card by card, in the board's own tour order. Images and diagrams come from the board and are in `assets/thibaud-concepts/`. The diagrams were redrawn as standalone SVGs from the board's inline vector art.\n\n## At a glance\n\n| | |\n| --- | --- |\n| **Players** | 5 per run, teamed up in a shared Main Hall |\n| **Run length** | ~10 minutes, the length of the arias |\n| **Premise** | The whole opera crew called in sick, so five players run the night |\n| **Jobs** | Seat the guests · set the orchestra · rig the lighting · bring in the scenography · (actor) |\n| **Core tension** | Each aria brings a new disaster, and the music is the timer |\n| **Toolbox** | Physics: momentum, weight and collision, which can help or wreck |\n| **Comms** | Proximity voice + a crew walkie-talkie channel (preferred) |\n| **Space** | The house regenerates every run, following real theatre typologies |\n| **Persistence** | Players keep a 10–15 s clip of the run and place it in a world that grows |\n\n## The research behind it\n\n*What we're really studying.*\n\n| Theme | Focus |\n| --- | --- |\n| **Communication** | coordinating under pressure with simple, limited means |\n| **Community** | bonds and groups that outlast a single run |\n| **Organisation** | five strangers, roles split on the fly |\n| **Cultural learnings** | opera, and how the world builds its stages |\n| **Adaptation** | a space that never repeats twice |\n\n## The world: a world you enter\n\nAt the centre is **the portal**, a thin doorway you step through to begin a run. Around it the world expands in rings as players fill it with the 10–15 s snippets they bring back.\n\n![Arriving in the Main Hall, with the portal overhead](../Sketches/assets/thibaud-concepts/center-1.jpg)\n\nThe board itself is laid out this way: the portal sits in the middle, the concept cards circle it like spokes, and \"the world expands →\" outward.\n\n## Find your crew, jump in\n\n*Community.* Wander the Main Hall, meet other players and form a team of five. Then step through the portal together into a new run.\n\n![Meeting other players in the Main Hall](../Sketches/assets/thibaud-concepts/teams-1.jpg) ![Reaching into the portal together](../Sketches/assets/thibaud-concepts/teams-2.jpg)\n\n## The run begins: the whole crew called in sick\n\nYou land in a packed opera house with the guests already arriving, and it's just the five of you to run the entire night.\n\n![Game start: guests arrive](../Sketches/assets/thibaud-concepts/premise-1.jpg)\n\n## The twist: the music is the timer, and also the disaster\n\nA run lasts ~10 minutes, the length of the arias. Each aria sets off a new catastrophe. Chaos builds aria by aria (I → II → III) up to the finale.\n\n![Chaos rising across aria I, II, III and the finale over ~10 minutes](../Sketches/assets/thibaud-concepts/arias-diagram.svg)\n\n*Sticky note: \"10 min of doom\".*\n\n## The jobs\n\n### Seat the crowd, fast\n\n*Job · seat.* Guide hundreds of guests to their seats before the overture. If you don't, they wander the house, and the curtain waits for no one.\n\n![Placing guests as fast as possible](../Sketches/assets/thibaud-concepts/seat-1.jpg)\n\n### Set the orchestra\n\n*Job · pit.* Get the players and their instruments into the pit quickly, tuning the room before the very first note.\n\n![Organising the orchestra fast](../Sketches/assets/thibaud-concepts/orchestra-1.jpg)\n\n### Place the lighting\n\n*Job · light.* Rig and aim the lights across seats, gantries and stage, and get inventive: the right beam on the right actor makes the scene.\n\n![Carrying a lamp onto the set](../Sketches/assets/thibaud-concepts/lighting-1.jpg) ![Aiming a spot from the truss](../Sketches/assets/thibaud-concepts/lighting-2.jpg) ![Hauling a lamp through backstage](../Sketches/assets/thibaud-concepts/lighting-3.jpg)\n\n### Bring the scenography\n\n*Job · sets.* Fly and stack set pieces onto a stage that builds up in layers of depth. Push, slide, or blast panels into place with a fire extinguisher for instant effect.\n\n![Rolling a set piece down the wings](../Sketches/assets/thibaud-concepts/sceno-1.jpg) ![Blasting a piece into place with an extinguisher](../Sketches/assets/thibaud-concepts/sceno-2.jpg) ![The finished scene under the spotlight](../Sketches/assets/thibaud-concepts/sceno-3.jpg)\n\n## Dynamics: physics is your toolbox\n\nYou can't stretch your body to cheat the rules, but you can use momentum, weight and collision to solve the room in creative, unexpected ways. The same physics that saves the night can send a priceless instrument crashing to the floor.\n\n![A broken instrument: physics gone wrong](../Sketches/assets/thibaud-concepts/dynamics-1.jpg)\n\n*Sticky note: \"creative & destructive\".*\n\n## How the crew talks\n\nThe old tap-a-command idea was too clunky to build, so the board compares two ways to let the team coordinate:\n\n| | A · directed taps | B · just talk **(preferred)** |\n| --- | --- | --- |\n| **How** | Pick a person, a place, an action, e.g. `@Anton` → `house-left` → `seat latecomers` (*who* / *where* / *do*) | Proximity voice when close, plus a walkie-talkie / earpiece channel for the crew, like the ushers who really run these houses |\n| **For** | Precise and auto-translatable | Natural and fast, true to the real job |\n| **Against** | Clunky, and very hard to build | — |\n\n![Two crew members talking over a walkie-talkie](../Sketches/assets/thibaud-concepts/comms-diagram.svg)\n\n## Organise: five of you, and a house that rearranges itself\n\nSplit the roles between you, and take in the room fresh each time, because the space is generated new every run.\n\n![Five roles around the ×5 crew: seat, light, sets, actor, pit](../Sketches/assets/thibaud-concepts/five-diagram.svg)\n\n*Sticky note: \"↻ new every run\".*\n\n## Grounded in research: the stage builds itself\n\nEvery run the house regenerates. It is never random: it follows the typological rules of real performance spaces across cultures. Each of these spaces was built to bind a community in a particular way, and each already has an echo in the game's own Main Hall, Trophy and Stage.\n\n![Floor plans of the typologies: courtyard, threshold, temple, circle, longhouse, horseshoe](../Sketches/assets/thibaud-concepts/typology-diagram.svg)\n\n| Typology | Example | How it binds a community | Echo in the game |\n| --- | --- | --- | --- |\n| **Courtyard** | Ba Shu, China | a ritual calendar bound scattered migrants into a mutual-aid guild | a seasonal repertoire in the Main Hall |\n| **Threshold** | Noh, Japan | one unchanging symbolic form binds lineages across centuries | a fixed landmark that never regenerates |\n| **Temple** | Bali | nested sacred courts; performing is a rotating civic duty | crews sponsor newcomers on rotation |\n| **Circle** | bantaba, Mali | a tree and an open ring anyone may enter, rank-free | an open, rank-free meeting zone |\n| **Longhouse** | NW Coast | a witnessed dance made rank and lineage legally real | the trophy carousel as public validation |\n| **Round / street** | Ta'ziyeh, Iran | a bare, mobile stage funded by the neighbourhood | community-funded or community-voted runs |\n| **Horseshoe** | Palais Garnier | tiered boxes rank a class by mutual display | a cautionary contrast to avoid |\n\n**Real-world examples of the typology** (from the *World Stages Atlas*, a comparative reference of 7 typologies):\n\n| | | | | |\n| --- | --- | --- | --- | --- |\n| ![Beijing courtyard](../Sketches/assets/thibaud-concepts/typology-beijing-courtyard-1.jpg) | ![Itsukushima Noh](../Sketches/assets/thibaud-concepts/typology-itsukushima-noh-1.jpg) | ![Epidaurus amphitheatre](../Sketches/assets/thibaud-concepts/typology-epidaurus-amphitheatre-1.jpg) | ![Orange amphitheatre](../Sketches/assets/thibaud-concepts/typology-orange-amphitheatre-1.jpg) | ![Herodes amphitheatre](../Sketches/assets/thibaud-concepts/typology-herodes-amphitheatre-1.jpg) |\n| Beijing · courtyard | Itsukushima · Noh | Epidaurus · amphitheatre | Orange · amphitheatre | Herodes · amphitheatre |\n| ![Palais Garnier horseshoe](../Sketches/assets/thibaud-concepts/typology-garnier-horseshoe-1.jpg) | ![Vienna horseshoe](../Sketches/assets/thibaud-concepts/typology-vienna-horseshoe-1.jpg) | ![Bayreuth horseshoe](../Sketches/assets/thibaud-concepts/typology-bayreuth-horseshoe-1.jpg) | ![Bolshoi horseshoe](../Sketches/assets/thibaud-concepts/typology-bolshoi-horseshoe-1.jpg) | ![Royal Opera horseshoe](../Sketches/assets/thibaud-concepts/typology-royal-opera-horseshoe-1.jpg) |\n| Garnier · horseshoe | Vienna · horseshoe | Bayreuth · horseshoe | Bolshoi · horseshoe | Royal Opera · horseshoe |\n\n## Learning goals: learn the opera by frantically being it\n\nScenography, ushers, technicians, actors, the space itself, and how it is being digitised through screens and LED walls.\n\n![Cross-section of the house: rigging, LED wall, stage and actors, light, seats and usher](../Sketches/assets/thibaud-concepts/learn-diagram.svg)\n\n## What you keep: keep your moment\n\nAt the end of a run, scrub back and pick the best 10–15 seconds, then place that clip into the world. The Main Hall grows outward as everyone's snippets pile up, and you wander through each other's.\n\n![Scrubbing back to pick the clip](../Sketches/assets/thibaud-concepts/trophy-1.jpg) ![Walking through the grown-out world](../Sketches/assets/thibaud-concepts/trophy-2.jpg) ![Players gathered around a placed moment](../Sketches/assets/thibaud-concepts/trophy-3.jpg)\n\n## In the style of: cousins of the experience\n\nThe feel the board is chasing: chaotic co-op, social play, and hiding in plain sight on a living stage.\n\n**Among Us**: online co-op of teamwork and betrayal, 4–15 players.\n\n![Among Us](../Sketches/assets/thibaud-concepts/refs-among-us-1.jpg) ![Among Us](../Sketches/assets/thibaud-concepts/refs-among-us-2.jpg) ![Among Us](../Sketches/assets/thibaud-concepts/refs-among-us-3.jpg)\n\n**Meccha Chameleon**: hide-and-seek where you paint yourself into the stage.\n\n![Meccha Chameleon](../Sketches/assets/thibaud-concepts/refs-meccha-chameleon-1.jpg) ![Meccha Chameleon](../Sketches/assets/thibaud-concepts/refs-meccha-chameleon-2.jpg) ![Meccha Chameleon](../Sketches/assets/thibaud-concepts/refs-meccha-chameleon-3.jpg)\n\n**Overcooked**: chaotic couch co-op cooking against the clock.\n\n![Overcooked](../Sketches/assets/thibaud-concepts/refs-overcooked-1.jpg) ![Overcooked](../Sketches/assets/thibaud-concepts/refs-overcooked-2.jpg) ![Overcooked](../Sketches/assets/thibaud-concepts/refs-overcooked-3.jpg)\n\n**PEAK**: co-op climbing where one slip spells doom.\n\n![PEAK](../Sketches/assets/thibaud-concepts/refs-peak-1.jpg) ![PEAK](../Sketches/assets/thibaud-concepts/refs-peak-2.jpg) ![PEAK](../Sketches/assets/thibaud-concepts/refs-peak-3.jpg)\n"
+  },
+  "Sketches/VOPUS game timing by Thibaud.md": {
+   "title": "VOPUS game timing by Thibaud",
+   "type": "sketch",
+   "steps": [
+    "AR-08",
+    "AR-14"
+   ],
+   "pillars": [],
+   "status": "sketch (not a final design)",
+   "body": "\n# VOPUS game timing by Thibaud\n\n> **Sketch.** This is an early exploration of how a run could be timed, not a final design.\n\nThis note takes apart Thibaud's interactive timing page, which follows on from [[VOPUS game concepts by Thibaud]]. The concept board shows *what* happens in a run; this page shows *when*, and how the room around the players changes over time.\n\n> **One run · twenty minutes**\n> ## Two halves of ten. Only *six minutes* of cover.\n> The run splits at the moment the opera starts. But the noise that hides you doesn't arrive with the phase. It arrives with the audience, four minutes in, and leaves the second the aria begins.\n\n## The timeline\n\nThe page shows one run as three lanes (house, phase, cover) on a 20-minute ruler, with four cues. Dragging the ruler moves a playhead across them.\n\n```text\nminute   0'        4'                  10'                                    20'\n         |---------|-------------------|--------------------------------------|\nCUES     Arrival   Open doors          Opera starts                           Opera ends\n                   (cuts the house)    (cuts everything)\nHOUSE    Empty     Filling             Seated\nPHASE    Organisation (10 min)         Aria (10 min)\nCOVER    ▂▂ thin   ████████ thick      ▁ none\n```\n\n### Cues\n\n| Time | Cue | What it changes |\n| --- | --- | --- |\n| **00:00** | Arrival in game | the run begins |\n| **04:00** | Open doors | **cuts the house only**: the audience starts coming in, but the phase doesn't change |\n| **10:00** | Opera starts | **cuts everything**: house, phase and cover all switch |\n| **20:00** | Opera ends | the run ends |\n\n### Lane 1: the house\n\n| | Empty | Filling | Seated |\n| --- | --- | --- | --- |\n| **When** | 0–4 min | 4–10 min | 10–20 min |\n| **What it's like** | lights up, the house is yours | audience, chatter, aisles | lights down, all eyes on stage |\n\n### Lane 2: the phase\n\n| | Organisation | Aria |\n| --- | --- | --- |\n| **When** | 0–10 min (10 minutes) | 10–20 min (10 minutes) |\n| **What happens** | Doors, seats, programmes, latecomers. The doors open four minutes in: *the phase doesn't change, the room does.* | The house is seated and lit only by the stage. *You keep working, and everything you do is audible.* |\n\n### Lane 3: cover\n\nHow much noise you can afford:\n\n| | Room tone | Light noise | Night silence |\n| --- | --- | --- | --- |\n| **When** | 0–4 min | 4–10 min | 10–20 min |\n| **Cover** | **thin**: you're the only sound | **thick**: *do the loud work here* | **none**: every step carries |\n| **Meter** (approx. height shown on the page) | ~30% | ~88% | ~7% |\n\n## The core idea\n\n- The run has **two halves of 10 minutes each**: *Organisation* and then the *Aria*.\n- **Noise is a resource.** Players' work makes noise, and the audience's chatter covers it. That cover doesn't line up with the phases: it starts when the doors open (minute 4) and stops dead when the opera starts (minute 10).\n- So there are only **six minutes of real cover** (4:00–10:00). Loud jobs belong in that window. Anything left for the Aria half has to be done quietly, because during the Aria \"everything you do is audible\".\n- The phase and the room are separate things: *\"the phase doesn't change, the room does.\"* Cues can change one lane without the others.\n\n## How it relates to the other documents\n\n**Differences from the concept board:**\n- **Run length.** The concept board says a run lasts \"~10 minutes, the length of the arias\". This sketch makes it **20 minutes**: 10 of organisation, then a 10-minute aria. The two need lining up.\n- **Disasters.** The concept board has each aria setting off a new disaster, rising to a finale. This sketch adds a separate pressure that the board doesn't have: **noise and being heard**.\n\n**Fit with the [[Game Design Pillars]]:**\n- **P1, Order the chaos:** the six-minute loud window adds time pressure without planning.\n- **P1, risk:** \"save the loud jobs for the window\" could turn into planning ahead, which P1 warns against, so the rule should stay simple and readable.\n- **P3, teaching what the crew does:** it teaches a real truth about live performance. The crew works around the audience, and once the show starts it has to be invisible and silent.\n\n**Fit with the [[VOPUS mini-game ideas]]:**\n- **Nobody on stage (idea 9):** extends from *not being seen* to *not being heard*.\n- **Walkie-talkie (idea 7):** radio chatter could count as noise during the Aria.\n- **Who is the enemy?** This sketch suggests a strong answer: **silence**.\n\n**Fit with the [[Game Design Limitations]]:**\n- Noise needs to show up visually as well as in the sound (e.g. a noise meter, or audience heads turning), for deaf and hard-of-hearing players and for phone players with the sound off.\n- 20 minutes is a long session on a phone (battery, heat) and in VR (comfort).\n\n## Open questions\n\n- 10 or 20 minutes per run? Or does the length change per aria or per difficulty?\n- What happens when a player is too loud during the Aria: score penalty, audience reaction, the singers stopping?\n- Does the six-minute window change between runs (doors opening earlier or later) for replayability (P5)?\n- Which jobs are \"loud\" and which are \"quiet\"? This would decide which [[VOPUS mini-game ideas]] belong in which half.\n"
+  },
+  "Sketches/VOPUS mini-game ideas.md": {
+   "title": "VOPUS mini-game ideas",
+   "type": "note",
+   "steps": [
+    "AR-15"
+   ],
+   "pillars": [],
+   "status": "brainstorm (nothing here is decided)",
+   "body": "\n# VOPUS mini-game ideas\n\nThese are brainstorm notes for small jobs and mini-games inside the opera game, sorted and worked out a little further. Each idea has its own file in `Ideas/`, linked to the changelog steps it belongs to. Each idea starts with the original note, then covers how it could play, which [[Game Design Pillars]] it supports (or works against), similar existing games, and open questions.\n\nSeveral notes describing the same job have been merged into one entry. Some notes are rules or design questions rather than mini-games, so they have their own sections further down.\n\n**Pillar key:**\n- **P1**: Order the chaos\n- **P2**: Simple, embodied interactions\n- **P3**: We teach what opera crew does, not how\n- **P4**: Teamwork is key\n- **P5**: Replayability and progress through learning and creativity\n\n---\n\n## Mini-games\n\n1. [[Seat the stragglers]]\n2. [[Lights on the floor]]\n3. [[Patch the rig]]\n4. [[Props on a moving stage]]\n5. [[The pit - broken instruments, missing instruments, wandering musicians]]\n6. [[Wardrobe run]]\n\n## Rules and systems\n\n7. [[The walkie-talkie is an object]]\n8. [[Attach anything to anything]]\n9. [[Nobody on stage during the show]]\n10. [[Movement - jumping and running faster]]\n\n## Design question\n\n- [[Who is the enemy]]\n\n---\n\n## What the ideas share\n\nAlmost every idea is built from the same handful of verbs. This is P2 working as intended: new jobs, very few new controls to learn.\n\n| Verb | Used in |\n| --- | --- |\n| **grab / carry** | 1 (guests), 2 (lamps), 3 (cables), 5 (instruments), 6 (costumes) |\n| **place** | 2, 3, 4 (spike marks), 5, 6 |\n| **use (a tool)** | 2 (drill), 5 (tape, glue), 7 (radio), 8 (attach) |\n| **push** | 2 (fly rope), 6 (rack), 9 (trolley) |\n| **throw** | 9 (onto the stage), 5 (instruments, risky) |\n| **jump / climb** | 2 (up to the rig), 10 |\n\nSuggested **first slice to prototype** (it covers the most verbs and pillars with the fewest systems): **Props on a moving stage** (4) + **Nobody on stage** (9) + **the walkie-talkie** (7).\n"
+  }
+ }
+}</script>
+<script src="assets/marked.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var data = JSON.parse(document.getElementById("data").textContent);
+  var NOTES = data.notes || {};
+  var N = data.nodes || [];
+  var S = N.filter(function (n) { return n.kind === "step"; });
+  var STATUS = {
+    kept: ["Kept", "part of the current design"],
+    open: ["Open", "under test, not yet decided"],
+    superseded: ["Superseded", "kept for a while, then replaced"],
+    discarded: ["Discarded", "tried and rejected"]
+  };
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function sv(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function txt(parent, s) { parent.appendChild(document.createTextNode(s)); }
+  function link(id) { var a = el("a", null, id); a.href = "#" + id; return a; }
+  function num(id) { return String(id).replace(/^[A-Z]+-/, ""); }
+
+  /* ── branches and lanes (a lane is a horizontal track; lane 0 is the trunk) ── */
+  var at = {}; N.forEach(function (n, i) { at[n.id] = i; });
+  var B = {}, order = [];
+  (data.branches || []).forEach(function (b) {
+    var r = { name: b.name, base: b.base, fork: b.fork != null ? at[b.fork] : null, rows: [], outs: [] };
+    B[b.name] = r; order.push(r);
+  });
+  N.forEach(function (n, i) {
+    B[n.branch].rows.push(i);
+    if (n.kind === "merge") B[n.from].outs.push(i);
+  });
+  order.forEach(function (b) {
+    b.start = b.fork != null ? b.fork : b.rows[0];
+    b.end = Math.max(b.rows[b.rows.length - 1], b.outs.length ? b.outs[b.outs.length - 1] : -1);
+  });
+  var lanesEnd = [];
+  order.slice().sort(function (a, b) {
+    return (a.base == null ? -1 : 0) - (b.base == null ? -1 : 0) || a.start - b.start || a.rows[0] - b.rows[0];
+  }).forEach(function (b) {
+    var l = 0;
+    while (lanesEnd[l] != null && lanesEnd[l] >= b.start) l++;
+    b.lane = l; lanesEnd[l] = b.base == null ? Infinity : b.end;
+  });
+  var nLanes = Math.max(1, lanesEnd.length);
+  function lc(l) { return "var(--lane-" + (l === 0 ? 0 : 1 + (l - 1) % 3) + ")"; }
+
+  /* ── header ── */
+  var parts = (data.heading || data.title || "").split(" : ");
+  if (parts.length === 1) parts = ["", parts[0], ""];
+  var title = parts[1] || data.title || "";
+  document.getElementById("eyebrow").textContent = parts[0];
+  document.getElementById("title").textContent = title;
+  document.getElementById("sub").textContent = parts.slice(2).join(" · ");
+  document.getElementById("intro").textContent = data.intro || "";
+  document.getElementById("brand").textContent = title;
+  document.getElementById("brand-sub").textContent = parts.slice(2).join(" · ");
+  document.getElementById("foot-l").textContent = title + " / " + (data.title || "");
+
+  var counts = { kept: 0, open: 0, superseded: 0, discarded: 0 }, majors = 0;
+  S.forEach(function (e) { counts[e.state]++; if (e.scale === "major") majors++; });
+  var last = S.reduce(function (m, e) { return e.date > m ? e.date : m; }, "");
+  if (last) document.getElementById("updated").textContent = "Updated " + last;
+  var stats = document.getElementById("stats");
+  function stat(value, label, state) {
+    var li = el("li");
+    if (state) li.appendChild(el("span", "dot d-" + state));
+    li.appendChild(el("b", null, String(value))); txt(li, " " + label); stats.appendChild(li);
+  }
+  stat(S.length, S.length === 1 ? "step" : "steps"); stat(majors, "major"); stat(S.length - majors, "minor");
+  stat(order.length, order.length === 1 ? "branch" : "branches"); stat(N.length - S.length, N.length - S.length === 1 ? "merge" : "merges");
+  ["kept", "open", "superseded", "discarded"].forEach(function (s) { stat(counts[s], STATUS[s][0].toLowerCase(), s); });
+
+  /* ── a node mark, shared by the tree and the legend ── */
+  function mark(n, x, y) {
+    if (n.kind === "merge") {
+      return sv("polygon", { "class": "m merge", points: [x, y - 6.5, x + 6.5, y, x, y + 6.5, x - 6.5, y].join(" ") });
+    }
+    var r = n.scale === "major" ? 8 : 5.5;
+    return sv("circle", { "class": "m " + n.state, cx: x, cy: y, r: r });
+  }
+
+  /* ── horizontal tree: built once, then laid out by lay(lane) so its height can animate
+     (compact while you are elsewhere on the page, full when the tree section is centred) ── */
+  var COL = 92, PX = 56, PY = 16, AXIS = 52, LANE_FULL = 48, LANE_SMALL = 26;  /* wide on purpose: the tree scrolls sideways */
+  var LANE = LANE_SMALL, H, axisY;
+  function X(r) { return PX + r * COL; }
+  function Y(l) { return PY + l * LANE; }
+  var W = X(N.length - 1) + PX;
+  var svg = sv("svg", { width: W, role: "img", "aria-label": "Design tree, oldest step on the left" });
+  var dur = Math.min(1.6, 0.03 * N.length);  /* the whole tree draws in under ~1.6s */
+  function delayAt(r) { return (0.15 + dur * r / Math.max(1, N.length - 1)).toFixed(2) + "s"; }
+
+  function edgePath(b) {
+    var y = Y(b.lane), k = COL * 0.7, d;
+    var lastOwn = b.rows.filter(function (i) { return N[i].branch === b.name; }).pop();
+    if (b.fork != null) {
+      var fx = X(b.fork), fy = Y(B[N[b.fork].branch].lane);
+      d = "M" + fx + " " + fy + " C" + (fx + k * 0.6) + " " + fy + " " + (fx + k * 0.4) + " " + y + " " + (fx + k) + " " + y;
+    } else d = "M" + X(b.rows[0]) + " " + y;
+    d += " L" + X(lastOwn) + " " + y;
+    b.outs.forEach(function (m) {
+      var mx = X(m), my = Y(B[N[m].into].lane);
+      d += " L" + (mx - k) + " " + y + " C" + (mx - k * 0.4) + " " + y + " " + (mx - k * 0.6) + " " + my + " " + mx + " " + my;
+    });
+    return d;
+  }
+  var edges = order.map(function (b) {
+    var p = sv("path", { "class": "edge", pathLength: 1 });
+    p.style.stroke = lc(b.lane); p.style.setProperty("--d", delayAt(b.start));
+    svg.appendChild(p); return p;
+  });
+
+  var nodeEls = {}, parts = [];
+  N.forEach(function (n, r) {
+    var a = sv("a", { "class": "nd", href: "#" + n.id, "aria-label": n.kind === "merge" ? "Merge " + n.from + " into " + n.into : n.id + " " + n.variable + ": " + n.change });
+    a.style.setProperty("--d", delayAt(r));
+    var q = {  /* the point and its number are the only hit areas: the space between is "empty" */
+      stem: sv("line", { "class": "stem" }), hit: sv("rect", { "class": "hit", width: 40, height: 40 }),
+      hitNum: sv("rect", { "class": "hit", width: 40, height: 26 }), ring: sv("circle", { "class": "ring", r: 13 }), m: mark(n, 0, 0)
+    };
+    a.appendChild(q.stem); a.appendChild(q.hit); a.appendChild(q.hitNum); a.appendChild(q.ring); a.appendChild(q.m);
+    if (n.kind === "step") { q.num = sv("text", { "class": "num" }); q.num.textContent = num(n.id); a.appendChild(q.num); }
+    a.addEventListener("mouseenter", function () { if (!pinned && isFull()) open(n); });  /* hover previews only on the full tree, until a point is pinned */
+    a.addEventListener("focus", function () { if (!pinned && isFull()) open(n); });
+    a.addEventListener("click", function (e) { e.preventDefault(); pin(n); });
+    svg.appendChild(a); nodeEls[n.id] = a; parts.push(q);
+  });
+
+  function lay(lane) {
+    LANE = lane; axisY = Y(nLanes - 1) + AXIS; H = axisY + 6;
+    svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    order.forEach(function (b, i) { edges[i].setAttribute("d", edgePath(b)); });
+    N.forEach(function (n, r) {
+      var x = X(r), y = Y(B[n.branch].lane), q = parts[r];
+      q.stem.setAttribute("x1", x); q.stem.setAttribute("x2", x); q.stem.setAttribute("y1", y + 12); q.stem.setAttribute("y2", axisY - 16);
+      q.hit.setAttribute("x", x - 20); q.hit.setAttribute("y", y - 20);
+      q.hitNum.setAttribute("x", x - 20); q.hitNum.setAttribute("y", axisY - 18);
+      q.ring.setAttribute("cx", x); q.ring.setAttribute("cy", y);
+      if (n.kind === "merge") q.m.setAttribute("points", [x, y - 6.5, x + 6.5, y, x, y + 6.5, x - 6.5, y].join(" "));
+      else { q.m.setAttribute("cx", x); q.m.setAttribute("cy", y); }
+      if (q.num) { q.num.setAttribute("x", x); q.num.setAttribute("y", axisY); }
+    });
+  }
+  lay(LANE_SMALL);
+  var wrap = document.getElementById("tree-wrap"), canvas = document.getElementById("tree-canvas");
+  canvas.style.width = W + "px";
+  canvas.insertBefore(svg, canvas.firstChild);
+  document.getElementById("tree").style.setProperty("--tree-h", PY + (nLanes - 1) * LANE_FULL + AXIS + 6 + "px");  /* the full height, for the centring maths */
+  wrap.addEventListener("click", function (e) {  /* a click on empty tree space releases the pin (the card keeps it) */
+    if (pinned && !e.target.closest(".nd, #step")) close();
+  });
+  /* a vertical mouse wheel over the tree scrolls it sideways; at either end the page scrolls as usual (not over the card) */
+  var over = 0, overT;
+  svg.addEventListener("wheel", function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;  /* pinch-zoom, or a trackpad already scrolling sideways */
+    var d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? wrap.clientWidth : 1);
+    if (!isFull()) {  /* compact tree: scrolling down over it opens it to full screen; scrolling up just scrolls the page */
+      if (d > 0) { e.preventDefault(); bringIn(); }
+      return;
+    }
+    var max = wrap.scrollWidth - wrap.clientWidth;
+    e.preventDefault();
+    if ((d < 0 && wrap.scrollLeft <= 0) || (d > 0 && wrap.scrollLeft >= max - 1)) {
+      /* buffer at the ends: keep pushing (about two wheel notches more, in one go) before the page takes over */
+      clearTimeout(overT); overT = setTimeout(function () { over = 0; }, 350);
+      over = over * d > 0 ? over + d : d;  /* signed, so the count restarts when the direction flips */
+      if (Math.abs(over) > 240) window.scrollBy(0, d);
+      return;
+    }
+    over = 0;
+    wrap.scrollLeft += d;
+  }, { passive: false });
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) svg.classList.add("drawn");
+  requestAnimationFrame(function () { if (pinned) keepInView(pinned.id, true); else wrap.scrollLeft = wrap.scrollWidth; });  /* start at the pinned step, else the newest */
+
+  /* ── the one open step: hover or click a point, or step through with Prev / Next ── */
+  var treeSec = document.getElementById("tree"), box = document.getElementById("step"), tether = document.getElementById("tether");
+  var current = null, pinned = null;  /* current: shown in the card; pinned: clicked, stays until another click */
+
+  function neighbour(n, dir) {  /* the nearest step before or after n in the tree (merges are skipped) */
+    for (var i = at[n.id] + dir; i >= 0 && i < N.length; i += dir) if (N[i].kind === "step") return N[i];
+    return null;
+  }
+  function keepInView(id, now) {  /* scroll so the point and its card are both on screen (the card's left edge wins on a phone) */
+    var x = X(at[id]), left = wrap.scrollLeft, w = wrap.clientWidth;
+    var bl = parseFloat(box.style.marginLeft) || x, br = bl + box.offsetWidth;
+    if (x >= left + 40 && x <= left + w - 40 && bl >= left && br <= left + w) return;
+    wrap.scrollTo({ left: Math.min(bl - 16, Math.max(br + 16 - w, x - w / 2)), behavior: now ? "auto" : "smooth" });
+  }
+  function pin(n) {
+    if (!n) return;
+    if (!isFull()) bringIn();  /* clicked on the compact tree */
+    pinned = n;
+    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.toggle("pin", k === n.id); });
+    history.replaceState(null, "", "#" + n.id);
+    open(n); keepInView(n.id);
+  }
+  function close() {
+    current = null; pinned = null;
+    treeSec.classList.remove("has-step");
+    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.remove("sel", "pin"); });
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function open(n) {
+    if (!n || n === current) return;
+    current = n;
+    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.toggle("sel", k === n.id); });
+    box.innerHTML = "";
+
+    var head = el("div", "s-head"), titleEl = el("span", "s-title");
+    if (n.kind === "merge") {
+      head.appendChild(el("span", "s-id label", "Merge"));
+      titleEl.appendChild(el("b", null, n.from)); txt(titleEl, " ");
+      titleEl.appendChild(el("span", null, "rejoins " + n.into));
+    } else {
+      head.appendChild(el("span", "s-id", n.id));
+      titleEl.classList.add(n.state);
+      titleEl.appendChild(el("b", null, n.variable)); txt(titleEl, " ");
+      titleEl.appendChild(el("span", null, n.change));
+    }
+    head.appendChild(titleEl);
+
+    var nav = el("span", "s-nav label");
+    var prev = el("button", "bk", "← Prev"), next = el("button", "bk", "Next →"), shut = el("button", "bk", "Close");
+    [prev, next, shut].forEach(function (b) { b.type = "button"; });
+    var before = neighbour(n, -1), after = neighbour(n, 1);
+    prev.disabled = !before; next.disabled = !after;
+    prev.addEventListener("click", function () { pin(before); });
+    next.addEventListener("click", function () { pin(after); });
+    shut.addEventListener("click", close);
+    nav.appendChild(prev);
+    nav.appendChild(el("span", "s-pos faint", n.kind === "step" ? num(n.id) + " / " + num(S[S.length - 1].id) : "merge"));
+    nav.appendChild(next); nav.appendChild(shut);
+    head.appendChild(nav);
+    box.appendChild(head);
+
+    var meta = el("div", "meta label faint");
+    if (n.kind === "merge") {
+      var c = el("span"); txt(c, "Carries "); c.appendChild(link(n.first));
+      if (n.last !== n.first) { txt(c, "–"); c.appendChild(link(n.last)); }
+      meta.appendChild(c);
+      var tr = el("span"); tr.appendChild(link(n.trigger)); txt(tr, " builds on it"); meta.appendChild(tr);
+      meta.appendChild(el("span", null, n.date));
+      box.appendChild(meta);
+    } else {
+      var st = el("span"); st.appendChild(el("span", "dot d-" + n.state)); txt(st, STATUS[n.state][0]); meta.appendChild(st);
+      meta.appendChild(el("span", null, n.scale));
+      var br = el("span"), sw = el("span", "lane-sw"); sw.style.background = lc(B[n.branch].lane);
+      br.appendChild(sw); txt(br, n.branch); meta.appendChild(br);
+      meta.appendChild(el("span", null, n.date));
+      if (n.evidence) meta.appendChild(el("span", null, "Evidence: " + n.evidence));
+      if (n.parents.length) { var ps = el("span"); txt(ps, n.scale === "major" ? "Branches from " : "After "); ps.appendChild(link(n.parents[0])); meta.appendChild(ps); }
+      else meta.appendChild(el("span", null, "Start"));
+      if (n.by) { var sb = el("span"); txt(sb, "Replaced by "); sb.appendChild(link(n.by)); meta.appendChild(sb); }
+      box.appendChild(meta);
+
+      var dl = el("dl", "tiles paor");
+      [["plan", "Plan"], ["act", "Act"], ["observe", "Observe"], ["reflect", "Reflect"]].forEach(function (p) {
+        var g = el("div"); g.appendChild(el("dt", "label faint", p[1])); g.appendChild(el("dd", null, n[p[0]])); dl.appendChild(g);
+      });
+      var row = el("div", "s-row"); row.appendChild(dl); box.appendChild(row);
+      if ((n.images || []).length) {
+        var th = el("div", "tiles thumbs");
+        n.images.forEach(function (im) {  /* a thumbnail; click opens the full image */
+          var f = el("figure"), a = el("a"), img = el("img");
+          a.href = im.src; a.target = "_blank"; a.rel = "noopener"; a.title = "Enlarge image";
+          a.addEventListener("click", function (e) {  /* enlarge in place; ctrl/cmd/shift/middle click still opens a new tab */
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault(); showImage(im, a);
+          });
+          img.src = im.src; img.alt = im.caption; img.loading = "lazy";
+          a.appendChild(img); f.appendChild(a); f.appendChild(el("figcaption", "label faint", im.caption)); th.appendChild(f);
+        });
+        row.appendChild(th);
+      }
+      if ((n.notes || []).length) {
+        var ns = el("div", "notes"), ul = el("ul");
+        ns.appendChild(el("div", "label faint", "Notes & ideas"));
+        n.notes.forEach(function (k) {
+          var o = NOTES[k], li = el("li"), b = el("button");
+          b.type = "button"; b.title = k;
+          b.appendChild(el("span", "n-type label faint", o.type)); b.appendChild(el("b", null, o.title));
+          if (o.status) b.appendChild(el("span", "faint", o.status));
+          b.addEventListener("click", function () { showNote(o, k, b); });
+          li.appendChild(b); ul.appendChild(li);
+        });
+        ns.appendChild(ul); box.appendChild(ns);
+      }
+    }
+
+    treeSec.classList.add("has-step");
+    place();
+    box.classList.remove("swap"); void box.offsetWidth; box.classList.add("swap");
+  }
+
+  /* ── an enlarged image, centred over the page in the same thin black frame ── */
+  var lb = el("div", "lightbox"), lbImg = el("img"), lbNote = el("div", "lb-note"), lbCap = el("span"), lbShut = el("button", "bk", "Close"), lbFrom = null, lbT;
+  (function () {
+    var f = el("figure", "lb-fig"), frame = el("div", "lb-frame"), cap = el("figcaption", "label faint");
+    lb.hidden = true; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Enlarged image");
+    lbShut.type = "button";
+    frame.appendChild(lbImg); frame.appendChild(lbNote); cap.appendChild(lbCap); cap.appendChild(lbShut);
+    f.appendChild(frame); f.appendChild(cap); lb.appendChild(f); document.body.appendChild(lb);
+    lb.addEventListener("click", function (e) { if (!e.target.closest(".lb-note")) hideImage(); });  /* anywhere, the image included; a note's text stays clickable */
+    function still(e) { if (!e.target.closest(".lb-note")) e.preventDefault(); }  /* the page under it stays put; a note scrolls */
+    lb.addEventListener("wheel", still, { passive: false });
+    lb.addEventListener("touchmove", still, { passive: false });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) hideImage(); });
+  })();
+  function showImage(im, from) {
+    clearTimeout(lbT); lbFrom = from;
+    lbImg.src = im.src; lbImg.alt = im.caption; lbCap.textContent = im.caption;
+    lbImg.hidden = false; lbNote.hidden = true; lb.setAttribute("aria-label", "Enlarged image");
+    lb.hidden = false; void lb.offsetWidth; lb.classList.add("on");
+    lbShut.focus({ preventScroll: true });
+  }
+  function showNote(o, path, from) {
+    clearTimeout(lbT); lbFrom = from;
+    var md = o.body.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, a, b) { return b || a; });  /* [[wikilinks]] read as plain text */
+    /* shortcut: note HTML is not sanitised, since only people with push access write notes; add DOMPurify if notes ever come from outside */
+    if (window.marked) lbNote.innerHTML = marked.parse(md); else lbNote.textContent = md;
+    lbNote.querySelectorAll("a").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+    lbCap.textContent = path;
+    lbImg.hidden = true; lbNote.hidden = false; lbNote.scrollTop = 0; lb.setAttribute("aria-label", o.title);
+    lb.hidden = false; void lb.offsetWidth; lb.classList.add("on");
+    lbShut.focus({ preventScroll: true });
+  }
+  function hideImage() {
+    lb.classList.remove("on");
+    lbT = setTimeout(function () { lb.hidden = true; }, reduced ? 0 : 260);
+    if (lbFrom) lbFrom.focus({ preventScroll: true });
+  }
+
+  /* the card sits under its point (kept inside the canvas); the dotted line runs from the point's number down to it */
+  function place() {
+    if (!current) return;
+    var x = X(at[current.id]), top = axisY + 8;
+    var left = Math.max(16, Math.min(x - 64, canvas.offsetWidth - box.offsetWidth - 16));
+    box.style.marginLeft = left + "px";
+    tether.style.left = x + "px"; tether.style.top = top + "px";
+    tether.style.height = Math.max(0, box.offsetTop - top) + "px";
+    /* the card takes what is left of the screen under the tree (with the section under the top bar), and scrolls inside past that */
+    var fromSecTop = box.getBoundingClientRect().top - treeSec.getBoundingClientRect().top;
+    var room = Math.max(240, window.innerHeight - topBar.offsetHeight - fromSecTop - 20);
+    if (desktop.matches) { box.style.height = Math.min(CARD_H, room) + "px"; box.style.maxHeight = ""; }  /* one size for every step */
+    else { box.style.height = ""; box.style.maxHeight = room + "px"; }
+  }
+  var CARD_H = 400, desktop = window.matchMedia("(min-width: 761px)");
+  window.addEventListener("resize", place);
+
+  /* ── the tree fills the screen while it is centred, and is compact (card closed) otherwise ──
+     It goes full when a reading line 35% down the screen is inside the section (so a compact tree just under
+     the top bar counts), and compact once that line is 60px clear of it (so it doesn't flicker at the edge). While the section's top is off screen, the page
+     scroll follows its height every frame, so whatever is on screen below it stays put. */
+  var topBar = document.querySelector(".top"), raf = 0;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function isFull() { return treeSec.classList.contains("full"); }
+  var holdUntil = 0;
+  function bringIn() {  /* open the tree to full screen and scroll it into place; stay full while that scroll runs */
+    holdUntil = performance.now() + 1200;
+    setFull(true);
+    treeSec.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
+  function setFull(want) {
+    var r = treeSec.getBoundingClientRect(), keepBelow = r.top < topBar.offsetHeight, lastH = r.height;
+    if (want && !keepBelow) { treeSec.style.minHeight = r.height + "px"; void treeSec.offsetHeight; treeSec.style.minHeight = ""; }  /* grow from its current height */
+    treeSec.classList.toggle("full", want);
+    if (!want) close();
+    var from = LANE, to = want ? LANE_FULL : LANE_SMALL, t0 = performance.now();
+    cancelAnimationFrame(raf);
+    (function step(now) {
+      var k = reduced ? 1 : Math.min(1, (now - t0) / 700);
+      lay(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (current) place();
+      if (keepBelow) {
+        var h = treeSec.getBoundingClientRect().height;
+        if (h !== lastH) window.scrollTo({ top: window.scrollY + h - lastH, behavior: "instant" });
+        lastH = h;
+      }
+      if (now - t0 < 760 && !reduced) raf = requestAnimationFrame(step);  /* a little past 700ms, to follow the CSS transitions to the end */
+    })(t0);
+  }
+  function sizeTree() {
+    var th = topBar.offsetHeight, r = treeSec.getBoundingClientRect(), c = window.innerHeight * 0.35;
+    document.documentElement.style.setProperty("--top-h", th + "px");
+    if (isFull() && performance.now() < holdUntil) return;
+    if (isFull() ? (r.top > c + 60 || r.bottom < c - 60) : (r.top < c && r.bottom > c)) setFull(!isFull());
+  }
+  window.addEventListener("scroll", sizeTree, { passive: true });
+  window.addEventListener("resize", sizeTree);
+  sizeTree();
+
+  /* a link to a step (#AR-04, from a point, a meta link or the address bar) opens it */
+  function fromHash() {
+    var n = N[at[decodeURIComponent(location.hash.slice(1))]];
+    if (!n) return;
+    if (n !== pinned) pin(n);
+    var r = wrap.getBoundingClientRect();  /* followed from further down the page: bring the tree back into view */
+    if (r.top < 0 || r.bottom > window.innerHeight) treeSec.scrollIntoView({ block: "start" });
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+
+  /* ── folding sections: [+] / [−] ── */
+  Array.prototype.forEach.call(document.querySelectorAll(".fold-btn"), function (b) {
+    var sec = b.closest("section");
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-expanded") !== "true";
+      sec.classList.toggle("closed", !on);
+      b.setAttribute("aria-expanded", String(on));
+      b.textContent = on ? "−" : "+";
+    });
+  });
+
+  /* ── current design ── */
+  var vars = [];
+  S.forEach(function (e) { if (vars.indexOf(e.variable) < 0) vars.push(e.variable); });
+  var tb = document.getElementById("current-rows");
+  vars.forEach(function (v) {
+    var es = S.filter(function (e) { return e.variable === v; });
+    var kept = es.filter(function (e) { return e.state === "kept"; }).pop();
+    var opn = es.filter(function (e) { return e.state === "open"; });
+    var tr = el("tr");
+    tr.appendChild(el("td", null, v));
+    tr.appendChild(el("td", kept ? null : "dropped", kept ? kept.change : opn.length ? "New, under test" : "Dropped"));
+    var s = el("td"); if (kept) s.appendChild(link(kept.id)); else s.textContent = "—"; tr.appendChild(s);
+    var u = el("td");
+    if (opn.length) opn.forEach(function (o, k) { if (k) txt(u, "; "); u.appendChild(link(o.id)); txt(u, " " + o.change); });
+    else u.textContent = "—";
+    tr.appendChild(u); tb.appendChild(tr);
+  });
+
+  /* ── legend ── */
+  function swatch(n) { var s = sv("svg", { width: 18, height: 18, viewBox: "0 0 18 18", "aria-hidden": "true" }); s.appendChild(mark(n, 9, 9)); return s; }
+  var ls = document.getElementById("legend-status");
+  ["kept", "open", "superseded", "discarded"].forEach(function (s) {
+    var li = el("li"); li.appendChild(swatch({ kind: "step", scale: "major", state: s }));
+    li.appendChild(el("span", "label", STATUS[s][0])); li.appendChild(el("span", "faint", STATUS[s][1])); ls.appendChild(li);
+  });
+  var lsc = document.getElementById("legend-scale");
+  [[{ kind: "step", scale: "major", state: "kept" }, "Major", data.major || "a core change; opens a branch"],
+   [{ kind: "step", scale: "minor", state: "kept" }, "Minor", data.minor || "any other change; stays on its branch"],
+   [{ kind: "merge" }, "Merge", "a settled branch rejoins its base when the next major step builds on it"]].forEach(function (x) {
+    var li = el("li"); li.appendChild(swatch(x[0]));
+    li.appendChild(el("span", "label", x[1])); li.appendChild(el("span", "faint", x[2])); lsc.appendChild(li);
+  });
+
+  /* ── the game as it stands (optional, escaped HTML made by build.py) ── */
+  if (data.description) {
+    document.getElementById("desc-panel").hidden = false;
+    var dm = document.getElementById("desc-meta");
+    txt(dm, "Rewritten with every step · as of ");
+    dm.appendChild(link(data.description.as_of));
+    if (data.description.updated) txt(dm, " · " + data.description.updated);
+    document.getElementById("desc").innerHTML = data.description.html;
+  }
+})();
+</script>
+</body>
+</html>

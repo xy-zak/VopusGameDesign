@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" style="background:#fff">
+<g stroke="#241C2E" stroke-width="1.4" opacity=".45"><path d="M210,44 L322,128 M322,128 L280,232 M280,232 L140,232 M140,232 L98,128 M98,128 L210,44"/></g>
+<g stroke="#5A78B0" stroke-width="1.4" opacity=".7"><path d="M210,140 L210,44 M210,140 L322,128 M210,140 L280,232 M210,140 L140,232 M210,140 L98,128"/></g>
+<g font-family="Space Mono,monospace" font-size="9" fill="#241C2E" text-anchor="middle">
+<g><circle cx="210" cy="44" r="18" fill="#F07A63" stroke="#241C2E" stroke-width="2"/><text y="49" x="210">seat</text></g>
+<g><circle cx="322" cy="128" r="18" fill="#F2B84D" stroke="#241C2E" stroke-width="2"/><text y="133" x="322">light</text></g>
+<g><circle cx="280" cy="232" r="18" fill="#2CB6A6" stroke="#241C2E" stroke-width="2"/><text y="237" x="280">sets</text></g>
+<g><circle cx="140" cy="232" r="18" fill="#9A7FD6" stroke="#241C2E" stroke-width="2"/><text y="237" x="140">actor</text></g>
+<g><circle cx="98" cy="128" r="18" fill="#FFD645" stroke="#241C2E" stroke-width="2"/><text y="133" x="98">pit</text></g>
+<circle cx="210" cy="140" r="15" fill="#fff" stroke="#241C2E" stroke-width="2.4"/><text y="144" x="210" font-weight="700">&#215;5</text></g></svg>

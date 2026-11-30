@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" font-family="system-ui, sans-serif" font-size="13" role="img" aria-label="Chaos games run on a loop where every failure feeds the next plan" style="background:#fff">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C857A"/></marker></defs>
+<text x="24" y="32" font-size="15" font-weight="600" fill="#1F1E1D">Chaos games run on a loop where every failure feeds the next plan</text>
+<text x="24" y="52" font-size="11.5" fill="#6B6862">Core loop shared by Overcooked! 2, Moving Out, Unrailed!, PlateUp! and Lovers (author's synthesis)</text>
+<g fill="none" stroke="#8C857A" stroke-width="1.25"><path d="M485 122L578 198" marker-end="url(#a)"/><path d="M618 262L592 388" marker-end="url(#a)"/><path d="M453 420H307" marker-end="url(#a)"/><path d="M168 388L148 262" marker-end="url(#a)"/><path d="M200 198L273 127" marker-end="url(#a)"/></g>
+<text x="226" y="150" text-anchor="end" font-size="11.5" fill="#6B6862">next round adds a twist</text>
+<circle cx="380" cy="290" r="76" fill="#D97757" fill-opacity="0.12" stroke="#D97757" stroke-width="2"/>
+<text x="380" y="286" text-anchor="middle" font-size="15" font-weight="600" fill="#1F1E1D">Visible overload</text>
+<text x="380" y="306" text-anchor="middle" font-size="11.5" fill="#1F1E1D">more jobs than hands</text>
+<rect x="275" y="80" width="210" height="60" rx="8" fill="none" stroke="#8C857A" stroke-width="1.25"/><text x="380" y="106" text-anchor="middle" font-weight="600" fill="#1F1E1D">Too many jobs arrive</text><text x="380" y="124" text-anchor="middle" font-size="11.5" fill="#6B6862">Orders, track, furniture, enemies</text>
+<rect x="515" y="200" width="210" height="60" rx="8" fill="none" stroke="#8C857A" stroke-width="1.25"/><text x="620" y="226" text-anchor="middle" font-weight="600" fill="#1F1E1D">Players split the work</text><text x="620" y="244" text-anchor="middle" font-size="11.5" fill="#6B6862">Free choice of jobs</text>
+<rect x="455" y="390" width="210" height="60" rx="8" fill="none" stroke="#8C857A" stroke-width="1.25"/><text x="560" y="416" text-anchor="middle" font-weight="600" fill="#1F1E1D">Shout, ping, hand off</text><text x="560" y="434" text-anchor="middle" font-size="11.5" fill="#6B6862">Coordination under a clock</text>
+<rect x="95" y="390" width="210" height="60" rx="8" fill="none" stroke="#8C857A" stroke-width="1.25"/><text x="200" y="416" text-anchor="middle" font-weight="600" fill="#1F1E1D">Something burns</text><text x="200" y="434" text-anchor="middle" font-size="11.5" fill="#6B6862">Failure is shared and comic</text>
+<rect x="35" y="200" width="210" height="60" rx="8" fill="none" stroke="#8C857A" stroke-width="1.25"/><text x="140" y="226" text-anchor="middle" font-weight="600" fill="#1F1E1D">Laugh and retry</text><text x="140" y="244" text-anchor="middle" font-size="11.5" fill="#6B6862">A better plan next round</text>
+</svg>
