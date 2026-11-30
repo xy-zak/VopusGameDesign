@@ -12,7 +12,7 @@ minor: any other change; stays on its branch
 
 Every change to the game design is one step that changes **one variable**, told as a loop: **Plan** (what to change and why), **Act** (what was changed), **Observe** (what the evidence showed), **Reflect** (what it means for the design). Every step stays in the log, whether it was kept, replaced or rejected.
 
-Each step is **major** or **minor**. A major step changes how one of the game's design pillars (see `Game Design Pillars`) shows up in play. A minor step changes anything else: numbers, layout, art, controls, pacing. A major step opens a branch, and the minor steps that follow it stay on that branch. When the next major step builds on a branch, that branch merges back into the line it came from. A branch whose major step was rejected is abandoned, and a branch with open steps waits to merge, so any later major step nests inside it.
+Each step is **major** or **minor**. A major step changes how one of the game's design pillars (see `Game Design Pillars`) shows up in play. A minor step changes anything else: numbers, layout, art, controls, pacing. A major step opens a branch, and the minor steps that follow it stay on that branch. Once a branch's design is confirmed (no open steps left), it merges back into the branch it came from: either with a merge entry (`### Merge · branch · what it brings`), or by itself when the next major step builds on its last step. A merged branch takes no more steps. A branch whose major step was rejected is abandoned, and a branch with open steps can't merge yet, so any later major step nests inside it.
 
 **Scale:** `major` opens a branch · `minor` stays on it.
 **Status:** `kept` part of the current design · `open` under test · `superseded` kept for a while, then replaced · `discarded` tried and rejected.
@@ -20,7 +20,7 @@ Each step is **major** or **minor**. A major step changes how one of the game's 
 
 The shareable page with the full tree is `game-design-changelog.html`, built from this note by running `python3 build.py` in this folder. The tree and the table below are generated; edit the steps, not these blocks.
 
-Notes and ideas anywhere in the repo (one per file in `Ideas/`) show in a step's card when their frontmatter lists it, e.g. `steps: [AR-06, AR-15]`. Every idea also shows in the page's Ideas list, linked or not. Pushing to GitHub rebuilds and republishes the page.
+Notes and ideas anywhere in the repo (one per file in `Ideas/`) show in a step's card when their frontmatter lists it, e.g. `steps: [AR-06, AR-15]`. Every idea also shows in the page's Ideas list, linked or not. Pushing to GitHub rebuilds and republishes the page. To edit on the page itself, run `python3 serve.py` in this folder: it opens the page with an [ Edit ] button in the tree's bar, and each save writes this note, runs `build.py` and reloads the page. Commit and push the changed files as usual.
 
 ## Tree
 
@@ -37,6 +37,8 @@ gitGraph TB:
   commit id: "AR-05 Team size" type: NORMAL tag: "open"
   commit id: "AR-06 Crew jobs" type: NORMAL tag: "open"
   branch core-verbs
+  checkout crew-night
+  branch pit-orchestra
   checkout crew-night
   commit id: "AR-07 Run timing" type: NORMAL tag: "open"
   branch performance-enemy
@@ -56,6 +58,11 @@ gitGraph TB:
   checkout performance-enemy
   commit id: "AR-16 Opposition" type: NORMAL tag: "MAJOR · open"
   commit id: "AR-17 Stage access" type: NORMAL tag: "open"
+  checkout pit-orchestra
+  commit id: "AR-18 Pit instruments" type: NORMAL tag: "MAJOR · open"
+  commit id: "AR-19 Pit sheet music" type: NORMAL tag: "open"
+  commit id: "AR-20 Pit collisions" type: NORMAL tag: "open"
+  commit id: "AR-21 Pit cues" type: NORMAL tag: "open"
 ```
 <!-- END TREE -->
 
@@ -81,6 +88,10 @@ gitGraph TB:
 | Core verbs | *(new, under test)* | — | [[#AR-15 · Core verbs · Grab, place, use, push, throw and jump\|AR-15]] Grab, place, use, push, throw and jump |
 | Opposition | *(new, under test)* | — | [[#AR-16 · Opposition · The performance itself is the enemy\|AR-16]] The performance itself is the enemy |
 | Stage access | *(new, under test)* | — | [[#AR-17 · Stage access · Nobody on stage during the show\|AR-17]] Nobody on stage during the show |
+| Pit instruments | *(new, under test)* | — | [[#AR-18 · Pit instruments · Musicians stop playing without the right instrument, players deliver from a rack\|AR-18]] Musicians stop playing without the right instrument, players deliver from a rack |
+| Pit sheet music | *(new, under test)* | — | [[#AR-19 · Pit sheet music · Players turn each musician's pages on time\|AR-19]] Players turn each musician's pages on time |
+| Pit collisions | *(new, under test)* | — | [[#AR-20 · Pit collisions · Bumping musicians drops instruments, bumping stands drops sheets\|AR-20]] Bumping musicians drops instruments, bumping stands drops sheets |
+| Pit cues | *(new, under test)* | — | [[#AR-21 · Pit cues · Musicians signal when they need a page turn or an instrument\|AR-21]] Musicians signal when they need a page turn or an instrument |
 <!-- END CURRENT -->
 
 ## Steps
@@ -98,6 +109,11 @@ gitGraph TB:
 - **Act:** What was changed.
 - **Observe:** What the evidence showed.
 - **Reflect:** What it means for the design.
+
+     To merge a settled branch back into the branch it came from, add a merge entry below its last step:
+
+### Merge · branch-name · What the confirmed design brings back
+> date: 2026-11-30
 -->
 
 ### AR-00 · Base game · Starting concept
@@ -261,3 +277,35 @@ gitGraph TB:
 - **Act:** Mini-game ideas: a crew member seen on stage is booed and pelted with tomatoes and the team loses score; props reach the stage by throwing, flying panels or trolleys.
 - **Observe:** Not tested yet.
 - **Reflect:** Pending; this teaches a basic crew rule (Pillar 3) and pairs with noise cover (AR-14).
+
+### AR-18 · Pit instruments · Musicians stop playing without the right instrument, players deliver from a rack
+> branch: pit-orchestra · scale: major · parents: AR-06 · date: 2026-11-30 · evidence: desk analysis · status: open
+
+- **Plan:** Pillar 1 (order the chaos): turn the pit job into a live loop where the opera never waits and the crew keeps the orchestra whole, growing out of the idea `Ideas/The pit - broken instruments, missing instruments, wandering musicians.md`.
+- **Act:** Core design note `Ideas/The pit - core design.md`: an opera piece plays throughout, the musicians are NPCs who each need one specific instrument, and players give or throw the right one from a rack when it is needed; with a wrong instrument or none, a musician stops playing.
+- **Observe:** Not tested yet.
+- **Reflect:** Pending; test whether a silent section is enough for players to spot which musician lacks an instrument.
+
+### AR-19 · Pit sheet music · Players turn each musician's pages on time
+> branch: pit-orchestra · scale: minor · parents: AR-18 · date: 2026-11-30 · evidence: desk analysis · status: open
+
+- **Plan:** Add a second, timed need per musician so the pit asks for attention all through the piece, not only when an instrument is missing.
+- **Act:** Each musician has a music stand with their sheet music; players turn the page at the right moment, and a page turned too early, too late or not at all makes that musician play out of tune.
+- **Observe:** Not tested yet.
+- **Reflect:** Pending; test whether players can hear the difference between out of tune (wrong page) and silent (wrong instrument).
+
+### AR-20 · Pit collisions · Bumping musicians drops instruments, bumping stands drops sheets
+> branch: pit-orchestra · scale: minor · parents: AR-19 · date: 2026-11-30 · evidence: desk analysis · status: open
+
+- **Plan:** Make the crowded pit itself a hazard, so careless movement creates new problems and the team has to plan routes and split the work (AR-10).
+- **Act:** Bumping into a musician makes them drop their instrument and stop playing; bumping into a music stand makes the sheets fall and the musician play out of tune until the right page is back.
+- **Observe:** Desk note: dropped instruments and fallen sheets are gameplay physics, which AR-10 says to keep few of for network sync.
+- **Reflect:** Pending; test whether collisions feel fair or whether players need a clear way to see the pit's no-bump zones.
+
+### AR-21 · Pit cues · Musicians signal when they need a page turn or an instrument
+> branch: pit-orchestra · scale: minor · parents: AR-20 · date: 2026-11-30 · evidence: desk analysis · status: open
+
+- **Plan:** Pillar 2 asks for readable signals on every device, so the players know ahead of time what each musician will need.
+- **Act:** Musicians notify the players before they need something, with one signal for a page turn and another for an instrument.
+- **Observe:** Not tested yet.
+- **Reflect:** Pending; test how early the cue should come, since that lead time is the main difficulty setting of the pit.

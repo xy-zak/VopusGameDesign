@@ -67,6 +67,13 @@ def parse_steps(text):
     for chunk in re.split(r"\n(?=### )", body)[1:]:
         head, *rest = chunk.strip().splitlines()
         parts = [p.strip() for p in head[4:].split(" · ", 2)]
+        if parts[0].lower() == "merge":  # ### Merge · <branch> · <what it brings>, then > date: …
+            meta_line = next((l for l in rest if l.startswith(">")), "")
+            meta = {k.strip(): v.strip() for k, v in (p.split(":", 1) for p in meta_line[1:].split(" · ") if ":" in p)}
+            if len(parts) < 2 or not parts[1]:
+                sys.exit(f"Merge heading needs 'Merge · branch · what it brings': {head!r}")
+            steps.append({"kind": "merge", "from": parts[1], "change": parts[2] if len(parts) > 2 else "", "date": meta.get("date", "")})
+            continue
         if len(parts) != 3:
             sys.exit(f"Step heading needs 'ID · Variable · Change': {head!r}")
         meta_line = next((l for l in rest if l.startswith(">")), None)
@@ -78,7 +85,7 @@ def parse_steps(text):
         field = lambda name: next((l.split(":**", 1)[1].strip() for l in rest
                                    if l.startswith(f"- **{name}:**")), "")
         step = {
-            "id": parts[0], "variable": parts[1], "change": parts[2],
+            "kind": "step", "id": parts[0], "variable": parts[1], "change": parts[2],
             "branch": meta.get("branch", ""), "scale": meta.get("scale", ""),
             "parents": [p.strip() for p in meta.get("parents", "—").split(",") if p.strip() not in ("", "—", "-")],
             "date": meta.get("date", ""), "evidence": meta.get("evidence", ""),
@@ -99,10 +106,30 @@ def parse_steps(text):
     return steps
 
 
-def build_graph(steps):
+def merge_node(b, tip, date, trigger=None, change=""):
+    """Merge branch b back into the branch it forked from."""
+    m = {"kind": "merge", "id": f"merge-{b['name']}", "branch": b["base"], "gparents": [tip[b["base"]], b["last"]],
+         "from": b["name"], "into": b["base"], "first": b["first"], "last": b["last"], "trigger": trigger,
+         "change": change, "date": date}
+    tip[b["base"]] = b["merge"] = m["id"]
+    return m
+
+
+def build_graph(entries):
     """Lay the steps out as branches and merges, following the rules in the note."""
+    steps = [e for e in entries if e["kind"] == "step"]
     by_id, nodes, branches, tip = {}, [], {}, {}  # tip: last node (step or merge) on each branch
-    for s in steps:
+    for s in entries:
+        if s["kind"] == "merge":  # an explicit merge: the branch's design is confirmed and joins its base
+            b = branches.get(s["from"]) or sys.exit(f"Merge · {s['from']}: no such branch above it")
+            if b["base"] is None:
+                sys.exit(f"Merge · {s['from']}: the trunk has nothing to merge into")
+            if b.get("merge"):
+                sys.exit(f"Merge · {s['from']}: already merged")
+            if not settled(b, steps):
+                sys.exit(f"Merge · {s['from']}: settle it first (no open steps, and its major step not discarded)")
+            nodes.append(merge_node(b, tip, s["date"], change=s["change"]))
+            continue
         if s["id"] in by_id:
             sys.exit(f"{s['id']}: duplicate step id")
         if not s["parents"]:
@@ -111,17 +138,16 @@ def build_graph(steps):
             p = by_id.get(s["parents"][0]) or sys.exit(f"{s['id']}: unknown parent {s['parents'][0]}")
             pb = branches[p["branch"]]
             if s["scale"] == "minor":
+                if pb.get("merge"):
+                    sys.exit(f"{s['id']}: branch {p['branch']} is merged; build on it with a major step")
                 if s["branch"] != p["branch"]:
                     sys.exit(f"{s['id']}: a minor step stays on its parent's branch ({p['branch']})")
                 fork = None
             elif pb.get("merge") and pb["last"] == p["id"]:  # already merged: build on the merge
                 fork, base = pb["merge"], pb["base"]
-            elif pb["base"] is not None and pb["last"] == p["id"] and settled(pb, steps):
-                m = {"kind": "merge", "id": f"merge-{pb['name']}", "branch": pb["base"],
-                     "gparents": [tip[pb["base"]], p["id"]], "from": pb["name"], "into": pb["base"],
-                     "first": pb["first"], "last": pb["last"], "trigger": s["id"], "date": s["date"]}
+            elif pb["base"] is not None and pb["last"] == p["id"] and settled(pb, steps):  # settled, not merged yet: merge it now
+                m = merge_node(pb, tip, s["date"], trigger=s["id"])
                 nodes.append(m)
-                tip[pb["base"]] = pb["merge"] = m["id"]
                 fork, base = m["id"], pb["base"]
             else:  # parent's branch is the trunk, abandoned or still open: nest inside it
                 fork, base = p["id"], p["branch"]
@@ -172,6 +198,7 @@ def mermaid(nodes, branches):
 def current_table(steps):
     link = lambda s: f"[[#{s['id']} · {s['variable']} · {s['change']}\\|{s['id']}]]"
     rows = ["| Variable | Current design | Step | Under test |", "| --- | --- | --- | --- |"]
+    steps = [s for s in steps if s["kind"] == "step"]
     for v in dict.fromkeys(s["variable"] for s in steps):
         mine = [s for s in steps if s["variable"] == v]
         kept = [s for s in mine if s["state"] == "kept"]
@@ -194,8 +221,9 @@ def main(note_path):
     note = Path(note_path)
     text = note.read_text(encoding="utf-8")
     fm = frontmatter(text)
-    steps = parse_steps(text)
-    nodes, branches = build_graph(steps)
+    entries = parse_steps(text)
+    steps = [e for e in entries if e["kind"] == "step"]
+    nodes, branches = build_graph(entries)
 
     text = replace_block(text, "TREE", mermaid(nodes, branches))
     text = replace_block(text, "CURRENT", current_table(steps))

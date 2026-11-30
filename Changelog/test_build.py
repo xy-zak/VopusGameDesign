@@ -18,6 +18,22 @@ fork = {b["name"]: (b["fork"], b["base"], b["state"]) for b in branches}
 assert fork == {"main": (None, None, "trunk"), "a": ("AR-00", "main", "merged"), "b": ("merge-a", "main", "abandoned"),
                 "c": ("merge-a", "main", "open"), "d": ("AR-03", "c", "open")}, fork
 assert "| V2 | *(dropped)* | — | — |" in build.current_table(build.parse_steps(log))
+
+# an explicit merge: a settled branch rejoins the branch it forked from, and the next step builds on the merge
+merged = "## Steps\n" + "".join([step(0, "main", "major", "—", "kept"), step(1, "a", "major", "AR-00", "kept"),
+                                  step(2, "a", "minor", "AR-01", "kept")]) + "### Merge · a · A joins main\n> date: 2026-01-05\n\n" + step(3, "b", "major", "AR-02", "open")
+nodes, branches = build.build_graph(build.parse_steps(merged))
+assert [n["id"] for n in nodes] == ["AR-00", "AR-01", "AR-02", "merge-a", "AR-03"], [n["id"] for n in nodes]
+m = nodes[3]
+assert (m["from"], m["into"], m["trigger"], m["change"], m["date"]) == ("a", "main", None, "A joins main", "2026-01-05"), m
+assert {b["name"]: (b["fork"], b["state"]) for b in branches}["b"] == ("merge-a", "open")
+def fails(log):
+    try: build.build_graph(build.parse_steps("## Steps\n" + log))
+    except SystemExit: return True
+    return False
+assert fails(step(0, "main", "major", "—", "kept") + step(1, "a", "major", "AR-00", "open") + "### Merge · a\n> date: x\n")  # still open
+assert fails(step(0, "main", "major", "—", "kept") + "### Merge · main\n> date: x\n")  # the trunk
+assert fails(step(0, "main", "major", "—", "kept") + step(1, "a", "major", "AR-00", "kept") + "### Merge · a\n> date: x\n" + step(2, "a", "minor", "AR-01", "open"))  # no steps after a merge
 print("ok")
 
 # notes: a `steps:` line links a note to tree points, and relative images are re-pointed at the page's folder

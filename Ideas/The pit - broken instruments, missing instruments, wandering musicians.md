@@ -1,7 +1,7 @@
 ---
 title: "The pit: broken instruments, missing instruments, wandering musicians"
 type: idea
-steps: [AR-06, AR-10]
+steps: [AR-06, AR-10, AR-18]
 pillars: [1, 2, 3]
 status: open
 source: "[[VOPUS mini-game ideas]] #5"
