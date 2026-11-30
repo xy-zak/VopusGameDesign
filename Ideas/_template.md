@@ -11,7 +11,7 @@ status: open
 Copy this file, rename it to the idea's title, and fill in the frontmatter:
 
 - `type`: `idea`, `note`, `sketch` or `research`.
-- `steps`: the tree points it belongs to, e.g. `[AR-06, AR-15]`. A note with no steps doesn't show on the page (that's why this template doesn't).
+- `steps`: the tree points it belongs to, e.g. `[AR-06, AR-15]`. Leave it `[]` if it doesn't belong to a step yet: an idea still shows in the page's Ideas list, marked "not linked yet". (Files starting with `_`, like this template, never show.)
 - `pillars`: pillar numbers it touches, e.g. `[1, 4]`.
 - `status`: free text, e.g. `open`, `tried`, `parked`.
 

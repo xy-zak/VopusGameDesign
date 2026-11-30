@@ -13,7 +13,7 @@ Files, all in `Changelog/`:
 - `test_build.py` is the self-check for the branch and merge rules.
 - `assets/` holds step images.
 
-Notes and ideas live anywhere in the repo as `.md` files (one idea per file in `Ideas/`, see `Ideas/_template.md`). A note whose frontmatter has `steps: [AR-06, AR-15]` (plus `type:` idea | note | sketch | research, optional `pillars:` and `status:`) shows in those steps' cards on the page under **Notes & ideas**. `build.py` picks them up on every run and stops on an unknown step ID or type. When a new step grows out of an idea, add the new step's ID to that idea's `steps:` line.
+Notes and ideas live anywhere in the repo as `.md` files (one idea per file in `Ideas/`, see `Ideas/_template.md`). A note whose frontmatter has `steps: [AR-06, AR-15]` (plus `type:` idea | note | sketch | research, optional `pillars:` and `status:`) shows in those steps' cards on the page under **Notes & ideas**. Every `type: idea` file is also listed in the page's **Ideas** section, linked or not (`steps: []` reads "not linked yet"); files starting with `_` are skipped. The **Next tests** section lists open steps from their Reflect line, so write it as the test to run ("Pending; test whether …"). `build.py` picks them up on every run and stops on an unknown step ID or type. When a new step grows out of an idea, add the new step's ID to that idea's `steps:` line.
 
 The page is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`. It runs `test_build.py` and `build.py` there, so a push is enough to update the shared URL.
 

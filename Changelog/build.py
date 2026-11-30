@@ -34,16 +34,17 @@ def listed(value):
 
 
 def collect_notes(root, page_dir, step_ids):
-    """Every .md under root (hidden folders skipped) with a `steps:` line, keyed by its path from root."""
+    """Every .md under root with a `steps:` line, plus every `type: idea` (linked or not), keyed by its path from root.
+    Hidden folders and files starting with _ (templates) are skipped."""
     notes = {}
     for p in sorted(root.rglob("*.md")):
         rel = p.relative_to(root)
-        if any(part.startswith(".") for part in rel.parts):
+        if any(part.startswith(".") for part in rel.parts) or p.name.startswith("_"):
             continue
         text = p.read_text(encoding="utf-8")
         fm = frontmatter(text)
         steps = listed(fm.get("steps", ""))
-        if not steps:
+        if not steps and fm.get("type") != "idea":
             continue
         bad = [s for s in steps if s not in step_ids]
         if bad:

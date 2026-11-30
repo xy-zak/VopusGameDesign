@@ -27,8 +27,11 @@ with tempfile.TemporaryDirectory() as d:
     root = Path(d); (root / "Ideas").mkdir(); (root / "Changelog").mkdir()
     (root / "Ideas" / "a.md").write_text("---\ntitle: A\ntype: idea\nsteps: [AR-01, AR-03]\npillars: [1, 4]\n---\n![x](assets/x.png) [w](https://e.org)\n")
     (root / "Ideas" / "b.md").write_text("---\ntitle: B\n---\nno steps, skipped\n")
+    (root / "Ideas" / "c.md").write_text("---\ntitle: C\ntype: idea\nsteps: []\n---\nan idea not linked yet, kept\n")
+    (root / "Ideas" / "_template.md").write_text("---\ntype: idea\nsteps: []\n---\ntemplate, skipped\n")
     notes = build.collect_notes(root, root / "Changelog", {"AR-01", "AR-03"})
-    assert list(notes) == ["Ideas/a.md"], notes
+    assert list(notes) == ["Ideas/a.md", "Ideas/c.md"], notes
+    assert notes["Ideas/c.md"]["steps"] == [], notes
     a = notes["Ideas/a.md"]
     assert (a["steps"], a["pillars"], a["type"]) == (["AR-01", "AR-03"], ["1", "4"], "idea"), a
     assert a["body"] == "![x](../Ideas/assets/x.png) [w](https://e.org)\n", a["body"]

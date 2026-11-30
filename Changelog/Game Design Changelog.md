@@ -20,7 +20,7 @@ Each step is **major** or **minor**. A major step changes how one of the game's 
 
 The shareable page with the full tree is `game-design-changelog.html`, built from this note by running `python3 build.py` in this folder. The tree and the table below are generated; edit the steps, not these blocks.
 
-Notes and ideas anywhere in the repo (one per file in `Ideas/`) show in a step's card when their frontmatter lists it, e.g. `steps: [AR-06, AR-15]`. Pushing to GitHub rebuilds and republishes the page.
+Notes and ideas anywhere in the repo (one per file in `Ideas/`) show in a step's card when their frontmatter lists it, e.g. `steps: [AR-06, AR-15]`. Every idea also shows in the page's Ideas list, linked or not. Pushing to GitHub rebuilds and republishes the page.
 
 ## Tree
 
