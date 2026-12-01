@@ -1,13 +1,6 @@
 ---
-title: "Nobody on stage during the show"
-type: idea
 steps: [AR-17]
-pillars: [chaos, embodied, what-not-how, teamwork]
-status: open
-source: "[[VOPUS mini-game ideas]] #9"
 ---
-
-# Nobody on stage during the show
 
 Idea 9 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

@@ -1,13 +1,8 @@
 ---
-title: VOPUS game concepts by Thibaud
-project: VOPUS
-type: sketch
 steps: [AR-04, AR-05, AR-06, AR-07, AR-09, AR-10, AR-11, AR-12]
-author: Thibaud
-source: usher-board_v7.html (concept board, v7)
 ---
 
-# VOPUS game concepts by Thibaud
+From usher-board_v7.html (concept board, v7).
 
 > *Five ushers. Two thousand guests. One premiere that absolutely will not go to plan.*
 

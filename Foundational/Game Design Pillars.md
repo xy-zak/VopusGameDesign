@@ -1,10 +1,6 @@
 ---
-title: Game Design Pillars
-project: VOPUS
 steps: [AR-01]
 ---
-
-# Game Design Pillars
 
 *In order of importance.*
 

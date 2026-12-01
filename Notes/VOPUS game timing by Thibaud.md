@@ -1,14 +1,8 @@
 ---
-title: VOPUS game timing by Thibaud
-project: VOPUS
-type: sketch
 steps: [AR-08, AR-14]
-author: Thibaud
-source: usher-timing.html
-status: sketch (not a final design)
 ---
 
-# VOPUS game timing by Thibaud
+From usher-timing.html.
 
 > **Sketch.** This is an early exploration of how a run could be timed, not a final design.
 

@@ -7,8 +7,9 @@
   function pillarNo(key) { for (var i = 0; i < PILLARS.length; i++) if (PILLARS[i].key === key) return i + 1; return 0; }  /* notes name pillars by key */
   var N = data.nodes || [];
   var S = N.filter(function (n) { return n.kind === "step"; });
-  S.forEach(function (n) { n.start = !n.parents.length; });
-  var ext = { form: function () { return null; }, decorate: function () {} };  /* the editor's hooks (changelog-edit.js): an open form, and the step panel's fields */
+  S.forEach(function (n) { n.start = !n.parents.length; (n.images || []).forEach(function (im) { im.step = n.id; }); });  /* an image knows its step, for the editor's caption */
+  var ext = { form: function () { return null; }, decorate: function () {}, note: function () {}, image: function () {}, leave: function () { return true; } };  /* the editor's hooks (changelog-edit.js): an open form, the step panel's fields, a note's or an image's editor, and whether it may close */
+  var FILES = data.files || {};  /* the changelog, pillars and guide files, from the repo root */
   var STATUS = {
     kept: ["Kept", "filled: part of the current design"],
     open: ["Open", "outline: under test, not yet decided"],
@@ -34,7 +35,22 @@
     return n;
   }
   function txt(parent, s) { parent.appendChild(document.createTextNode(s)); }
-  function link(id) { var a = el("a", null, id); a.href = "#" + id; return a; }
+  function link(id) {  /* a step or merge named anywhere: its point as the tree draws it, then its ID */
+    var n = N[at[id]], a = el("a", n ? "ref" : null); a.href = "#" + id;
+    if (n) { a.appendChild(point(n)); a.appendChild(el("span", "ref-id", n.kind === "merge" ? "Merge " + n.from : id)); } else a.textContent = id;
+    return a;
+  }
+  function point(n, state) {  /* the point's shape, fill and lane colour at the tree's size, without its evidence outline */
+    var s = sv("svg", { "class": "pt", viewBox: "-9 -9 18 18", "aria-hidden": "true" });
+    var m = state ? Object.assign({}, n, { state: state }) : n, g = mark(m, 0, 0, n.branch && B[n.branch] ? laneColour(B[n.branch].lane) : null);
+    var ev = g.querySelector(".ev"); if (ev) ev.remove();
+    s.appendChild(g); return s;
+  }
+  function opener(path) {  /* [ Open file ] or, for a path ending in /, [ Open folder ]: on this computer, so shown only while serve.py runs (changelog-edit.js does the opening) */
+    var b = el("button", "bk open-f", /\/$/.test(path) ? "Open folder" : "Open file");
+    b.type = "button"; b.dataset.open = path; b.dataset.tip = "Open " + path + " on this computer";
+    return b;
+  }
   function num(id) { return String(id).replace(/^[A-Z]+-/, ""); }
 
   /* ── branches and lanes (a lane is a horizontal track; lane 0 is the trunk) ── */
@@ -73,24 +89,6 @@
   document.getElementById("brand").textContent = title;
   document.getElementById("brand-sub").textContent = subtitle;
   document.getElementById("foot-l").textContent = title + " / " + (data.title || "");
-
-  var counts = {}, majors = 0;
-  STATES.forEach(function (s) { counts[s] = 0; });
-  S.forEach(function (e) { counts[e.state]++; if (e.scale === "major") majors++; });
-  var last = S.reduce(function (m, e) { return e.date > m ? e.date : m; }, "");
-  var stats = document.getElementById("stats");
-  function stat(value, label, state) {
-    var li = el("li");
-    if (state) li.appendChild(el("span", "dot d-" + state));
-    li.appendChild(el("b", null, String(value))); txt(li, " " + label); stats.appendChild(li);
-  }
-  stat(S.length, S.length === 1 ? "step" : "steps"); stat(majors, "major"); stat(S.length - majors, "minor");
-  stat(order.length, order.length === 1 ? "branch" : "branches"); stat(N.length - S.length, N.length - S.length === 1 ? "merge" : "merges");
-  STATES.forEach(function (s) { stat(counts[s], STATUS[s][0].toLowerCase(), s); });
-  stats = document.getElementById("evidence");  /* the second line: what the steps rest on, so it is plain how much has been tested */
-  stats.appendChild(el("li", "faint", "Evidence"));
-  EVID.forEach(function (x, i) { stat(S.filter(function (e) { return evidenceRank(e) === i; }).length, x[0]); });
-  if (last) stats.appendChild(el("li", "faint", "Updated " + last));
 
   /* ── a node mark, shared by the tree and the legend ── */
   /* the icons are Allo's own glyphs, set like the labels: □ an image, ↗ a note to open */
@@ -326,11 +324,11 @@
 
     var head = el("div", "s-head"), titleEl = el("span", "s-title");
     if (n.kind === "merge") {
-      head.appendChild(el("span", "s-id label", "Merge"));
+      var mid = el("span", "s-id label"); mid.appendChild(point(n)); txt(mid, "Merge"); head.appendChild(mid);
       titleEl.appendChild(el("b", null, n.from)); txt(titleEl, " ");
       titleEl.appendChild(el("span", null, "rejoins " + n.into + (n.change ? ": " + n.change : "")));
     } else {
-      head.appendChild(el("span", "s-id", n.id));
+      var sid = el("span", "s-id"); sid.appendChild(point(n)); txt(sid, n.id); head.appendChild(sid);
       titleEl.classList.add(n.state);
       titleEl.appendChild(el("b", null, n.variable)); txt(titleEl, " ");
       titleEl.appendChild(el("span", null, n.change));
@@ -340,7 +338,8 @@
     var nav = el("span", "s-nav label");
     var prev = el("button", "bk", "← Prev"), next = el("button", "bk", "Next →"), shut = el("button", "bk", "Close"), share = el("button", "bk", "Copy link");
     [prev, next, shut, share].forEach(function (b) { b.type = "button"; });
-    share.dataset.tip = "Copy a link that opens this step";
+    share.dataset.tip = "Copy a link that opens this step · C"; share.dataset.key = "c";
+    prev.dataset.tip = "Previous step · ←"; next.dataset.tip = "Next step · →"; shut.dataset.tip = "Close the step · Esc";
     share.addEventListener("click", function () {
       var url = location.href.split("#")[0] + "#" + n.id, t;
       function said(s) { share.textContent = s; clearTimeout(t); t = setTimeout(function () { share.textContent = "Copy link"; }, 1600); }
@@ -353,32 +352,43 @@
     prev.addEventListener("click", function () { pin(before); });
     next.addEventListener("click", function () { pin(after); });
     shut.addEventListener("click", close);
+    /* the navigation row, above the step: sharing on the left, moving through the tree in the middle, closing on the right */
+    var navRow = el("div", "s-navrow label"), left = el("span", "s-share");
+    if (n.kind === "step") left.appendChild(share);
     nav.appendChild(prev);
     nav.appendChild(el("span", "s-pos faint", n.kind === "step" ? num(n.id) + " / " + num(S[S.length - 1].id) : "merge"));
-    nav.appendChild(next); if (n.kind === "step") nav.appendChild(share);
-    nav.appendChild(shut);
-    head.appendChild(nav);
+    nav.appendChild(next);
+    var right = el("span", "s-shut"); right.appendChild(shut);
+    navRow.appendChild(left); navRow.appendChild(nav); navRow.appendChild(right);
+    box.appendChild(navRow);
     box.appendChild(head);
 
-    var meta = el("div", "meta label faint");
+    /* its properties, each a caption over its value: where it sits in the tree (fixed), then its outcome (the editor's dropdowns) */
+    var meta = el("div", "props"), where = el("div", "prop-grp"), how = el("div", "prop-grp prop-out");
+    function prop(grp, key, cls) {
+      var p = el("div", "prop" + (cls ? " " + cls : "")), v = el("span", "prop-v");
+      p.appendChild(el("span", "prop-k label faint", key)); p.appendChild(v); grp.appendChild(p); return v;
+    }
+    function branchIn(v, name) { var sw = el("span", "lane-sw"); sw.style.background = laneColour(B[name].lane); v.appendChild(sw); txt(v, name); }
+    meta.appendChild(where); meta.appendChild(how);
     if (n.kind === "merge") {
-      var c = el("span"); txt(c, "Carries "); c.appendChild(link(n.first));
-      if (n.last !== n.first) { txt(c, "–"); c.appendChild(link(n.last)); }
-      meta.appendChild(c);
-      if (n.trigger) { var tr = el("span"); tr.appendChild(link(n.trigger)); txt(tr, " builds on it"); meta.appendChild(tr); }
-      else meta.appendChild(el("span", null, "Confirmed and merged"));
-      meta.appendChild(el("span", null, n.date));
+      branchIn(prop(where, "Branch"), n.from);
+      branchIn(prop(where, "Into"), n.into);
+      var c = prop(where, "Carries"); c.appendChild(link(n.first));
+      if (n.last !== n.first) { txt(c, " – "); c.appendChild(link(n.last)); }
+      prop(where, "Date").textContent = n.date;
+      var tr = prop(how, n.trigger ? "Built on by" : "Outcome");
+      if (n.trigger) tr.appendChild(link(n.trigger)); else tr.textContent = "Confirmed and merged";
       box.appendChild(meta);
     } else {
-      var st = el("span", "s-st"); st.appendChild(el("span", "dot d-" + n.state)); txt(st, STATUS[n.state][0]); meta.appendChild(st);
-      meta.appendChild(el("span", null, n.scale));
-      var br = el("span"), sw = el("span", "lane-sw"); sw.style.background = laneColour(B[n.branch].lane);
-      br.appendChild(sw); txt(br, n.branch); meta.appendChild(br);
-      meta.appendChild(el("span", null, n.date));
-      meta.appendChild(el("span", "s-ev", "Evidence: " + (n.evidence || "none")));
-      if (n.parents.length) { var ps = el("span"); txt(ps, n.scale === "major" ? "Branches from " : "After "); ps.appendChild(link(n.parents[0])); meta.appendChild(ps); }
-      else meta.appendChild(el("span", null, "Start"));
-      if (n.by) { var sb = el("span", "s-by"); txt(sb, "Replaced by "); sb.appendChild(link(n.by)); meta.appendChild(sb); }
+      branchIn(prop(where, "Branch"), n.branch);
+      prop(where, "Scale").textContent = n.scale === "major" ? "Major" : "Minor";
+      var ps = prop(where, n.scale === "major" ? "Branches from" : "After");
+      if (n.parents.length) ps.appendChild(link(n.parents[0])); else ps.textContent = "The start";
+      prop(where, "Date").textContent = n.date;
+      var st = prop(how, "Status", "s-st"); st.appendChild(point(n)); txt(st, STATUS[n.state][0]);
+      if (n.by) prop(how, "Replaced by", "s-by").appendChild(link(n.by));
+      prop(how, "Evidence", "s-ev").textContent = n.evidence || "none";
       box.appendChild(meta);
 
       var dl = el("dl", "paor");
@@ -387,11 +397,11 @@
       });
       var row = el("div", "s-row"), side = el("div", "s-side"); row.appendChild(dl); box.appendChild(row);
       if ((n.images || []).length) {
-        var ims = el("div"), th = el("div", "thumbs");
+        var ims = el("div", "ims"), th = el("div", "thumbs");
         ims.appendChild(el("div", "label faint", "Images"));
         n.images.forEach(function (im) {  /* a small thumbnail, its caption as its tooltip; click opens the full image with the caption */
           var a = el("a"), img = el("img");
-          a.href = im.src; a.target = "_blank"; a.rel = "noopener"; a.dataset.tip = im.caption;
+          a.href = im.src; a.target = "_blank"; a.rel = "noopener"; a.dataset.tip = im.caption; a.dataset.src = im.src;
           a.addEventListener("click", function (e) {  /* enlarge in place; ctrl/cmd/shift/middle click still opens a new tab */
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
             e.preventDefault(); showImage(im, a);
@@ -403,12 +413,13 @@
       }
       if ((n.notes || []).length) {
         var ns = el("div", "notes"), ul = el("ul");
-        ns.appendChild(el("div", "label faint", "Notes & ideas"));
+        ns.appendChild(el("div", "label faint", "Notes"));
         n.notes.forEach(function (k) {
           var o = NOTES[k], li = el("li"), b = el("button");
+          li.dataset.note = k;
           b.type = "button"; b.dataset.tip = k;
-          b.appendChild(el("span", "n-type label faint", o.type)); b.appendChild(el("b", null, o.title));
-          if (o.status) b.appendChild(el("span", "faint", o.status));
+          b.appendChild(el("span", "n-ic glyph", ICON.note)); b.appendChild(el("b", null, o.title));
+          if (o.type !== "note") b.appendChild(el("span", "n-type label faint", o.type));
           b.addEventListener("click", function () { showNote(o, k, b); });
           li.appendChild(b); ul.appendChild(li);
         });
@@ -424,14 +435,16 @@
   }
 
   /* ── an enlarged image, centred over the page in the same thin black frame ── */
-  var lb = el("div", "lightbox"), lbImg = el("img"), lbNote = el("div", "lb-note"), lbCap = el("span"), lbShut = el("button", "bk", "Close"), lbFrom = null, lbT;
+  var lb = el("div", "lightbox"), lbImg = el("img"), lbNote = el("div", "lb-note"), lbCap = el("span", "lb-cap"), lbShut = el("button", "bk", "Close"), lbTools = el("span", "lb-tools"), lbFrom = null, lbT;
   (function () {
     var f = el("figure", "lb-fig"), frame = el("div", "lb-frame"), cap = el("figcaption", "label faint");
     lb.hidden = true; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Enlarged image");
     lbShut.type = "button";
-    frame.appendChild(lbImg); frame.appendChild(lbNote); cap.appendChild(lbCap); cap.appendChild(lbShut);
+    frame.appendChild(lbImg); frame.appendChild(lbNote); cap.appendChild(lbCap); cap.appendChild(lbTools); cap.appendChild(lbShut);
     f.appendChild(frame); f.appendChild(cap); lb.appendChild(f); document.body.appendChild(lb);
-    lb.addEventListener("click", function (e) { if (!e.target.closest(".lb-note")) hideImage(); });  /* anywhere, the image included; a note's text stays clickable */
+    lb.addEventListener("click", function (e) {  /* anywhere, the image included; a note and the caption's tools stay clickable */
+      if (!e.composedPath().some(function (t) { return t.classList && (t.classList.contains("lb-note") || t.classList.contains("lb-tools") || t.classList.contains("lb-keep")); })) hideImage();  /* the path: a clicked × may already be redrawn away */
+    });
     function still(e) { if (!e.target.closest(".lb-note")) e.preventDefault(); }  /* the page under it stays put; a note scrolls */
     lb.addEventListener("wheel", still, { passive: false });
     lb.addEventListener("touchmove", still, { passive: false });
@@ -440,7 +453,8 @@
       if (!current || !lb.hidden || openTab || e.altKey || e.ctrlKey || e.metaKey || document.querySelector(":popover-open, dialog[open]")) return;
       if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable], [aria-haspopup]")) return;  /* the editor's dropdowns use the arrows */
       if (e.key === "Escape") { close(); return; }
-      var to = e.key === "ArrowLeft" ? neighbour(current, -1) : e.key === "ArrowRight" ? neighbour(current, 1) : undefined;
+      var to = e.key === "ArrowLeft" ? neighbour(current, -1) : e.key === "ArrowRight" ? neighbour(current, 1)
+        : e.key === "Home" ? S[0] : e.key === "End" ? S[S.length - 1] : undefined;
       if (to === undefined) return;
       e.preventDefault();  /* no sideways scroll of the tree as well */
       if (to) pin(to);
@@ -454,19 +468,25 @@
   }
   function showImage(im, from) {
     lbImg.src = im.src; lbImg.alt = im.caption; lbCap.textContent = im.caption;
+    lbTools.innerHTML = ""; if (!/^[a-z]+:/i.test(im.src) && FILES.page) lbTools.appendChild(opener(FILES.page + "/" + decodeURI(im.src)));
     lbImg.hidden = false; lbNote.hidden = true;
     showBox("Enlarged image", from);
+    ext.image(im);
   }
   function showNote(o, path, from) {
-    var md = o.body.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, a, b) { return b || a; });  /* [[wikilinks]] read as plain text */
+    var md = (/^\s*# /.test(o.body) ? "" : "# " + o.title + "\n\n") + o.body;  /* a note's title is its file name */
+    md = md.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, a, b) { return b || a; });  /* [[wikilinks]] read as plain text */
     /* shortcut: note HTML is not sanitised, since only people with push access write notes; add DOMPurify if notes ever come from outside */
     if (window.marked) lbNote.innerHTML = marked.parse(md); else lbNote.textContent = md;
     lbNote.querySelectorAll("a").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
     lbCap.textContent = path;
     lbImg.hidden = true; lbNote.hidden = false; lbNote.scrollTop = 0;
+    lbTools.innerHTML = ""; if (/\.md$/.test(path)) lbTools.appendChild(opener(path));
     showBox(o.title, from);
+    ext.note(o, path);
   }
-  function hideImage() {
+  function hideImage(force) {  /* force: past the editor's "unsaved changes?" */
+    if (lb.hidden || (!force && !ext.leave())) return;
     lb.classList.remove("on");
     lbT = setTimeout(function () { lb.hidden = true; }, reduced ? 0 : 260);
     if (lbFrom) lbFrom.focus({ preventScroll: true });
@@ -489,49 +509,46 @@
   window.addEventListener("resize", topH);
   topH();
 
-  /* ── the title. Allo is variable in weight (wght 100–900) and roundness (ROND 0–100), and each letter moves on both:
-     it arrives thin and sharp, swells heavy and round in a wave from left to right as the page scrolls on to the tree,
-     and bulges where the pointer passes over it. The top bar's name rounds off as the title leaves. ── */
+  /* ── the title. Allo is variable in weight (wght 100–900) and roundness (ROND 0–100): the title rests heavy and round,
+     and thins in a wave from left to right as the page scrolls on to the tree. It moves only with the scroll.
+     The top bar's name rounds off as the title leaves. ── */
   (function () {
     var h = document.getElementById("title"), hero = document.querySelector(".hero"), brand = document.getElementById("brand");
-    var REST = [300, 30], INTRO = [100, 0], FULL = [900, 100], t0 = performance.now(), px = null, py = 0, raf = 0;
+    var REST = [900, 100], THIN = [100, 100], raf = 0, last = 0;
+    function spacing(w) { return (-0.045 + 0.045 * (w - THIN[0]) / (REST[0] - THIN[0])).toFixed(4) + "em"; }  /* heavy letters get room; thin ones close up */
     var bw = 400, br = 30, brandHot = false;  /* the top bar's name: weight and roundness, rounded right off while hovered */
     h.textContent = "";
-    var L = Array.from(title).map(function (ch) { var s = el("span", "ch", ch); h.appendChild(s); return { el: s, w: INTRO[0], r: INTRO[1] }; });
+    var L = Array.from(title).map(function (ch) { var s = el("span", "ch", ch); h.appendChild(s); return { el: s, w: REST[0], r: REST[1] }; });
     function set(node, w, r, opsz) { node.style.fontVariationSettings = '"wght" ' + w.toFixed(1) + ', "ROND" ' + r.toFixed(1) + (opsz ? ', "opsz" ' + opsz : ""); }
     function clamp(x) { return Math.max(0, Math.min(1, x)); }
     function ease(x) { return x * x * (3 - 2 * x); }
-    if (reduced) { L.forEach(function (l) { set(l.el, REST[0], REST[1], 32); }); return; }
+    function setL(l) { set(l.el, l.w, l.r, 32); l.el.style.letterSpacing = spacing(l.w); }
+    if (reduced) { L.forEach(setL); return; }
+    L.forEach(setL);  /* at rest before the first scroll */
     function frame(now) {
       var p = clamp(window.scrollY / (hero.offsetHeight * 0.55)), n = L.length, moving = false;
+      var f = 1 - Math.exp(-Math.min(100, last ? now - last : 16.7) / 90);  /* follow by time, not by frame: the same glide at any frame rate */
+      last = now;
       L.forEach(function (l, i) {
-        var k = ease(clamp((now - t0 - 120 * i) / 900)), w = INTRO[0] + (REST[0] - INTRO[0]) * k, r = INTRO[1] + (REST[1] - INTRO[1]) * k;  /* arriving */
-        if (k < 1) moving = true;
-        var wave = ease(clamp((p - 0.4 * i / Math.max(1, n - 1)) / 0.6));  /* scrolled: each letter a little after the one before */
-        w += (FULL[0] - w) * wave; r += (FULL[1] - r) * wave;
-        if (px != null) {  /* the pointer: a bump centred on it, about a letter wide */
-          var b = l.el.getBoundingClientRect(), dx = (px - b.left - b.width / 2) / b.width, dy = (py - b.top - b.height / 2) / b.height;
-          var bump = Math.exp(-dx * dx * 1.4 - dy * dy * 0.8);
-          w += (FULL[0] - w) * 0.75 * bump; r += (FULL[1] - r) * bump;
-        }
-        l.w += (w - l.w) * 0.2; l.r += (r - l.r) * 0.2;  /* follow, never jump */
+        var wave = ease(clamp((p - 0.4 * i / Math.max(1, n - 1)) / 0.6));  /* each letter a little after the one before */
+        var w = REST[0] + (THIN[0] - REST[0]) * wave, r = REST[1] + (THIN[1] - REST[1]) * wave;
+        l.w += (w - l.w) * f; l.r += (r - l.r) * f;  /* follow, never jump */
         if (Math.abs(w - l.w) > 0.5 || Math.abs(r - l.r) > 0.3) moving = true;
-        set(l.el, l.w, l.r, 32);
+        setL(l);
       });
       var tw = 400 + 250 * p, tr = brandHot ? 100 : 30 + 70 * p;
-      bw += (tw - bw) * 0.2; br += (tr - br) * 0.2;
+      bw += (tw - bw) * f; br += (tr - br) * f;
       if (Math.abs(tw - bw) > 0.5 || Math.abs(tr - br) > 0.3) moving = true;
       set(brand, bw, br);
       raf = moving ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
     }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
     window.addEventListener("scroll", kick, { passive: true });
-    hero.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; kick(); });
-    hero.addEventListener("pointerleave", function () { px = null; kick(); });
     var home = brand.parentNode;
     ["pointerenter", "focus"].forEach(function (t) { home.addEventListener(t, function () { brandHot = true; kick(); }); });
     ["pointerleave", "blur"].forEach(function (t) { home.addEventListener(t, function () { brandHot = false; kick(); }); });
-    document.fonts.ready.then(function () { t0 = performance.now(); kick(); });  /* arrive once the font is in, not before */
+    kick();
   })();
 
   /* ── the design pillars, beside the title: each opens its text from the pillars note ── */
@@ -541,7 +558,7 @@
       var li = el("li"), b = el("button");
       b.type = "button";
       b.appendChild(el("span", "p-n", String(i + 1))); b.appendChild(el("span", "p-name", p.name));
-      if (p.body) b.addEventListener("click", function () { showNote({ title: p.name, body: "# " + (i + 1) + ". " + p.name + "\n\n" + p.body }, "Game Design Pillars", b); });
+      if (p.body) b.addEventListener("click", function () { showNote({ title: p.name, body: "# " + (i + 1) + ". " + p.name + "\n\n" + p.body }, FILES.pillars || "Game Design Pillars", b); });
       else b.disabled = true;
       li.appendChild(b); pList.appendChild(li);
     });
@@ -568,7 +585,7 @@
   /* ── each section is a page: it unfolds once its top passes the reading line, 55% down the screen, and folds again only when scrolled back below it ── */
   function reveal(sec) { sec.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); }
 
-  /* ── the overviews (Current design, Next tests, Ideas): tabs in the top bar, each dropping its panel down under it, over the page.
+  /* ── the overviews (Current design, Next tests, Notes): tabs in the top bar, each dropping its panel down under it, over the page.
      The same tab, Close, Esc, a click outside or a link to a step put it away. ── */
   var sheet = document.getElementById("sheet"), veil = document.getElementById("sheet-veil"), openTab = null, sheetT;
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
@@ -603,12 +620,13 @@
   });
   function hideSection(id) { document.getElementById("t-" + id).hidden = true; }  /* an overview with nothing in it: no tab */
 
-  /* a link to a step (#AR-04, from a point, a meta link or the address bar) opens it; #current, #next or #ideas opens that tab */
+  /* a link to a step (#AR-04, from a point, a meta link or the address bar) opens it; #current, #next or #notes opens that tab */
   function fromHash() {
     var id = decodeURIComponent(location.hash.slice(1)), n = N[at[id]];
     var t = tabs.filter(function (x) { return x.getAttribute("aria-controls") === id && !x.hidden; })[0];
     if (t) { if (t !== openTab) showTab(t); return; }
     if (!n) return;
+    hideSheet();  /* a step named in the address bar: put any open tab away to show it */
     if (n !== pinned) pin(n);
     var r = wrap.getBoundingClientRect();  /* followed from further down the page: bring the tree back into view */
     if (r.top < 0 || r.bottom > window.innerHeight) reveal(treeSec);
@@ -639,8 +657,8 @@
   var nb = document.getElementById("next-rows"), opens = S.filter(function (e) { return e.state === "open"; });
   function untested(e) { return /^not tested/i.test(e.observe || ""); }
   document.getElementById("next-lede").textContent = opens.length
-    ? opens.length + " of " + S.length + " steps are open; " + opens.filter(untested).length + " have no evidence yet beyond the idea itself. Each needs an Observe and a Reflect before it can be kept or dropped."
-    : "No open steps: every change so far has been kept, replaced or dropped.";
+    ? opens.length + " of " + S.length + " steps open · " + opens.filter(untested).length + " not tested yet"
+    : "No open steps.";
   order.forEach(function (b) {
     var es = opens.filter(function (e) { return e.branch === b.name; });
     if (!es.length) return;
@@ -659,23 +677,29 @@
   });
   if (!opens.length) hideSection("next");
 
-  /* ── ideas: every file of type idea, linked to steps or not yet ── */
-  var ib = document.getElementById("idea-rows"), ideas = Object.keys(NOTES).filter(function (k) { return NOTES[k].type === "idea"; });
-  var loose = ideas.filter(function (k) { return !NOTES[k].steps.length; }).length;
-  document.getElementById("ideas-lede").textContent = ideas.length + " idea" + (ideas.length === 1 ? "" : "s") + ", one file each in Ideas/" +
-    (loose ? "; " + loose + " not linked to a step yet." : ", each linked to the steps it could feed.");
-  ideas.forEach(function (k) {
-    var o = NOTES[k], tr = el("tr"), t = el("td"), pl = el("td", "faint"), st = el("td"), ss = el("td", "faint"), b = el("button", null, o.title);
-    b.type = "button"; b.dataset.tip = k; b.addEventListener("click", function () { showNote(o, k, b); }); t.appendChild(b);
-    var pn = o.pillars.map(pillarNo).filter(Boolean).sort(function (a, b) { return a - b; });
-    pl.textContent = pn.length ? pn.map(function (x) { return "P" + x; }).join(" ") : "—";
-    if (pn.length) pl.dataset.tip = pn.map(function (x) { return x + ". " + PILLARS[x - 1].name; }).join(" · ");
-    if (o.steps.length) o.steps.forEach(function (id, i) { if (i) txt(st, ", "); st.appendChild(link(id)); });
-    else st.appendChild(el("span", "faint", "Not linked yet"));
-    ss.textContent = o.status || "—";
-    [t, pl, st, ss].forEach(function (c) { tr.appendChild(c); }); ib.appendChild(tr);
+  /* ── notes: every note and foundational document, the notes not assigned to a step yet first. Each opens its note. ── */
+  var nrows = document.getElementById("note-rows"), all = Object.keys(NOTES);
+  var notes = all.filter(function (k) { return NOTES[k].type !== "foundation"; }), loose = notes.filter(function (k) { return !NOTES[k].steps.length; });
+  document.getElementById("notes-lede").textContent = notes.length + " note" + (notes.length === 1 ? "" : "s") + (loose.length ? " · " + loose.length + " not assigned yet" : "");
+  [["Not assigned yet", loose], ["Assigned to steps", notes.filter(function (k) { return NOTES[k].steps.length; })],
+   ["Foundational", all.filter(function (k) { return NOTES[k].type === "foundation"; })]].forEach(function (grp) {
+    if (!grp[1].length) return;
+    var g = el("tr", "grp"), gd = el("td", null, grp[0] + " · " + grp[1].length);
+    gd.colSpan = 4; g.appendChild(gd); nrows.appendChild(g);
+    grp[1].forEach(function (k) {
+      var o = NOTES[k], tr = el("tr"), t = el("td"), pl = el("td", "faint"), st = el("td", "n-steps"), ss = el("td", "faint"), b = el("button", "ln", o.title);
+      b.type = "button"; b.dataset.tip = k; b.addEventListener("click", function () { showNote(o, k, b); });
+      var nt = el("span", "nt"); nt.appendChild(el("span", "n-ic glyph", ICON.note)); nt.appendChild(b); t.appendChild(nt);
+      var pn = o.pillars.map(pillarNo).filter(Boolean).sort(function (a, b) { return a - b; });
+      pl.textContent = pn.length ? pn.map(function (x) { return "P" + x; }).join(" ") : "—";
+      if (pn.length) pl.dataset.tip = pn.map(function (x) { return x + ". " + PILLARS[x - 1].name; }).join(" · ");
+      o.steps.forEach(function (id) { var sp = el("span", "n-step"); sp.dataset.step = id; sp.appendChild(link(id)); st.appendChild(sp); });
+      if (!o.steps.length) st.appendChild(el("span", "faint", "Not assigned"));
+      ss.textContent = o.status;
+      [t, pl, st, ss].forEach(function (c) { tr.appendChild(c); }); nrows.appendChild(tr);
+    });
   });
-  if (!ideas.length) hideSection("ideas");
+  if (!all.length) hideSection("notes");
 
   /* ── legend: a popover that opens under the [ i ] ── */
   var info = document.getElementById("info"), pop = document.getElementById("legend");
@@ -692,7 +716,7 @@
    [{ kind: "step", scale: "minor", state: "kept" }, "Minor", "soft square: " + (data.minor || "any other change; stays on its branch")],
    [{ kind: "merge" }, "Merge", "puffy diamond: a settled branch rejoins its base when the next major step builds on it"],
    ["img", "Images", "the number of images on a step"],
-   ["note", "Notes", "the number of notes and ideas linked to a step"]].forEach(function (x) {
+   ["note", "Notes", "the number of notes assigned to a step"]].forEach(function (x) {
     var li = el("li"), ic;
     if (typeof x[0] === "string") { ic = el("span", "glyph", ICON[x[0]]); ic.setAttribute("aria-hidden", "true"); }
     li.appendChild(ic || swatch(x[0]));
@@ -705,29 +729,70 @@
     li.appendChild(s); li.appendChild(el("span", "label", x[0])); li.appendChild(el("span", "faint", x[1])); le.appendChild(li);
   });
 
-  /* ── the Guide tab: Changelog/Guide.md, then what the last build read, skipped and warned about ── */
+  /* ── the Guide tab: Changelog/Guide.md, laid out from its headings ── */
   (function () {
-    var inv = data.inventory || { read: [], skipped: [], warnings: [] }, g = document.getElementById("guide");
+    /* each level drawn with what the tree draws: its lines (.edge), point shapes (mark) and note column (.att) */
+    function art(lines, marks, extra) {
+      var a = sv("svg", { "class": "guide-art", viewBox: "0 0 160 64", "aria-hidden": "true" });
+      lines.forEach(function (l) { var p = sv("path", { "class": "edge", d: l[1] }); p.style.setProperty("--c", laneColour(l[0])); a.appendChild(p); });
+      marks.forEach(function (m) { a.appendChild(mark(m[0], m[1], m[2], laneColour(m[3]))); });
+      if (extra) extra(a);
+      return a;
+    }
+    var kept = function (scale, more) { return Object.assign({ kind: "step", scale: scale, state: "kept" }, more); };
+    var ART = {
+      1: function () {  /* a branch forks off the trunk with a major step, and merges back */
+        return art([[0, "M12 46 L148 46"], [1, "M40 46 C52 46 50 18 64 18 L100 18 C114 18 112 46 124 46"]],
+          [[kept("major", { start: true }), 12, 46, 0], [kept("minor"), 40, 46, 0], [kept("major"), 70, 18, 1], [kept("minor"), 100, 18, 1],
+           [{ kind: "merge" }, 124, 46, 0], [{ kind: "step", scale: "minor", state: "open" }, 148, 46, 0]]);
+      },
+      2: function () {  /* a step kept on its evidence, then the next one, open and under test */
+        return art([[1, "M16 46 L144 46"]], [[kept("major", { evidence: "playtest" }), 52, 46, 1], [{ kind: "step", scale: "minor", state: "open" }, 108, 46, 1]]);
+      },
+      3: function () {  /* a step with its column of notes above it */
+        return art([[1, "M16 46 L144 46"]], [[kept("minor"), 80, 46, 1]], function (a) {
+          var g = sv("g", { "class": "att" });
+          g.appendChild(sv("line", { "class": "att-line", x1: 80, x2: 80, y1: 37, y2: 31 }));
+          [0, 1].forEach(function (k) {
+            var i = sv("g", { "class": "att-i", transform: "translate(75 " + (31 - (k + 1) * SLOT + 3) + ")" }), t = sv("text", { "class": "g", x: 5, y: 9.5 });
+            t.textContent = ICON.note; i.appendChild(t); g.appendChild(i);
+          });
+          a.appendChild(g);
+        });
+      }
+    };
+    var g = document.getElementById("guide");
     if (data.guide && window.marked) g.innerHTML = marked.parse(data.guide); else g.textContent = data.guide || "";
     g.querySelectorAll("a").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
-    var box = document.getElementById("guide-read");
-    function table(rows, head, cells) {
-      var t = el("table"), th = el("thead", "label"), tr = el("tr"), tb = el("tbody");
-      head.forEach(function (h) { tr.appendChild(el("th", null, h)); }); th.appendChild(tr); t.appendChild(th);
-      rows.forEach(function (r) { var row = el("tr"); cells(r).forEach(function (c, i) { row.appendChild(el("td", i ? "faint" : null, c)); }); tb.appendChild(row); });
-      t.appendChild(tb); return t;
-    }
-    box.appendChild(el("h2", null, "What the page read"));
-    box.appendChild(el("p", "lede", "From the last build: every markdown file it used, every one it left out and why, and anything to fix."));
-    var w = inv.warnings;
-    box.appendChild(el("h3", "label faint", w.length ? w.length + " to fix" : "Nothing to fix"));
-    if (w.length) { var ul = el("ul", "warn"); w.forEach(function (x) { ul.appendChild(el("li", null, x)); }); box.appendChild(ul); }
-    box.appendChild(el("h3", "label faint", "Read · " + inv.read.length));
-    box.appendChild(table(inv.read, ["File", "As"], function (r) { return [r.path, r.as]; }));
-    if (inv.skipped.length) {
-      box.appendChild(el("h3", "label faint", "Left out · " + inv.skipped.length));
-      box.appendChild(table(inv.skipped, ["File", "Why"], function (r) { return [r.path, r.why]; }));
-    }
+    g.querySelectorAll(":not(pre) > code").forEach(function (c) {  /* a file or folder of the repo, e.g. `Notes/` or `Changelog/Guide.md` */
+      if (/^[A-Z][\w .-]*\/([\w .-]+\/)*([\w .-]+\.md)?$/.test(c.textContent)) c.after(opener(c.textContent));
+    });
+    // The intro, with its ### parts (files, folders, ways to edit) as boxes. Then a card per ## section: "1. …" sections
+    // are the log's levels, side by side, each drawn with the tree's own marks; sections after a *** line are troubleshooting.
+    var intro = el("div", "guide-intro"), card = intro, box = null, apart = false, levels = null;
+    Array.prototype.slice.call(g.children).forEach(function (c, i) {
+      if (!i) g.insertBefore(intro, c);
+      if (c.tagName === "HR") { apart = true; c.remove(); return; }
+      if (c.tagName === "H2") {
+        var lvl = /^(\d+)\.\s*/.exec(c.textContent);
+        if (lvl && !apart) {
+          levels = levels || g.appendChild(el("div", "guide-levels"));
+          card = levels.appendChild(el("section", "guide-card guide-level"));
+          if (ART[lvl[1]]) card.appendChild(ART[lvl[1]]());
+          c.firstChild.textContent = c.firstChild.textContent.replace(lvl[0], "");
+          c.insertBefore(el("span", "p-n guide-no", lvl[1]), c.firstChild);
+          card.appendChild(c);
+          card = card.appendChild(el("div", "guide-text"));
+          box = card.parentNode.appendChild(el("aside", "guide-eg"));
+          return;
+        }
+        card = g.appendChild(el("section", "guide-card" + (apart ? " guide-trouble" : "")));
+        box = null;
+      }
+      if (card === intro && c.tagName === "H3") box = intro.appendChild(el("div", "guide-box guide-box-" + intro.querySelectorAll(".guide-box").length));
+      if (card.className === "guide-text" && (c.tagName === "PRE" || (c.tagName === "P" && /:$/.test(c.textContent) && c.nextElementSibling && c.nextElementSibling.tagName === "PRE"))) box.appendChild(c);
+      else (card === intro ? box || card : card).appendChild(c);
+    });
   })();
 
   /* ── the game as it stands (optional, escaped HTML made by build.py) ── */
@@ -766,7 +831,7 @@
   /* ── the tree has two sizes ──
      Compact: in the first frame, under the title, its lanes about half as tall, or tighter where the title and the tree need it to fit on one screen.
      Wide: in its own frame, its lanes as tall as leave room for a step card (tighter on a short screen).
-     It goes wide once its top passes the middle of the screen, panning across to the newest step, and compact again above that. */
+     It goes wide once its top passes the middle of the screen, panning across to the newest step, and compact again above that (wideCheck). */
   var treeHere = false, laneWide = LANE_FULL, laneSmall = 16, colSmall = COL_FULL, colWide = COL_FULL, wide = null, raf = 0;
   function fitTree() {  /* in the tree's units: screen sizes are divided by K */
     measureK();
@@ -805,15 +870,163 @@
   var wrapW = 0;
   new ResizeObserver(function () { if (wrap.clientWidth !== wrapW) { wrapW = wrap.clientWidth; fitTree(); } }).observe(wrap);  /* width only, e.g. the page scrollbar appearing after the first layout; its height follows the tree */
   fitTree();
-  new IntersectionObserver(function (es) {
-    var e = es[es.length - 1];
-    setWide(e.boundingClientRect.top < e.rootBounds.bottom);
-  }, { rootMargin: "0px 0px -50% 0px" }).observe(treeSec);
+  function wideCheck() {  /* opens once its top passes 45% of the screen, closes below 65%: the gap stops it flicking at the line */
+    var top = treeSec.getBoundingClientRect().top / window.innerHeight;
+    if (wide === null) setWide(top < .5); else if (!wide && top < .45) setWide(true); else if (wide && top > .65) setWide(false);
+  }
+  window.addEventListener("scroll", wideCheck, { passive: true });
+  window.addEventListener("resize", wideCheck);
+  wideCheck();
+
+  /* ── search: one box for the whole log (steps, branches, notes), opened with / or Ctrl+K. While it is open the tree dims
+     every point that doesn't match. Each tab has its own box that filters its rows. ── */
+  function hay(parts) { return parts.filter(Boolean).join(" \n ").toLowerCase(); }
+  function hits(h, q) { return q.split(/\s+/).filter(Boolean).every(function (t) { return h.indexOf(t) >= 0; }); }
+  var FIND = S.map(function (n) {
+    return { kind: "step", n: n, head: hay([n.id, n.variable, n.change]),
+      h: hay([n.id, n.variable, n.change, n.branch, n.state, n.evidence, n.plan, n.act, n.observe, n.reflect].concat((n.notes || []).map(function (k) { return NOTES[k].title; }))) };
+  }).concat(order.map(function (b) { return { kind: "branch", b: b, head: b.name.toLowerCase(), h: hay([b.name, b.base, "branch"]) }; }),
+    Object.keys(NOTES).map(function (k) { var o = NOTES[k]; return { kind: "note", k: k, o: o, head: o.title.toLowerCase(), h: hay([o.title, k, o.type, o.status, o.body]) }; }));
+  var finder = el("div", "finder"), fq = el("input", "find-q"), flist = el("ul", "find-list"), fopen = el("button", "top-find", "Search"), fAt = -1, fShown = [];
+  finder.hidden = true; finder.setAttribute("role", "dialog"); finder.setAttribute("aria-label", "Search the log");
+  fq.type = "search"; fq.placeholder = "Search steps, branches and notes"; fq.setAttribute("aria-label", "Search the log"); fq.setAttribute("autocomplete", "off");
+  flist.setAttribute("role", "listbox"); flist.id = "find-list"; fq.setAttribute("aria-controls", "find-list");
+  finder.appendChild(fq); finder.appendChild(flist);
+  document.body.appendChild(finder);
+  fopen.type = "button"; fopen.dataset.tip = "Search the log · /"; fopen.setAttribute("aria-label", "Search the log");
+  fopen.textContent = ""; fopen.appendChild(el("span", "tf-ic", "\u2315")); fopen.appendChild(el("span", "tf-t", "Search"));  /* ⌕, Allo's own */
+  document.querySelector(".top").insertBefore(fopen, document.querySelector(".top .tabs"));
+  fopen.addEventListener("click", function () { if (finder.hidden) openFind(); else closeFind(); });
+  function snippet(it, q) {  /* where the first word matched, if not in the title */
+    var t = q.split(/\s+/)[0], n = it.n;
+    if (!t || it.head.indexOf(t) >= 0) return it.kind === "step" ? n.change : it.kind === "note" ? it.k : "branch · " + it.b.rows.filter(function (i) { return N[i].kind === "step" && N[i].branch === it.b.name; }).length + " steps";
+    var src = it.kind === "step" ? PAOR.map(function (p) { return n[p[0]] || ""; }).concat([n.branch, n.evidence]).join(" · ") : it.kind === "note" ? it.o.body.replace(/[#*`>\[\]]/g, "") : it.b.name;
+    var i = src.toLowerCase().indexOf(t);
+    return i < 0 ? "" : (i > 30 ? "…" : "") + src.slice(Math.max(0, i - 30), i + 60).replace(/\s+/g, " ") + "…";
+  }
+  function findRender() {
+    var q = fq.value.trim().toLowerCase();
+    fShown = q ? FIND.filter(function (it) { return hits(it.h, q); }).sort(function (a, b) { return hits(b.head, q) - hits(a.head, q); }).slice(0, 40) : [];
+    flist.innerHTML = "";
+    fShown.forEach(function (it, i) {
+      var li = el("li", "find-i"), ic, main;
+      li.id = "fi-" + i; li.setAttribute("role", "option");
+      if (it.kind === "step") { ic = point(it.n); main = el("span"); main.appendChild(el("b", null, it.n.id + " " + it.n.variable)); }
+      else if (it.kind === "branch") { ic = el("span", "lane-sw"); ic.style.background = laneColour(it.b.lane); main = el("b", null, it.b.name); }
+      else { ic = el("span", "glyph", ICON.note); main = el("b", null, it.o.title); }
+      li.appendChild(ic); li.appendChild(main); li.appendChild(el("span", "faint", snippet(it, q)));
+      li.addEventListener("pointermove", function () { findMove(i); });
+      li.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      li.addEventListener("click", function () { findGo(it); });
+      flist.appendChild(li);
+    });
+    if (q && !fShown.length) flist.appendChild(el("li", "find-none faint", "Nothing matches “" + fq.value.trim() + "”."));
+    findMove(fShown.length ? 0 : -1);
+    Object.keys(nodeEls).forEach(function (id) {  /* the tree shows where the matches are */
+      var n = N[at[id]], on = !q || (n.kind === "step" ? hits(FIND[S.indexOf(n)].h, q) : hits(hay([n.from, n.into, n.change, "merge"]), q));
+      nodeEls[id].classList.toggle("dim", !on);
+    });
+  }
+  function findMove(i) {
+    var old = flist.querySelector(".act"); if (old) old.classList.remove("act");
+    fAt = i; var li = flist.children[i];
+    if (li && fShown[i]) { li.classList.add("act"); li.scrollIntoView({ block: "nearest" }); fq.setAttribute("aria-activedescendant", li.id); }
+    else fq.removeAttribute("aria-activedescendant");
+  }
+  function findGo(it) {
+    closeFind();
+    if (it.kind === "note") return showNote(it.o, it.k, fopen);
+    hideSheet();
+    pin(it.kind === "step" ? it.n : N[it.b.rows.filter(function (r) { return N[r].kind === "step" && N[r].branch === it.b.name; })[0]] || N[it.b.rows[0]]);
+  }
+  function openFind() { finder.hidden = false; fopen.setAttribute("aria-expanded", "true"); fq.focus(); fq.select(); findRender(); }
+  function closeFind() {
+    if (finder.hidden) return;
+    finder.hidden = true; fopen.setAttribute("aria-expanded", "false");
+    Object.keys(nodeEls).forEach(function (id) { nodeEls[id].classList.remove("dim"); });
+  }
+  fq.addEventListener("input", findRender);
+  fq.addEventListener("keydown", function (e) {
+    var n = fShown.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (n) findMove((fAt + (e.key === "ArrowDown" ? 1 : n - 1)) % n); }
+    else if (e.key === "Enter") { e.preventDefault(); if (fShown[fAt]) findGo(fShown[fAt]); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFind(); fopen.focus({ preventScroll: true }); }
+  });
+  document.addEventListener("pointerdown", function (e) { if (!finder.hidden && !finder.contains(e.target) && e.target !== fopen) closeFind(); });
+
+  /* each tab's own search: it keeps the rows (or the Guide's sections) that match, and their group headings */
+  Array.prototype.forEach.call(document.querySelectorAll(".sheet-page"), function (page) {
+    var head = page.querySelector(".sheet-head"); if (!head) return;
+    var q = el("input", "find-in"), none = el("p", "find-none faint"), name = head.querySelector("h2").textContent;
+    q.type = "search"; q.placeholder = "Search " + name + "  /"; q.setAttribute("aria-label", "Search " + name); q.setAttribute("autocomplete", "off");
+    none.hidden = true;
+    head.insertBefore(q, head.querySelector("[data-close]"));
+    head.parentNode.insertBefore(none, head.nextSibling);
+    function filter() {
+      var v = q.value.trim().toLowerCase(), shown = 0;
+      var units = page.querySelectorAll(".guide-box, .guide-card, tbody tr:not(.grp)");
+      Array.prototype.forEach.call(units, function (u) { var on = !v || hits(u.textContent.toLowerCase(), v); u.hidden = !on; if (on) shown++; });
+      Array.prototype.forEach.call(page.querySelectorAll("tbody tr.grp"), function (g) {  /* a group heading stays while any of its rows do */
+        var r = g.nextElementSibling, any = false;
+        while (r && !r.classList.contains("grp")) { any = any || !r.hidden; r = r.nextElementSibling; }
+        g.hidden = !any;
+      });
+      none.textContent = "Nothing in " + name + " matches “" + q.value.trim() + "”."; none.hidden = !v || shown > 0;
+    }
+    q.addEventListener("input", filter);
+    q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.preventDefault(); e.stopPropagation(); q.value = ""; filter(); } });  /* Esc empties it first, then closes the tab */
+  });
+
+  /* ── keys: every action has one, named in its tooltip; ? lists them. Keys named on a button in the step panel (data-key) press it. ── */
+  var KEYS = [
+    ["Anywhere", "/", "Search: the open tab, or the whole log"], ["Anywhere", "Ctrl K", "Search the whole log"], ["Anywhere", "1  2  3  4", "Current design, Next tests, Notes, Guide"],
+    ["Anywhere", "H", "Back to the title"], ["Anywhere", "T", "Go to the tree"], ["Anywhere", "?", "This list"],
+    ["Anywhere", "Esc", "Close the top-most thing: a menu, the search, a tab, the step"],
+    ["Tree", "← →", "Previous or next step"], ["Tree", "Home  End", "First or last step"], ["Tree", "C", "Copy a link to the open step"],
+    ["Menus and search", "↑ ↓  Enter", "Choose"], ["Menus and search", "Type", "Filter a long menu"]
+  ];
+  function showKeys() {
+    var d = el("dialog", "ask keys"), t = el("table"), tb = el("tbody"), grp = null;
+    d.setAttribute("aria-label", "Keys"); d.appendChild(el("h2", "label", "Keys"));
+    KEYS.forEach(function (k) {
+      if (k[0] !== grp) { grp = k[0]; var g = el("tr", "grp"), gd = el("td", null, grp); gd.colSpan = 2; g.appendChild(gd); tb.appendChild(g); }
+      var tr = el("tr"); tr.appendChild(el("td", "kbd", k[1])); tr.appendChild(el("td", null, k[2])); tb.appendChild(tr);
+    });
+    t.appendChild(tb); d.appendChild(t);
+    var row = el("div", "ask-row"), shut = el("button", "bk", "Close"); shut.type = "button"; shut.addEventListener("click", function () { d.close(); });
+    row.appendChild(shut); d.appendChild(row);
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    d.addEventListener("close", function () { d.remove(); });
+    document.body.appendChild(d); d.showModal(); shut.focus();
+  }
+  var TABKEY = { "1": "current", "2": "next", "3": "notes", "4": "guide-panel" };
+  document.addEventListener("keydown", function (e) {
+    var k = e.key, mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey && !e.shiftKey && k.toLowerCase() === "k") { e.preventDefault(); openFind(); return; }
+    if (mod || e.altKey || e.defaultPrevented) return;
+    if (e.target.closest && e.target.closest("input, textarea, [contenteditable]")) return;
+    if (document.querySelector("dialog[open], .menu:popover-open") || !lb.hidden || !finder.hidden) return;
+    if (k === "/") { e.preventDefault(); var tq = openTab && document.getElementById(openTab.getAttribute("aria-controls")).querySelector(".find-in"); if (tq) tq.focus(); else openFind(); return; }
+    if (k === "?") { e.preventDefault(); showKeys(); return; }
+    if (TABKEY[k]) { var t = tabs.filter(function (x) { return x.getAttribute("aria-controls") === TABKEY[k] && !x.hidden; })[0]; if (t) { e.preventDefault(); showTab(t); } return; }
+    if (openTab) return;
+    if (k === "h" || k === "H") { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); return; }
+    if (k === "t" || k === "T") { e.preventDefault(); reveal(treeSec); return; }
+    if (!current || e.target.closest && e.target.closest("[aria-haspopup]")) return;
+    var b = box.querySelector('[data-key="' + k.toLowerCase() + '"]');  /* the step panel's own keys: C copy, and the editor's */
+    if (b && !b.disabled) { e.preventDefault(); b.focus({ preventScroll: true }); if (!/^(INPUT|TEXTAREA)$/.test(b.tagName)) b.click(); }
+  });
+
+  /* the files behind the tabs and the tree, opened from their heads */
+  var HEADS = { current: FILES.changelog, next: FILES.changelog, notes: FILES.notes && FILES.notes + "/", "guide-panel": FILES.guide };
+  Object.keys(HEADS).forEach(function (id) { var h = document.querySelector("#" + id + " .sheet-head"); if (HEADS[id] && h) h.insertBefore(opener(HEADS[id]), h.querySelector("[data-close]")); });
+  if (FILES.changelog) document.getElementById("h-tree").insertBefore(opener(FILES.changelog), document.getElementById("info"));
 
   /* what the editor (changelog-edit.js) builds on: the data, the panel, and the hooks it fills in */
   window.ChangelogPage = {
     data: data, N: N, S: S, B: B, at: at, STATUS: STATUS, STATES: STATES, EVID: EVID, PAOR: PAOR, ext: ext, box: box, treeSec: treeSec,
-    el: el, lastOwn: lastOwn, open: open, pin: pin, close: close, reopen: reopen, blurPanel: blurPanel, swapIn: swapIn,
+    el: el, lastOwn: lastOwn, open: open, pin: pin, close: close, reopen: reopen, blurPanel: blurPanel, swapIn: swapIn, point: point, link: link, keys: KEYS,
+    showNote: showNote, hideNote: hideImage, lbNote: lbNote, lbTools: lbTools, lbCap: lbCap, opener: opener,
     current: function () { return current; }, pinned: function () { return pinned; }
   };
 })();

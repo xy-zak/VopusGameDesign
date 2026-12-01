@@ -1,13 +1,6 @@
 ---
-title: "Lights on the floor"
-type: idea
 steps: [AR-06, AR-15]
-pillars: [embodied, what-not-how, teamwork]
-status: open
-source: "[[VOPUS mini-game ideas]] #2"
 ---
-
-# Lights on the floor
 
 Idea 2 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

@@ -7,26 +7,41 @@ Serves the repo at http://127.0.0.1:<port>/ (this machine only) and opens the pa
 so edits made straight in the markdown (by hand or by an AI) always show. The page's editor:
   GET  /api/status       is serve.py there, and does the note build? ({"error": reason or null})
   POST /api/edit         one edit (edit, add, merge or delete), e.g. {"op": "edit", "id": "AR-05", "fields": {"plan": "…"}};
-                         see apply().
-                         It is made to the note as it is on disk, which is written, rebuilt and, if build.py rejects
-                         it, put back. Answers {"go": the point to show, "label": what changed}.
+                         see apply(). Or a note assigned to a step or taken off it: {"op": "assign" or "unassign",
+                         "note": "Notes/x.md", "step": "AR-05"}, which writes that note's steps: line (see assign()).
+                         A note: {"op": "note", "note": "Notes/x.md", "meta": {"steps": […]}, "body": "…", "session": "…"}
+                         (the page saves as you type: saves with the same session undo as one); a blank note:
+                         {"op": "new-note", "title": "…", "step": "AR-05" or ""}; a note renamed: {"op": "rename", "note",
+                         "title"}, which also rewrites the [[links]] to it (see notes()). An image put into a note:
+                         {"op": "note-image", "note", "file": {"name", "data": base64}}, copied into the note's assets/
+                         folder; answers {"src"}, for the note's text. A step's image:
+                         {"op": "image-assign", "step", "src": "images/x.png", "caption"}, "image-unassign" (step, src),
+                         "image-caption" (step, src, caption), or "image-add" (step, caption, "file": {"name", "data": base64}),
+                         which first copies the file into the changelog's images/ folder (see upload()).
+                         It is made to the files as they are on disk, which are written, rebuilt and, if build.py rejects
+                         it, put back. Answers {"go": the point to show, "label": what changed}, and for a note saved
+                         {"note": it as the page shows it}.
+  GET  /api/note?path=   a note as it is on disk, for the page's note editor: {"meta": its frontmatter, "body": the rest}.
+  POST /api/open         {"path": "Notes/x.md" or "Notes/"}: opens a file or folder of the repo in this computer's own app.
   POST /api/undo, /redo  step back and forth through the edits made while serve.py runs.
 If serve.py is already running, starting it again just opens the page. Nothing here touches git.
 """
-import hashlib, json, os, subprocess, sys, threading, urllib.request, webbrowser
+import base64, hashlib, json, os, re, subprocess, sys, threading, urllib.parse, urllib.request, webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import build
 
 HERE = Path(__file__).resolve().parent
-MAX_BYTES = 1024 * 1024
+MAX_BYTES = 32 * 1024 * 1024  # an image upload, as base64
 LOCK = threading.Lock()  # one write + build at a time
-HISTORY = {"undo": [], "redo": []}  # (note before, digest after, label, go), newest last; lives as long as serve.py runs
+HISTORY = {"undo": [], "redo": []}  # {"files": {file: (text before, digest after)}, "label", "go", "session"}, newest last; lives as long as serve.py runs
+OPENS = {".md", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}  # what /api/open opens besides folders: never a script or launcher
 
 
 def digest(text):
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    """None for a file that isn't there (a note made, then undone)."""
+    return None if text is None else hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def rebuild(note):
@@ -54,11 +69,138 @@ def apply(md, req):
             if s["branch"] == branch and s["state"] == "open":
                 md = build.edit_step(md, s["id"], {"status": "kept"})
         return build.add_merge(md, branch, req.get("what", "")), f"merge-{branch}", f"merge {branch}"
+    if op in ("image-assign", "image-unassign", "image-caption"):  # {"step", "src", "caption"}
+        sid, src = req["step"], req["src"]
+        if op != "image-unassign" and not isinstance(req.get("caption", ""), str):
+            raise ValueError("The caption was malformed.")
+        verb = {"image-assign": "add image {} to", "image-unassign": "take image {} off", "image-caption": "caption image {} on"}[op]
+        return build.step_image(md, sid, src, None if op == "image-unassign" else req.get("caption", "")), sid, f"{verb.format(src[7:])} {sid}"
     if op == "delete":  # {"id"}: afterwards the page shows the step it came after
         sid = req["id"]
         parent = next((s["parents"][:1] for s in build.only_steps(build.parse_steps(md)) if s["id"] == sid), [])
         return build.delete_step(md, sid), (parent or [""])[0], f"delete {sid}"
     raise ValueError("Unknown edit.")
+
+
+def upload(folder, f, name):
+    """f, {"name": "hall.JPG", "data": base64}: the image written to folder as <name, as a slug>.<ext>, never over another
+    file (main-hall.jpg, main-hall-2.jpg…). Named by what it shows, not by a step, so it stays right when it moves. Returns its path."""
+    ext = Path(str(f["name"])).suffix.lower()
+    if ext not in build.IMAGES:
+        raise ValueError(f"An image is {', '.join(sorted(build.IMAGES))}, not {ext or 'a file without one'}.")
+    try:
+        data = base64.b64decode(f["data"], validate=True)
+    except (ValueError, TypeError):
+        raise ValueError("The image didn't arrive whole.")
+    if not data:
+        raise ValueError("The image is empty.")
+    stem = re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")[:40].strip("-") or "image"
+    path, n = folder / f"{stem}{ext}", 1
+    while path.exists():
+        n += 1
+        path = folder / f"{stem}-{n}{ext}"
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+def note_file(root, rel):
+    """The note a page asks to change, only if it is one the page shows: a .md under one of build.FOLDERS, not a template."""
+    p = (root / str(rel)).resolve()
+    try:
+        parts = p.relative_to(root.resolve()).parts
+    except ValueError:
+        parts = ()
+    if len(parts) < 2 or parts[0] not in build.FOLDERS or p.suffix != ".md" or p.name.startswith("_") or not p.is_file():
+        raise ValueError(f"{rel} is not a note the page shows.")
+    return p
+
+
+def note_path(folder, title):
+    """Where a note titled title lives: its title is its file name, so only what a file name can hold."""
+    name = re.sub(r'[\\/:*?"<>|#^\[\]]', "", str(title)).strip().strip(".")
+    if not name or len(name) > 120:
+        raise ValueError("Give the note a title (up to 120 characters).")
+    path = folder / f"{name}.md"
+    if path.exists():  # also refuses a change of case only, which a Mac or Windows disk would read as this same file
+        raise ValueError(f"{folder.name}/{name}.md is already there: pick another title.")
+    return path
+
+
+def rename(root, path, title):
+    """The changes that rename note path to title: the file moved, and every [[link]] to it (and its path, as the changelog
+    names it in `code`) rewritten in every note. Returns ({file: new text, or None to remove it}, the new file)."""
+    new = note_path(path.parent, title)
+    old_rel, new_rel = (x.relative_to(root).as_posix() for x in (path, new))
+    wiki = re.compile(r"\[\[" + re.escape(path.stem) + r"(?=[\]|#])")
+    out = {}
+    for p in build.md_files(root):
+        t = p.read_text(encoding="utf-8")
+        n = wiki.sub(lambda _: "[[" + new.stem, t).replace(old_rel, new_rel)
+        if p == path:
+            out[path], out[new] = None, n
+        elif n != t:
+            out[p] = n
+    return out, new
+
+
+def notes(note, req):
+    """{"op": "assign" or "unassign", "note", "step"}, {"op": "note", "note", "meta", "body"}, {"op": "new-note", "title", "step"}
+    or {"op": "rename", "note", "title"}: returns ({file: its new text, or None to remove it}, the note's file after, point to show, label)."""
+    root, sid = note.parent.parent, req.get("step") or ""
+    if sid and sid not in build.step_ids(note.read_text(encoding="utf-8")):
+        raise ValueError(f"{sid} is not in the changelog.")
+    if req["op"] == "new-note":
+        (root / "Notes").mkdir(exist_ok=True)
+        path = note_path(root / "Notes", req["title"])
+        return {path: f"---\nsteps: [{sid}]\n---\n\n"}, path, sid or "notes", f"new note {path.stem}"
+    path = note_file(root, req["note"])
+    if req["op"] == "rename":
+        changes, new = rename(root, path, req["title"])
+        return changes, new, "notes", f"rename {path.stem} to {new.stem}"
+    if req["op"] == "note":
+        if not isinstance(req["body"], str) or not isinstance(req["meta"], dict):
+            raise ValueError("The note was malformed.")
+        return {path: build.set_meta(path.read_text(encoding="utf-8"), req["meta"], req["body"])}, path, "notes", f"edit {path.stem}"
+    path, text, go, label = assign(path, req)
+    return {path: text}, path, go, label
+
+
+def repo_path(root, rel):
+    """A file or folder the page names, for /api/open: in the repo but not a hidden folder (.git), and no program."""
+    p = (root / str(rel)).resolve()
+    try:
+        parts = p.relative_to(root.resolve()).parts
+    except ValueError:
+        parts = (".",)
+    if any(x.startswith(".") for x in parts) or not p.exists() or not (p.is_dir() or p.suffix.lower() in OPENS):
+        raise ValueError(f"{rel} is not a file or folder the page can open.")
+    return p
+
+
+def open_here(p):
+    """Open p in this computer's own app for it: a folder in the file manager, a note in the markdown editor."""
+    if os.name == "nt":
+        os.startfile(p)  # noqa: only on Windows
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(p)], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def assign(path, req):
+    """A note put on step req["step"] or taken off it (the step is checked by notes())."""
+    sid, on = req["step"], req["op"] == "assign"
+    if not sid:
+        raise KeyError("step")
+    text = build.assign_note(path.read_text(encoding="utf-8"), sid, on)
+    return path, text, sid, f"{'assign' if on else 'unassign'} {path.stem} {'to' if on else 'from'} {sid}"
+
+
+def put(path, text):
+    if text is None:
+        path.unlink(missing_ok=True)
+    else:
+        build.save(path, text)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -67,17 +209,28 @@ class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,  # Windows' registry can map these wrongly
                       ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 
-    def read(self):
-        return self.note.read_text(encoding="utf-8")
+    def read(self, path=None):
+        """The file's text (the changelog unless told), or None if it isn't there."""
+        path = path or self.note
+        return path.read_text(encoding="utf-8") if path.exists() else None
 
-    def write(self, text):
-        """Write the note and rebuild; if build.py rejects it, put back what was there. Returns build.py's reason, or None."""
-        old = self.read()
-        build.save(self.note, text)
+    def write(self, changes):
+        """Write each file of changes ({file: text, or None to remove it}) and rebuild; if build.py rejects that, put back
+        what was there. Returns build.py's reason, or None."""
+        old = {path: self.read(path) for path in changes}
+        for path, text in changes.items():
+            put(path, text)
         why = rebuild(self.note)
         if why:
-            build.save(self.note, old)
+            for path, text in old.items():
+                put(path, text)
         return why
+
+    def built(self, key):
+        """Note key as the rebuilt page shows it (its body's links made relative to the page)."""
+        html = self.note.parent / build.frontmatter(self.read()).get("html", build.DEFAULT_HTML)
+        m = build.DATA_RE.search(html.read_text(encoding="utf-8"))
+        return json.loads(m.group(2).replace("<\\/", "</"))["notes"].get(key) if m else None
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")  # a reload always shows the rebuilt page
@@ -109,6 +262,15 @@ class Handler(SimpleHTTPRequestHandler):
             if not self.allowed():
                 return self.reply(403, {"error": "Not allowed."})
             return self.reply(200, {"error": Handler.broken})
+        if path == "/api/note":
+            if not self.allowed():
+                return self.reply(403, {"error": "Not allowed."})
+            try:
+                rel = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("path", [""])[0]
+                meta, body = build.split_note(self.read(note_file(self.note.parent.parent, rel)))
+                return self.reply(200, {"meta": meta, "body": body})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
         if path.startswith("/api/"):
             return self.reply(404, {"error": "No such call."})
         if path == f"/{self.note.parent.name}/{build.frontmatter(self.read()).get('html', build.DEFAULT_HTML)}":
@@ -119,11 +281,11 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        if self.path not in ("/api/edit", "/api/undo", "/api/redo"):
+        if self.path not in ("/api/edit", "/api/undo", "/api/redo", "/api/open"):
             return self.reply(404, {"error": "No such call."})
         if not self.allowed():
             return self.reply(403, {"error": "Not allowed."})
-        if self.path != "/api/edit":
+        if self.path in ("/api/undo", "/api/redo"):
             return self.travel(*(("undo", "redo") if self.path == "/api/undo" else ("redo", "undo")))
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -134,43 +296,90 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError
         except ValueError:
             return self.reply(400, {"error": "The edit request was malformed."})
-        with LOCK:
-            old = self.read()
+        if self.path == "/api/open":
             try:
-                text, go, label = apply(old, req)
+                open_here(repo_path(self.note.parent.parent, req.get("path", "")))
             except ValueError as e:
-                return self.reply(400, {"error": str(e) or "The edit request was malformed."})
+                return self.reply(400, {"error": str(e)})
+            except OSError as e:
+                return self.reply(500, {"error": f"This computer couldn't open it: {e}"})
+            return self.reply(200, {})
+        root = self.note.parent.parent
+        if req.get("op") == "note-image":  # only the file: the note's text, with the image in it, is saved as typed
+            try:
+                with LOCK:
+                    path = note_file(root, req.get("note"))
+                    stem = Path(str(req["file"]["name"])).stem
+                    made = upload(path.parent / "assets", req["file"], path.stem if stem.lower() in ("", "image", "blob") else stem)
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
             except (KeyError, TypeError, AttributeError):
-                return self.reply(400, {"error": "The edit request was malformed."})
+                return self.reply(400, {"error": "The image request was malformed."})
+            print("added:", made.relative_to(root).as_posix())
+            return self.reply(200, {"src": made.relative_to(path.parent).as_posix()})
+        with LOCK:
+            made = None
+            try:
+                if req.get("op") in ("assign", "unassign", "note", "new-note", "rename"):
+                    changes, path, go, label = notes(self.note, req)
+                else:
+                    path = self.note
+                    if req.get("op") == "image-add":
+                        if str(req.get("step")) not in build.step_ids(self.read()):
+                            raise ValueError(f"{req.get('step')} is not in the changelog.")
+                        made = upload(self.note.parent / build.STEP_IMAGES, req["file"], req.get("caption") or Path(str(req["file"]["name"])).stem)
+                        req = {**req, "op": "image-assign", "src": f"{build.STEP_IMAGES}/{made.name}"}
+                    text, go, label = apply(self.read(), req)
+                    changes = {path: text}
+                old = {p: self.read(p) for p in changes}
+                why = self.write(changes)
+            except ValueError as e:
+                why = str(e) or "The edit request was malformed."
+            except (KeyError, TypeError, AttributeError):
+                why = "The edit request was malformed."
             except SystemExit as e:  # parse_steps on a note that doesn't parse
-                return self.reply(400, {"error": f"Not saved: {e}"})
-            why = self.write(text)
+                why = f"Not saved: {e}"
+            else:
+                why = why and "Not saved: " + why
             if why:
-                return self.reply(400, {"error": "Not saved: " + why})
+                if made:
+                    made.unlink(missing_ok=True)  # the upload the edit or the build refused
+                return self.reply(400, {"error": why})
             Handler.broken = None
-            HISTORY["undo"].append((old, digest(self.read()), label, go))
-            del HISTORY["undo"][:-100]
+            files = {p: (old[p], digest(self.read(p))) for p in changes}
+            last = HISTORY["undo"][-1] if HISTORY["undo"] else None
+            if req.get("op") == "note" and req.get("session") and last and last["session"] == req["session"] and last["files"].keys() == files.keys():
+                last["files"] = {p: (last["files"][p][0], d) for p, (_, d) in files.items()}  # one typing session, one undo
+            else:
+                HISTORY["undo"].append({"files": files, "label": label, "go": go, "session": req.get("session") if req.get("op") == "note" else None})
+                del HISTORY["undo"][:-100]
             HISTORY["redo"].clear()
         print("saved:", label)
-        return self.reply(200, {"go": go, "label": label})
+        out = {"go": go, "label": label}
+        if path != self.note:  # the note, for the page to open or show
+            out["file"] = path.resolve().relative_to(root.resolve()).as_posix()
+            if req.get("op") == "note":
+                out["note"] = self.built(out["file"])
+        return self.reply(200, out)
 
     def travel(self, frm, to):
-        """Undo (or redo) the newest edit: put the note back as it was before it, if nothing else has changed it since."""
+        """Undo (or redo) the newest edit: put its files back as they were before it, if nothing else has changed them since."""
         with LOCK:
             if not HISTORY[frm]:
                 return self.reply(409, {"error": f"Nothing to {frm}."})
-            before, after, label, go = HISTORY[frm][-1]
-            now = self.read()
-            if digest(now) != after:
+            entry = HISTORY[frm][-1]
+            now = {p: self.read(p) for p in entry["files"]}
+            moved = [p.name for p, (_, after) in entry["files"].items() if digest(now[p]) != after]
+            if moved:
                 HISTORY["undo"].clear(); HISTORY["redo"].clear()
-                return self.reply(409, {"error": "The note was changed outside the page, so earlier edits can't be undone from here."})
-            why = self.write(before)
+                return self.reply(409, {"error": f"{moved[0]} was changed outside the page, so earlier edits can't be undone from here."})
+            why = self.write({p: before for p, (before, _) in entry["files"].items()})
             if why:
                 return self.reply(400, {"error": f"Can't {frm}: {why}"})
             HISTORY[frm].pop()
-            HISTORY[to].append((now, digest(self.read()), label, go))
-        print(f"{frm}:", label)
-        return self.reply(200, {"label": label, "go": go})
+            HISTORY[to].append({**entry, "files": {p: (now[p], digest(self.read(p))) for p in entry["files"]}, "session": None})
+        print(f"{frm}:", entry["label"])
+        return self.reply(200, {"label": entry["label"], "go": entry["go"]})
 
 
 def running(port):

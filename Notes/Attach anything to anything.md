@@ -1,13 +1,6 @@
 ---
-title: "Attach anything to anything"
-type: idea
 steps: [AR-10, AR-15]
-pillars: [chaos, embodied, replay]
-status: open
-source: "[[VOPUS mini-game ideas]] #8"
 ---
-
-# Attach anything to anything
 
 Idea 8 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

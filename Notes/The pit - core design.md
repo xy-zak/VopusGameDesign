@@ -1,13 +1,6 @@
 ---
-title: "The pit: core design"
-type: note
 steps: [AR-18, AR-19, AR-20, AR-21]
-pillars: [chaos, embodied, what-not-how, teamwork]
-status: open
-source: "[[The pit - broken instruments, missing instruments, wandering musicians]]"
 ---
-
-# The pit: core design
 
 Narrows [[The pit - broken instruments, missing instruments, wandering musicians]] down to the core loop.
 

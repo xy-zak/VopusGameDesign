@@ -1,13 +1,6 @@
 ---
-title: "Patch the rig"
-type: idea
 steps: [AR-06, AR-15]
-pillars: [chaos, embodied, what-not-how, teamwork]
-status: open
-source: "[[VOPUS mini-game ideas]] #3"
 ---
-
-# Patch the rig
 
 Idea 3 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

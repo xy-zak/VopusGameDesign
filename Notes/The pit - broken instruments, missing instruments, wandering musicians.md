@@ -1,13 +1,6 @@
 ---
-title: "The pit: broken instruments, missing instruments, wandering musicians"
-type: idea
 steps: [AR-06, AR-10, AR-18]
-pillars: [chaos, embodied, what-not-how]
-status: open
-source: "[[VOPUS mini-game ideas]] #5"
 ---
-
-# The pit: broken instruments, missing instruments, wandering musicians
 
 Idea 5 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

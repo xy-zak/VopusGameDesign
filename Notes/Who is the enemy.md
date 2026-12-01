@@ -1,13 +1,6 @@
 ---
-title: "Who is the enemy?"
-type: idea
 steps: [AR-16]
-pillars: [chaos, what-not-how, teamwork, replay]
-status: open
-source: "[[VOPUS mini-game ideas]]"
 ---
-
-# Who is the enemy?
 
 A design question from [[VOPUS mini-game ideas]].
 

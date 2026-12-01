@@ -1,14 +1,8 @@
 ---
-title: VOPUS mini-game ideas
-project: VOPUS
-type: note
 steps: [AR-15]
-status: brainstorm (nothing here is decided)
 ---
 
-# VOPUS mini-game ideas
-
-These are brainstorm notes for small jobs and mini-games inside the opera game, sorted and worked out a little further. Each idea has its own file in `Ideas/`, linked to the changelog steps it belongs to. Each idea starts with the original note, then covers how it could play, which [[Game Design Pillars]] it supports (or works against), similar existing games, and open questions.
+These are brainstorm notes for small jobs and mini-games inside the opera game, sorted and worked out a little further. Each idea has its own file in `Notes/`, linked to the changelog steps it belongs to. Each idea starts with the original note, then covers how it could play, which [[Game Design Pillars]] it supports (or works against), similar existing games, and open questions.
 
 Several notes describing the same job have been merged into one entry. Some notes are rules or design questions rather than mini-games, so they have their own sections further down.
 

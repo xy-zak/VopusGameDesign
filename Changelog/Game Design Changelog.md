@@ -50,17 +50,17 @@ Every change to the game design, as steps that each change one variable, told as
 > branch: main · scale: minor · parents: AR-00 · date: 2026-11-30 · evidence: desk analysis · status: kept
 
 - **Plan:** Set the design pillars first, since they decide what counts as a major step and give every later idea something to be judged against.
-- **Act:** Wrote `Game Design Pillars/Game Design Pillars.md`: 1 Order the chaos, 2 Simple embodied interactions, 3 Teach what opera crew does not how, 4 Teamwork is key, 5 Replayability and progress through learning and creativity.
+- **Act:** Wrote `Foundational/Game Design Pillars.md`: 1 Order the chaos, 2 Simple embodied interactions, 3 Teach what opera crew does not how, 4 Teamwork is key, 5 Replayability and progress through learning and creativity.
 - **Observe:** The co-op research breakdown (`Notes/`, 23 Nov 2026) finds the same levers in Overcooked! 2, Moving Out, Unrailed!, PlateUp! and Lovers: visible overload (P1), jobs readable in seconds (P2) and work spread so no one player directs everyone (P4).
 - **Reflect:** The pillars match what works in the genre; P3 (the breadth of opera roles) and the single-player wish in P4 have no genre precedent and need their own testing.
 
-![The chaos loop from the co-op research breakdown](assets/ar-01-chaos-loop.svg)
+![The chaos loop from the co-op research breakdown](images/chaos-loop.svg)
 
 ### AR-02 · Platform architecture · Game sits between the Lobby and Live
 > branch: main · scale: minor · parents: AR-01 · date: 2026-11-30 · evidence: desk analysis · status: kept
 
 - **Plan:** Place the game in the wider VOPUS Platform so its design knows where players come from and where they go after a run.
-- **Act:** Wrote `Game Design Pillars/Game High-Level Architecture.md`: the Lobby (digital opera museum, rooms, real-opera info), the Game (group runs entered from a Lobby room) and Live (live digitised opera, not yet defined), with SSH research across all three.
+- **Act:** Wrote `Foundational/Game High-Level Architecture.md`: the Lobby (digital opera museum, rooms, real-opera info), the Game (group runs entered from a Lobby room) and Live (live digitised opera, not yet defined), with SSH research across all three.
 - **Observe:** Rooms are the link from the Lobby to the Game; the EU materials (CORDIS, vopus.eu) call the shared world Operaland and plan three pilots, growing from one opera house to a networked premiere.
 - **Reflect:** The game must fit the platform's rooms and accounts and build in research logging from the start; the overlap between the Game and Live is still undefined.
 
@@ -68,7 +68,7 @@ Every change to the game design, as steps that each change one variable, told as
 > branch: main · scale: minor · parents: AR-02 · date: 2026-11-30 · evidence: desk analysis · status: kept
 
 - **Plan:** Fix the device targets early, since they limit processing, input, movement and UI for every later idea.
-- **Act:** Wrote `Game Design Pillars/Game Design Limitations.md`: desktop browser, phone browser, phone browser AR and VR headsets, 3D in Unity, UI that works at every size, plus limits on networking, voice, accessibility, research data and rights.
+- **Act:** Wrote `Foundational/Game Design Limitations.md`: desktop browser, phone browser, phone browser AR and VR headsets, 3D in Unity, UI that works at every size, plus limits on networking, voice, accessibility, research data and rights.
 - **Observe:** Desk research (Nov 2026): Unity has WebGPU web builds but no official WebXR export, and iOS Safari has no WebXR, so browser AR on phones is Android-only for now.
 - **Reflect:** Design for a mid-range phone with one verb set mapped to every device; open questions remain on browser or native VR and on the scale of the world in AR.
 
@@ -80,7 +80,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Not tested yet.
 - **Reflect:** Pending.
 
-![Game start: the guests arrive](assets/ar-04-premise.jpg)
+![Game start: the guests arrive](images/premise.jpg)
 
 ### AR-05 · Team size · Five players per room
 > branch: crew-night · scale: minor · parents: AR-04 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -90,7 +90,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Desk note: the co-op research breakdown targets four-player sessions, and the pillars also ask for single player, so five is untested against both.
 - **Reflect:** Pending; test whether five fits the five crew jobs, or whether runs need to scale from one to five players.
 
-![Meeting other players in the Main Hall](assets/ar-05-main-hall.jpg)
+![Meeting other players in the Main Hall](images/main-hall.jpg)
 
 ### AR-06 · Crew jobs · Seat, pit, light, sets and actor
 > branch: crew-night · scale: minor · parents: AR-05 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -100,7 +100,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Not tested yet.
 - **Reflect:** Pending; `Notes/VOPUS mini-game ideas.md` holds first designs for these jobs, plus wardrobe and cable patching.
 
-![Five roles around the crew of five](assets/ar-06-five-roles.svg)
+![Five roles around the crew of five](images/five-roles.svg)
 
 ### AR-07 · Run timing · About 10 minutes, the arias are the timer
 > branch: crew-night · scale: minor · parents: AR-06 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -110,7 +110,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Not tested yet.
 - **Reflect:** Pending.
 
-![Chaos rising across the arias](assets/ar-07-arias.svg)
+![Chaos rising across the arias](images/arias.svg)
 
 ### AR-08 · Run timing · 20 minutes, 10 of organisation then a 10-minute aria
 > branch: crew-night · scale: minor · parents: AR-07 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -128,7 +128,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Desk note: the limitations doc requires the game to stay playable without voice, and the co-op research names strangers without a microphone as the genre's least solved problem.
 - **Reflect:** Pending; voice needs a non-verbal fallback such as pings or quick commands.
 
-![Two crew members on the walkie-talkie](assets/ar-09-walkie-talkie.svg)
+![Two crew members on the walkie-talkie](images/walkie-talkie.svg)
 
 ### AR-10 · Physics toolbox · Momentum, weight and collision, creative and destructive
 > branch: crew-night · scale: minor · parents: AR-09 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -138,7 +138,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Desk note: physics that matters for gameplay is the hardest thing to keep in sync between five players on mobile networks (AR-03).
 - **Reflect:** Pending; keep few gameplay physics objects and make the rest cosmetic.
 
-![A broken instrument: physics gone wrong](assets/ar-10-broken-instrument.jpg)
+![A broken instrument: physics gone wrong](images/broken-instrument.jpg)
 
 ### AR-11 · House generation · House regenerates every run by real theatre types
 > branch: crew-night · scale: minor · parents: AR-10 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -148,7 +148,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Not tested yet.
 - **Reflect:** Pending; Pillar 5 also wants players to gain from knowing an aria, so test how much of the house may change between runs.
 
-![Floor plans of the theatre typologies](assets/ar-11-typologies.svg)
+![Floor plans of the theatre typologies](images/typologies.svg)
 
 ### AR-12 · Run keepsake · Keep a 10–15 s clip and place it in the Main Hall
 > branch: crew-night · scale: minor · parents: AR-11 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -158,7 +158,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Desk note: clips record other players too, so they need consent and moderation (AR-03).
 - **Reflect:** Pending; this also lives on the Lobby side of the platform (AR-02).
 
-![Scrubbing back to pick the clip](assets/ar-12-clip-scrub.jpg)
+![Scrubbing back to pick the clip](images/clip-scrub.jpg)
 
 ### AR-13 · Radio item · Walkie-talkie is a droppable object with static
 > branch: crew-night · scale: minor · parents: AR-12 · date: 2026-11-30 · evidence: desk analysis · status: kept
@@ -203,7 +203,7 @@ Every change to the game design, as steps that each change one variable, told as
 ### AR-18 · Pit instruments · Musicians stop playing without the right instrument, players deliver from a rack
 > branch: pit-orchestra · scale: major · parents: AR-06 · date: 2026-11-30 · evidence: desk analysis · status: open
 
-- **Plan:** Pillar 1 (order the chaos): turn the pit job into a live loop where the opera never waits and the crew keeps the orchestra whole, growing out of the idea `Ideas/The pit - broken instruments, missing instruments, wandering musicians.md`.
+- **Plan:** Pillar 1 (order the chaos): turn the pit job into a live loop where the opera never waits and the crew keeps the orchestra whole, growing out of the idea `Notes/The pit - broken instruments, missing instruments, wandering musicians.md`.
 - **Act:** Core design note `Notes/The pit - core design.md`: an opera piece plays throughout, the musicians are NPCs who each need one specific instrument, and players give or throw the right one from a rack when it is needed; with a wrong instrument or none, a musician stops playing.
 - **Observe:** Not tested yet.
 - **Reflect:** Pending; test whether a silent section is enough for players to spot which musician lacks an instrument.

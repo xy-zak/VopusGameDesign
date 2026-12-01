@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Rebuild the changelog page from the design notes. Guide.md (next to this file) says where each kind of note lives
-and the format it takes; the page shows that guide in its Guide tab, with what this build read and skipped.
+and the format it takes; the page shows that guide in its Guide tab.
 
 Reads the steps in "Game Design Changelog.md", the pillars, the notes in the folders of FOLDERS and the guide, then
   - writes Overview.md (the tree and the current design, generated: never edit it), and
   - rewrites the data block inside the HTML page named by `html:` in the changelog's frontmatter.
-It stops, saying why, on anything the page can't show right (an unknown step or pillar, a wrong type); smaller problems
-(a missing image, a [[link]] to no note) are printed as warnings and listed in the Guide tab.
+It stops, saying why, on anything the page can't show right (an unknown step, status or parent); smaller problems
+(a missing image, a [[link]] to no note, an image nothing shows) are printed as warnings.
 
 It also holds the edits serve.py makes for the page's editor (edit_step, add_step, add_merge), so the note's format
 lives in this one file: the parser and the writer side by side.
@@ -18,12 +18,14 @@ from pathlib import Path
 
 NOTE = Path(__file__).with_name("Game Design Changelog.md")
 DEFAULT_HTML = "game-design-changelog.html"
-DEFAULT_PILLARS = "../Game Design Pillars/Game Design Pillars.md"  # relative to the note
+DEFAULT_PILLARS = "../Foundational/Game Design Pillars.md"  # relative to the note
 DEFAULT_OVERVIEW = "Overview.md"  # relative to the note: generated
 GUIDE = Path(__file__).with_name("Guide.md")
 STATES = {"kept", "open", "superseded", "discarded"}
-# the folders (from the repo root) whose notes the page shows: each sets its notes' type, and the types `type:` may narrow it to
-FOLDERS = {"Game Design Pillars": ("foundation", {"foundation"}), "Ideas": ("idea", {"idea"}), "Notes": ("note", {"note", "research", "sketch"})}
+# the folders (from the repo root) whose notes the page shows, and what the page calls a note in each
+FOLDERS = {"Foundational": "foundation", "Notes": "note"}
+IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}  # what a step's or a note's image may be
+STEP_IMAGES = "images"  # the step images' folder, next to the changelog (assets/ is the page's own code)
 WIKILINK_RE = re.compile(r"\[\[([^\]|#]*)[^\]]*\]\]")  # [[Note]], [[Note#Heading|text]]: the note's name
 LINK_RE = re.compile(r"(\]\()(?!https?:|mailto:|#|/)([^)\s]+)")  # relative markdown link/image targets
 DATA_RE = re.compile(r'(<script type="application/json" id="data">)(.*?)(</script>)', re.S)
@@ -75,57 +77,48 @@ def link_problems(text, folder, names):
 
 
 def md_files(root):
-    """Every .md under root, by its path from root, leaving out hidden folders (.git, .claude)."""
-    return [p for p in sorted(root.rglob("*.md")) if not any(x.startswith(".") for x in p.relative_to(root).parts)]
+    """Every .md under root, by its path from root, leaving out hidden folders (.git, .claude) and installed packages."""
+    return [p for p in sorted(root.rglob("*.md")) if not any(x.startswith(".") or x == "node_modules" for x in p.relative_to(root).parts)]
 
 
-def collect_notes(root, page_dir, step_ids, pillar_keys, inv):
-    """The notes in FOLDERS, keyed by their path from root. An idea always shows (in the Ideas tab); any other note shows
-    in the cards of the steps its `steps:` lists. Templates (files starting with _) are skipped.
-    inv collects what was read, what was skipped and why, and warnings, for the Guide tab."""
+def targets(text, folder):
+    """The files text's relative links and images point at."""
+    return {(folder / re.sub(r"[#?].*", "", t).replace("%20", " ")).resolve() for _, t in LINK_RE.findall(text)}
+
+
+def collect_notes(root, page_dir, step_ids, warnings, used):
+    """The notes in FOLDERS, keyed by their path from root: each its title (its file name), type (its folder's), steps (its
+    one frontmatter key) and body. Templates (files starting with _) are skipped; problems go in warnings, linked files in used."""
     notes, names = {}, {p.stem for p in md_files(root)}
     for p in md_files(root):
         rel = p.relative_to(root)
-        folder = FOLDERS.get(rel.parts[0]) if len(rel.parts) > 1 else None
-        if not folder or p.name.startswith("_"):
+        kind = FOLDERS.get(rel.parts[0]) if len(rel.parts) > 1 else None
+        if not kind or p.name.startswith("_"):
             continue
         text = p.read_text(encoding="utf-8")
-        fm = frontmatter(text)
-        kind = fm.get("type") or folder[0]
-        if kind not in folder[1]:
-            sys.exit(f"{rel}: a note in {rel.parts[0]}/ is type {' or '.join(sorted(folder[1]))}, not {kind!r} (or move it)")
-        steps, pillars = listed(fm.get("steps")), listed(fm.get("pillars"))
+        fm, body = split_note(text)
+        steps = listed(fm.get("steps"))
         bad = [s for s in steps if s not in step_ids]
         if bad:
             sys.exit(f"{rel}: unknown step {', '.join(bad)} in steps:")
-        bad = [x for x in pillars if x not in pillar_keys]
-        if bad:
-            sys.exit(f"{rel}: unknown pillar {', '.join(bad)} in pillars: (the pillars are {', '.join(pillar_keys)})")
-        inv["warnings"] += [f"{rel.as_posix()}: {w}" for w in link_problems(text, p.parent, names)]
-        if not steps and kind != "idea":
-            inv["warnings"].append(f"{rel.as_posix()}: no steps: line, so the page shows it nowhere")
-            continue
+        warnings += [f"{rel.as_posix()}: {w}" for w in link_problems(text, p.parent, names)]
+        used |= targets(text, p.parent)
         up = Path(os.path.relpath(p.parent, page_dir)).as_posix()
-        body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
         body = LINK_RE.sub(lambda m: f"{m.group(1)}{up}/{m.group(2)}", body)  # the page opens images from its own folder
-        notes[rel.as_posix()] = {"title": fm.get("title") or p.stem, "type": kind, "steps": steps,
-                                 "pillars": pillars, "status": fm.get("status", ""), "body": body}
-        inv["read"].append({"path": rel.as_posix(), "as": kind + (", on " + ", ".join(steps) if steps else ", not linked to a step yet")})
+        notes[rel.as_posix()] = {"title": p.stem, "type": kind, "steps": steps, "body": body}
     return notes
 
 
-def inventory_skipped(root, inv, used):
-    """Every other .md in the repo, and why the page doesn't read it."""
-    for p in md_files(root):
-        rel = p.relative_to(root).as_posix()
-        if rel in used or any(r["path"] == rel for r in inv["read"]):
-            continue
-        top = rel.split("/")[0] if "/" in rel else ""
-        why = ("a template (its name starts with _)" if p.name.startswith("_")
-               else "test data for test_serve.py and test_edit.py" if p.name == "test_fixture.md"
-               else "in Changelog/, which holds only the log, the guide and the tools" if top == "Changelog"
-               else f"not in {', '.join(f + '/' for f in FOLDERS)}, so the page doesn't read it")
-        inv["skipped"].append({"path": rel, "why": why})
+def pillars_named(text, pillars):
+    """The keys of the pillars text names by number: "Pillar 1 (order the chaos)", "**P3:** …"."""
+    nums = {int(n) for n in re.findall(r"\b(?:P|Pillars? )(\d)\b", text)}
+    return [p["key"] for p in pillars if p["num"] in nums]
+
+
+def note_status(steps):
+    """A note's status, from the steps it is on: in use (on a kept step), under test (on open ones), dropped, or an idea (on none)."""
+    states = {s["state"] for s in steps}
+    return "in use" if "kept" in states else "under test" if "open" in states else "dropped" if states else "idea"
 
 
 def parse_meta(lines):
@@ -442,6 +435,81 @@ def delete_step(md, sid):
     return md[:a].rstrip("\n") + ("\n" + md[b:] if b < len(md) else "\n")
 
 
+def step_image(md, sid, src, caption):
+    """Step sid with image src (from the note's folder, e.g. images/main-hall.jpg) put on it, its caption changed, or,
+    with caption None, taken off it. A new one goes on a line of its own after the step's last line."""
+    src = one_line(src)
+    if not re.fullmatch(r"[^\s()\[\]]+", src) or Path(src).suffix.lower() not in IMAGES:
+        raise ValueError(f"{src} is not an image the page can show.")
+    a, b = step_span(md, sid)
+    block = md[a:b]
+    hit = re.search(rf"^!\[.*?\]\({re.escape(src)}\)[ \t]*\n?", block, re.M)
+    if caption is None:
+        if not hit:
+            raise ValueError(f"{src} is not on {sid}.")
+        block = block[:hit.start()] + block[hit.end():]
+    else:
+        caption = re.sub(r"[\[\]]", "", one_line(caption))  # a ] would end the caption early
+        line = f"![{caption}]({src})"
+        if hit:
+            block = block[:hit.start()] + line + "\n" + block[hit.end():]
+        else:
+            body = block.rstrip("\n")
+            block = body + "\n" + line + block[len(body):] if b < len(md) else body + "\n" + line + "\n"
+    return md[:a] + block + md[b:]
+
+
+def note_steps(text, steps):
+    """text with its frontmatter's steps: set to steps, written [a, b] in place of the old line or lines (either list form);
+    added if the note has none, and a frontmatter block made if it has none."""
+    line = f"steps: [{', '.join(steps)}]\n"
+    m = re.match(r"---\n(.*?\n)?---\n", text, re.S)
+    if not m:
+        return "---\n" + line + "---\n\n" + text
+    head, n = re.subn(r"^steps:.*\n(?:[ \t]+-.*\n)*", line, m.group(1) or "", count=1, flags=re.M)
+    return "---\n" + (head if n else (m.group(1) or "") + line) + "---\n" + text[m.end():]
+
+
+def split_note(text):
+    """A note as (its frontmatter, as frontmatter() reads it, and the text after it)."""
+    m = re.match(r"---\n(.*?\n)?---\n", text, re.S)
+    return frontmatter(text), text[m.end():] if m else text
+
+
+def meta_value(v):
+    """A frontmatter value as written: a list as [a, b], text quoted when YAML would read it as something else."""
+    if isinstance(v, list):
+        return "[" + ", ".join(v) + "]"
+    if re.match(r"[\[\]{}\"'#&*!|>%@`]", v) or ": " in v or " #" in v:
+        return f"'{v}'" if '"' in v else f'"{v}"'
+    return v
+
+
+def set_meta(text, meta, body):
+    """The note with body after its frontmatter, and each key of meta set (a str, or a list of str): its line rewritten in
+    place (either list form), or added at the end. An empty value empties a line that is there and adds none. Other keys stay."""
+    m = re.match(r"---\n(.*?\n)?---\n", text, re.S)
+    head = (m.group(1) or "") if m else ""
+    for k, v in meta.items():
+        if not re.fullmatch(r"[A-Za-z_][\w-]*", str(k)) or not (isinstance(v, str) or isinstance(v, list) and all(isinstance(x, str) for x in v)):
+            raise ValueError(f"The note's {k} was malformed.")
+        v = [x.strip() for x in v if x.strip()] if isinstance(v, list) else one_line(v)
+        new = f"{k}: {meta_value(v)}".rstrip() + "\n"
+        head, n = re.subn(rf"^{k}:.*\n(?:[ \t]+-.*\n)*", lambda _: new, head, count=1, flags=re.M)
+        if not n and v:
+            head += new
+    return "---\n" + head + "---\n" + body.replace("\r\n", "\n")
+
+
+def assign_note(text, sid, on):
+    """A note's text with step sid added to (on) or taken off its steps:, kept in step order."""
+    steps = listed(frontmatter(text).get("steps"))
+    if on == (sid in steps):
+        raise ValueError(f"The note is {'already' if on else 'not'} on {sid}.")
+    steps = steps + [sid] if on else [s for s in steps if s != sid]
+    return note_steps(text, sorted(steps, key=lambda s: int(re.sub(r"\D", "", s) or 0)))
+
+
 def main(note_path):
     note = Path(note_path)
     root = note.parent.parent
@@ -450,7 +518,7 @@ def main(note_path):
     entries = parse_steps(text)
     steps = only_steps(entries)
     nodes, branches = build_graph(entries)
-    inv = {"read": [], "skipped": [], "warnings": []}
+    warnings = []
     rel = lambda p: Path(os.path.relpath(p.resolve(), root.resolve())).as_posix()
     names = {p.stem for p in md_files(root)}
 
@@ -458,13 +526,25 @@ def main(note_path):
     pillars = parse_pillars(pillars_path)
     if pillars:
         if [p["num"] for p in pillars] != list(range(1, len(pillars) + 1)):
-            inv["warnings"].append(f"{rel(pillars_path)}: the pillars aren't numbered 1, 2, 3… in order")
+            warnings.append(f"{rel(pillars_path)}: the pillars aren't numbered 1, 2, 3… in order")
     else:
-        inv["warnings"].append(f"{rel(pillars_path)}: no pillars found (## 1. Name headings)")
-    notes = collect_notes(root, note.parent, {s["id"] for s in steps}, [p["key"] for p in pillars], inv)
-    inv["read"][:0] = [{"path": rel(note), "as": f"the changelog: {len(steps)} steps, {len(entries) - len(steps)} merge{'' if len(entries) - len(steps) == 1 else 's'}"}] + (
-        [{"path": rel(pillars_path), "as": f"the pillars: {', '.join(p['key'] for p in pillars)}"}] if pillars else [])
-    inv["warnings"][:0] = [f"{rel(note)}: {s['id']} {w}" for s in steps for w in link_problems("".join(f"![]({i['src']})" for i in s["images"]), note.parent, names)]
+        warnings.append(f"{rel(pillars_path)}: no pillars found (## 1. Name headings)")
+    used = set()
+    notes = collect_notes(root, note.parent, {s["id"] for s in steps}, warnings, used)
+    shown = "".join(f"![]({i['src']})" for s in steps for i in s["images"])
+    warnings[:0] = [f"{rel(note)}: {s['id']} {w}" for s in steps for w in link_problems("".join(f"![]({i['src']})" for i in s["images"]), note.parent, names)]
+    used |= targets(shown, note.parent)
+    stored = [note.parent / STEP_IMAGES] + [root / f / "assets" for f in FOLDERS]
+    warnings += [f"{rel(p)}: no step or note shows it (delete it, or put it back on one)" for d in stored for p in sorted(d.rglob("*"))
+                 if p.suffix.lower() in IMAGES and p.resolve() not in used]
+    by_id = {n["id"]: n for n in nodes if n["kind"] == "step"}  # the page's copies of the steps
+    for s in by_id.values():
+        s["pillars"] = pillars_named(s["plan"], pillars)
+    for o in notes.values():  # a note's pillars and status follow from its text and its steps
+        on = [by_id[x] for x in o["steps"]]
+        mine = set(pillars_named(o["body"], pillars)).union(*(s["pillars"] for s in on))
+        o["pillars"] = [p["key"] for p in pillars if p["key"] in mine]
+        o["status"] = note_status(on)
     for n in nodes:
         if n["kind"] == "step":
             n["notes"] = [k for k, v in notes.items() if n["id"] in v["steps"]]
@@ -472,23 +552,23 @@ def main(note_path):
     over = note.parent / fm.get("overview", DEFAULT_OVERVIEW)
     save(over, overview(note, nodes, branches, steps))
     guide = GUIDE.read_text(encoding="utf-8") if GUIDE.exists() else ""
-    inv["read"] += ([{"path": rel(GUIDE), "as": "the guide, shown in the Guide tab"}] if guide else []) + [{"path": rel(over), "as": "written by this build: the tree and the current design"}]
     if not guide:
-        inv["warnings"].append(f"{GUIDE.name} is missing, so the Guide tab only lists what was read")
-    inventory_skipped(root, inv, set())
-    for w in inv["warnings"]:
+        warnings.append(f"{GUIDE.name} is missing, so the Guide tab is empty")
+    for w in warnings:
         print("warning:", w, file=sys.stderr)
 
     # shortcut: no "Game Description" panel yet; add a `description` entry here if you start one.
     data = {k: fm.get(k, "") for k in ("title", "heading", "project", "intro", "major", "minor")}
-    data.update(nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S), inventory=inv)
+    files = {"changelog": rel(note), "pillars": rel(pillars_path), "guide": rel(GUIDE), "page": rel(note.parent), "notes": "Notes"}  # from the repo root, for the editor's Open buttons
+    images = sorted(f"{STEP_IMAGES}/{p.name}" for p in (note.parent / STEP_IMAGES).glob("*") if p.suffix.lower() in IMAGES)  # for the editor's + Assign image
+    data.update(files=files, images=images, nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S))
     html_path = note.parent / fm.get("html", DEFAULT_HTML)
     html = html_path.read_text(encoding="utf-8")
     if not DATA_RE.search(html):
         sys.exit(f"{html_path.name} has no <script id=\"data\"> block to fill.")
     blob = json.dumps(data, indent=1, ensure_ascii=False).replace("</", "<\\/")
     save(html_path, DATA_RE.sub(lambda m: m.group(1) + blob + m.group(3), html, count=1))
-    print(f"{len(steps)} steps, {len(branches)} branches, {len(notes)} notes, {len(inv['warnings'])} warnings → {over.name}, {html_path.name}")
+    print(f"{len(steps)} steps, {len(branches)} branches, {len(notes)} notes, {len(warnings)} warnings → {over.name}, {html_path.name}")
 
 
 if __name__ == "__main__":

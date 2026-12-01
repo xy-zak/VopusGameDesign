@@ -1,10 +1,6 @@
 ---
-title: Game Design Limitations
-project: VOPUS
 steps: [AR-03]
 ---
-
-# Game Design Limitations
 
 These are the hard limits every design decision has to work within. Each one is followed by what it means for the design. Read this together with [[Game Design Pillars]] and [[Game High-Level Architecture]]. A pillar says what the game should be; a limitation says what it can't be.
 

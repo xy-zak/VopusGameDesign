@@ -1,13 +1,6 @@
 ---
-title: "Wardrobe run"
-type: idea
 steps: [AR-06]
-pillars: [embodied, what-not-how, teamwork]
-status: open
-source: "[[VOPUS mini-game ideas]] #6"
 ---
-
-# Wardrobe run
 
 Idea 6 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

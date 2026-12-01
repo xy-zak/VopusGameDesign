@@ -1,13 +1,6 @@
 ---
-title: "Props on a moving stage"
-type: idea
 steps: [AR-06]
-pillars: [chaos, embodied, what-not-how, replay]
-status: open
-source: "[[VOPUS mini-game ideas]] #4"
 ---
-
-# Props on a moving stage
 
 Idea 4 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

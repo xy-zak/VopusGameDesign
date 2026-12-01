@@ -1,12 +1,8 @@
 ---
-title: "Chaos-Management Co-op Games: A Design Breakdown"
-project: VOPUS
-type: research
 steps: [AR-01]
-source: https://claude.ai/artifact/JD56CxkhxpdNTa8AiMZg1p
 ---
 
-# Chaos-Management Co-op Games: A Design Breakdown
+From https://claude.ai/artifact/JD56CxkhxpdNTa8AiMZg1p.
 
 Nov 23, 2026 · @Zak Lennard
 

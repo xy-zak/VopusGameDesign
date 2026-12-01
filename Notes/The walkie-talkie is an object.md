@@ -1,13 +1,6 @@
 ---
-title: "The walkie-talkie is an object"
-type: idea
 steps: [AR-09, AR-13]
-pillars: [chaos, what-not-how, teamwork]
-status: open
-source: "[[VOPUS mini-game ideas]] #7"
 ---
-
-# The walkie-talkie is an object
 
 Idea 7 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

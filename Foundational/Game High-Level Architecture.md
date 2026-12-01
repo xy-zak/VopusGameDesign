@@ -1,10 +1,6 @@
 ---
-title: Game High-Level Architecture
-project: VOPUS
 steps: [AR-02]
 ---
-
-# Game High-Level Architecture
 
 The **VOPUS Platform** is a European digital culture space. It is split into three main areas: **the Lobby**, **the Game** and **Live**. Players can reach all three, and they overlap in several ways. The platform is also a place for **social research**, so a research layer runs across all three areas.
 

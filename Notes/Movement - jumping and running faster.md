@@ -1,13 +1,6 @@
 ---
-title: "Movement: jumping and running faster"
-type: idea
 steps: [AR-15]
-pillars: [embodied, replay]
-status: open
-source: "[[VOPUS mini-game ideas]] #10"
 ---
-
-# Movement: jumping and running faster
 
 Idea 10 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 

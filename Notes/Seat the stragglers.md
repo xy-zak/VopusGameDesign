@@ -1,13 +1,6 @@
 ---
-title: "Seat the stragglers"
-type: idea
 steps: [AR-06]
-pillars: [chaos, what-not-how]
-status: open
-source: "[[VOPUS mini-game ideas]] #1"
 ---
-
-# Seat the stragglers
 
 Idea 1 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.
 
