@@ -2,7 +2,7 @@
 title: "Movement: jumping and running faster"
 type: idea
 steps: [AR-15]
-pillars: [2, 5]
+pillars: [embodied, replay]
 status: open
 source: "[[VOPUS mini-game ideas]] #10"
 ---

@@ -2,7 +2,7 @@
 title: "The walkie-talkie is an object"
 type: idea
 steps: [AR-09, AR-13]
-pillars: [1, 3, 4]
+pillars: [chaos, what-not-how, teamwork]
 status: open
 source: "[[VOPUS mini-game ideas]] #7"
 ---

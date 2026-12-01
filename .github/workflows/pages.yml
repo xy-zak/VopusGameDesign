@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the page from the markdown
         working-directory: Changelog
-        run: python3 test_build.py && python3 test_serve.py && node test_edit.js && python3 build.py
+        run: python3 test_build.py && python3 test_edit.py && python3 test_serve.py && python3 build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

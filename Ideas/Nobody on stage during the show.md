@@ -2,7 +2,7 @@
 title: "Nobody on stage during the show"
 type: idea
 steps: [AR-17]
-pillars: [1, 2, 3, 4]
+pillars: [chaos, embodied, what-not-how, teamwork]
 status: open
 source: "[[VOPUS mini-game ideas]] #9"
 ---

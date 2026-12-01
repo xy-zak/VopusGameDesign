@@ -2,7 +2,7 @@
 title: "Wardrobe run"
 type: idea
 steps: [AR-06]
-pillars: [2, 3, 4]
+pillars: [embodied, what-not-how, teamwork]
 status: open
 source: "[[VOPUS mini-game ideas]] #6"
 ---

@@ -1,6 +1,7 @@
 ---
 title: Game High-Level Architecture
 project: VOPUS
+steps: [AR-02]
 ---
 
 # Game High-Level Architecture
@@ -39,7 +40,7 @@ Once players have joined a room in the Lobby, they enter a game **as a group**. 
 
 The game itself is defined in:
 - [[Game Design Pillars]]: the five pillars, in order of importance.
-- [[VOPUS game concepts by Thibaud]] (in `Sketches/`): the concept board, converted to markdown.
+- [[VOPUS game concepts by Thibaud]] (in `Notes/`): the concept board, converted to markdown.
 
 ## 3. Live
 

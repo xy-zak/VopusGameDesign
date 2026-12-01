@@ -2,7 +2,7 @@
 title: "Patch the rig"
 type: idea
 steps: [AR-06, AR-15]
-pillars: [1, 2, 3, 4]
+pillars: [chaos, embodied, what-not-how, teamwork]
 status: open
 source: "[[VOPUS mini-game ideas]] #3"
 ---

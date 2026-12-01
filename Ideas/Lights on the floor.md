@@ -2,7 +2,7 @@
 title: "Lights on the floor"
 type: idea
 steps: [AR-06, AR-15]
-pillars: [2, 3, 4]
+pillars: [embodied, what-not-how, teamwork]
 status: open
 source: "[[VOPUS mini-game ideas]] #2"
 ---

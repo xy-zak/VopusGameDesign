@@ -5,17 +5,25 @@ description: Log game design changes for VOPUS in Changelog/Game Design Changelo
 
 # Updating the design changelog
 
-The changelog is an Action Research log. Every step changes **one variable** and is told as one cycle: Plan → Act → Observe → Reflect. The markdown note is the source of truth. `build.py` makes the tree, the Current design table and the HTML page from it.
+The changelog is an Action Research log. Every step changes **one variable** and is told as one cycle: Plan → Act → Observe → Reflect. The markdown note is the source of truth. `build.py` makes the tree and the Current design table (in `Overview.md`) and the HTML page from it. **`Changelog/Guide.md` is the rulebook** for every file the page reads (where it goes, its format); the page shows it in its Guide tab. Follow it, and if you change a rule, change it there.
 
 Files, all in `Changelog/`:
-- `Game Design Changelog.md` holds the steps. Its intro states the rules this skill follows.
-- `build.py` rebuilds the generated blocks in the note and the `<script id="data">` block in `game-design-changelog.html`.
-- `test_build.py` is the self-check for the branch and merge rules.
-- `assets/` holds step images, plus `changelog-md.js`: the page editor's markdown edits. `test_edit.js` (`node test_edit.js`) checks them against `build.py`.
+- `Game Design Changelog.md` holds the steps and merges, and nothing generated.
+- `Guide.md`: where every note goes and the format it takes (see above).
+- `Overview.md` is written by `build.py` (the tree and the Current design table). Never edit it.
+- `build.py` writes `Overview.md` and the `<script id="data">` block in `game-design-changelog.html`, including the pillars (key, name and text) it reads from `Game Design Pillars.md`, the notes, the guide, and a record of what it read, skipped and warned about (the Guide tab lists it). It also holds the note edits the page's editor makes (`edit_step`, `add_step`, `add_merge`, `delete_step`), so the step format lives in this one file.
+- `game-design-changelog.html` is only markup and that data block. The page's look and code live in `assets/`: `changelog.css`, `changelog.js` (the read-only viewer), `changelog-edit.js` (the page editor, which builds on the viewer's `window.ChangelogPage` and sends its edits to `serve.py`).
+- `test_build.py` is the self-check for the branch and merge rules. `test_edit.py` and `test_serve.py` check the note edits and `serve.py`; both run on `test_fixture.md`, not the real note.
+- `assets/` also holds step images.
 
-The page also has a local editor: `python3 serve.py` (in `Changelog/`) serves the repo on 127.0.0.1 only and opens the page with `[ Edit ]` in the tree's bar. Edit a step, add a step (minor or major, parent picked on the tree) or merge a settled branch; each save writes the note, runs `build.py` (a save it rejects is undone) and reloads the page. It never touches git, so the changed note and page still need a commit and push. `test_serve.py` checks the save calls. The editor doesn't show on GitHub Pages or when the file is opened directly.
+The page also has a local editor: `python3 serve.py` (in `Changelog/`), or one of the `Edit Changelog` launchers in the repo folder (Windows `.bat`, Mac `.command`, Linux `.sh`), serves the repo on 127.0.0.1 only and opens the page; starting it again while it runs just opens the page. There, a step's fields (title, status, evidence, Plan/Act/Observe/Reflect) are typed into directly and save when the field is left; the step's panel offers `+ Step`, `+ Branch`, `Merge into <base>` (merging marks the branch's open steps kept) and `Delete` (it asks first, and refuses while another step builds on the step, names it as its replacement, or a note's `steps:` line links it). Each save is made by `serve.py` to the note as it is on disk, then `build.py` runs (a save it rejects is undone); the page reloads when the tree changes. Loading the page rebuilds it, so edits you make straight in the markdown show on the next reload without running `build.py` by hand (still run it when `serve.py` isn't running). It never touches git, so the changed note and page still need a commit and push. `test_serve.py` checks the save calls. The editor doesn't show on GitHub Pages or when the file is opened directly.
 
-Notes and ideas live anywhere in the repo as `.md` files (one idea per file in `Ideas/`, see `Ideas/_template.md`). A note whose frontmatter has `steps: [AR-06, AR-15]` (plus `type:` idea | note | sketch | research, optional `pillars:` and `status:`) shows in those steps' cards on the page under **Notes & ideas**. Every `type: idea` file is also listed in the page's **Ideas** section, linked or not (`steps: []` reads "not linked yet"); files starting with `_` are skipped. The **Next tests** section lists open steps from their Reflect line, so write it as the test to run ("Pending; test whether …"). `build.py` picks them up on every run and stops on an unknown step ID or type. When a new step grows out of an idea, add the new step's ID to that idea's `steps:` line.
+Notes go in exactly three folders, and the folder sets their type (the Guide has the details):
+- `Ideas/`: one idea per file (copy `Ideas/_template.md`). Always listed in the **Ideas** tab; `steps: []` reads "not linked yet".
+- `Notes/`: research, sketches and other notes (`type: note | research | sketch`, copy `Notes/_template.md`). They show only in the cards of the steps their `steps:` lists.
+- `Game Design Pillars/`: the pillars note and foundation documents (`type: foundation`), linked to the steps that wrote them.
+
+Nothing else is read. `pillars:` lists pillar **keys** (the `Key:` line under each pillar heading, e.g. `[chaos, teamwork]`), never numbers. Lists may be `[a, b]` or indented `- a` lines. The **Next tests** tab lists open steps from their Reflect line, so write it as the test to run ("Pending; test whether …"). `build.py` stops on an unknown step, pillar or type, and prints warnings (missing image, `[[link]]` to no note, a note without steps): fix those too. When a new step grows out of an idea, add the new step's ID to that idea's `steps:` line.
 
 The page is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`. It runs `test_build.py` and `build.py` there, so a push is enough to update the shared URL.
 
@@ -23,7 +31,7 @@ Also read `Game Design Pillars/Game Design Pillars.md`. Whether a step is major 
 
 ## 1. Read before writing
 
-Read the whole note: the rules in the intro, the **Current design** table (it lists the variable names already in use) and every step. Note the highest `AR-` number, every branch name, and which branches still have `open` steps.
+Read `Guide.md`, the **Current design** table in `Overview.md` (it lists the variable names already in use) and every step in the note. Note the highest `AR-` number, every branch name, and which branches still have `open` steps.
 
 ## 2. Split the change into one-variable steps
 
@@ -73,12 +81,12 @@ Rules:
 ## 5. Statuses and closing earlier steps
 
 - A new step is `open` unless the user already has evidence that settles it.
-- Every step stays in the log. Never delete a step. Close it instead:
+- Every step stays in the log. Don't delete a step unless the user asks; close it instead:
   - `kept`: the evidence supports it and it is part of the current design.
   - `discarded`: it was tried and rejected. If it was a major step, its branch is now abandoned.
   - `superseded by AR-xx`: it was kept, then a later step changed the **same variable** again. When you add that later step, update the old step's status in the same edit.
 - When the user reports results for an open step, fill in that step's **Observe** and **Reflect**, set its `evidence:` and `status:`, and add no new step. Only add a step if the results lead to a new change.
-- Never make up observations. With no evidence yet, write `- **Observe:** Not tested yet.` and `- **Reflect:** Pending.` and keep the step `open`.
+- Never make up observations. With no evidence yet, write `- **Observe:** Not tested yet.` and `- **Reflect:** Pending; test whether …` (the test that would settle it) and keep the step `open`.
 
 ## 6. Write the step
 
@@ -103,7 +111,7 @@ Format rules (the parser is strict):
 - `date:` today, as `YYYY-MM-DD`. `evidence:` one of `desk analysis`, `feedback`, `prototype`, `playtest`. `status:` `kept`, `open`, `discarded` or `superseded by AR-xx`.
 - **Each of Plan, Act, Observe and Reflect must fit on one line.** The parser only reads the line the label is on. Write it as one dense line, with no sub-bullets.
 - Put images in `Changelog/assets/` named `ar-NN-<slug>.<ext>` and list them under the step as `![caption](assets/file)`.
-- Don't hand-edit anything between the `<!-- BEGIN … (generated) -->` and `<!-- END … -->` markers, and don't edit the HTML page's data block.
+- Don't edit `Overview.md` or the HTML page's data block: `build.py` writes both.
 
 ## 7. Rebuild and check
 
@@ -113,12 +121,12 @@ Run this in `Changelog/`:
 python3 build.py
 ```
 
-It prints `N steps, M branches → …`. If it exits with an error, fix the step it names and run it again. Then check the regenerated `## Tree` block:
+It prints `N steps, M branches, K notes, W warnings → …`, with each warning on its own line. If it exits with an error, fix what it names and run it again; fix the warnings too. Then check the tree in `Overview.md`:
 - Each new step sits on the branch you intended.
 - A `merge-<branch>` node appears where you meant to merge, and nowhere else.
 - The Current design table shows the expected current design and the open tests for each variable you touched.
 
-If you changed `build.py` itself, also run `python3 test_build.py` (it prints `ok`). If you changed the step format or `assets/changelog-md.js`, also run `node test_edit.js` (it prints `edit ok`).
+If you changed `build.py` itself, also run `python3 test_build.py` (it prints `ok`). If you changed the step format or the editing functions in `build.py`, also run `python3 test_edit.py` (it prints `edit ok`) and `python3 test_serve.py` (`serve ok`).
 
 ## 8. Report
 

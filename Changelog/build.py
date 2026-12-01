@@ -1,63 +1,161 @@
 #!/usr/bin/env python3
-"""Rebuild the changelog from its steps.
+"""Rebuild the changelog page from the design notes. Guide.md (next to this file) says where each kind of note lives
+and the format it takes; the page shows that guide in its Guide tab, with what this build read and skipped.
 
-Reads the steps in "Game Design Changelog.md", then
-  - rewrites the generated Tree and Current design blocks in that note, and
-  - rewrites the data block inside the HTML page named by `html:` in its frontmatter,
-    including every .md note in the repo whose frontmatter has a `steps:` line.
+Reads the steps in "Game Design Changelog.md", the pillars, the notes in the folders of FOLDERS and the guide, then
+  - writes Overview.md (the tree and the current design, generated: never edit it), and
+  - rewrites the data block inside the HTML page named by `html:` in the changelog's frontmatter.
+It stops, saying why, on anything the page can't show right (an unknown step or pillar, a wrong type); smaller problems
+(a missing image, a [[link]] to no note) are printed as warnings and listed in the Guide tab.
+
+It also holds the edits serve.py makes for the page's editor (edit_step, add_step, add_merge), so the note's format
+lives in this one file: the parser and the writer side by side.
 
 Usage:  python3 build.py ["Game Design Changelog.md"]
 """
-import json, os, re, sys
+import datetime, json, os, re, sys
 from pathlib import Path
 
+NOTE = Path(__file__).with_name("Game Design Changelog.md")
+DEFAULT_HTML = "game-design-changelog.html"
+DEFAULT_PILLARS = "../Game Design Pillars/Game Design Pillars.md"  # relative to the note
+DEFAULT_OVERVIEW = "Overview.md"  # relative to the note: generated
+GUIDE = Path(__file__).with_name("Guide.md")
 STATES = {"kept", "open", "superseded", "discarded"}
-NOTE_TYPES = {"idea", "note", "sketch", "research"}
+# the folders (from the repo root) whose notes the page shows: each sets its notes' type, and the types `type:` may narrow it to
+FOLDERS = {"Game Design Pillars": ("foundation", {"foundation"}), "Ideas": ("idea", {"idea"}), "Notes": ("note", {"note", "research", "sketch"})}
+WIKILINK_RE = re.compile(r"\[\[([^\]|#]*)[^\]]*\]\]")  # [[Note]], [[Note#Heading|text]]: the note's name
 LINK_RE = re.compile(r"(\]\()(?!https?:|mailto:|#|/)([^)\s]+)")  # relative markdown link/image targets
 DATA_RE = re.compile(r'(<script type="application/json" id="data">)(.*?)(</script>)', re.S)
+FIELDS = ("Plan", "Act", "Observe", "Reflect")  # a step's "- **Plan:** …" lines, in order
+
+
+def save(path, text):
+    """Write UTF-8 with \n line ends on every OS, and only if it changed (editors and git watching it stay quiet)."""
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.write_bytes(text.encode("utf-8"))
+
+
+def unquote(v):
+    v = v.strip()
+    return v[1:-1] if len(v) > 1 and v[0] == v[-1] and v[0] in "'\"" else v
 
 
 def frontmatter(text):
+    """The --- block at the top of a note: `key: value`, a list as `key: [a, b]`, or a list as indented `- a` lines
+    under its key (how Obsidian's Properties panel writes one). Lists come back as lists, everything else as text."""
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
     if not m:
         return {}
-    out = {}
+    out, last = {}, None
     for line in m.group(1).splitlines():
+        item = re.match(r"\s*-\s+(.*)$", line)
+        if item and last is not None:
+            out[last] = (out[last] if isinstance(out[last], list) else []) + [unquote(item.group(1))]
+            continue
         k, sep, v = line.partition(":")
-        if sep:
-            out[k.strip()] = v.strip().strip('"')
+        if sep and not line[:1].isspace():
+            last, v = k.strip(), v.strip()
+            out[last] = [unquote(x) for x in v[1:-1].split(",") if x.strip()] if v.startswith("[") and v.endswith("]") else unquote(v)
     return out
 
 
 def listed(value):
-    return [x.strip() for x in value.strip("[]").split(",") if x.strip()]
+    """A frontmatter list, in either form; '' or a missing key is []."""
+    if isinstance(value, list):
+        return [x.strip() for x in value if x.strip()]
+    return [x.strip() for x in (value or "").strip("[]").split(",") if x.strip()]
 
 
-def collect_notes(root, page_dir, step_ids):
-    """Every .md under root with a `steps:` line, plus every `type: idea` (linked or not), keyed by its path from root.
-    Hidden folders and files starting with _ (templates) are skipped."""
-    notes = {}
-    for p in sorted(root.rglob("*.md")):
+def link_problems(text, folder, names):
+    """Relative links and images in text that point at no file, and [[links]] to no note."""
+    out = [f"links to {t}, which isn't there" for _, t in LINK_RE.findall(text)
+           if not (folder / re.sub(r"[#?].*", "", t).replace("%20", " ")).exists()]
+    return out + [f"links to [[{t}]], which is no note" for t in WIKILINK_RE.findall(text) if t.strip() and t.strip() not in names]
+
+
+def md_files(root):
+    """Every .md under root, by its path from root, leaving out hidden folders (.git, .claude)."""
+    return [p for p in sorted(root.rglob("*.md")) if not any(x.startswith(".") for x in p.relative_to(root).parts)]
+
+
+def collect_notes(root, page_dir, step_ids, pillar_keys, inv):
+    """The notes in FOLDERS, keyed by their path from root. An idea always shows (in the Ideas tab); any other note shows
+    in the cards of the steps its `steps:` lists. Templates (files starting with _) are skipped.
+    inv collects what was read, what was skipped and why, and warnings, for the Guide tab."""
+    notes, names = {}, {p.stem for p in md_files(root)}
+    for p in md_files(root):
         rel = p.relative_to(root)
-        if any(part.startswith(".") for part in rel.parts) or p.name.startswith("_"):
+        folder = FOLDERS.get(rel.parts[0]) if len(rel.parts) > 1 else None
+        if not folder or p.name.startswith("_"):
             continue
         text = p.read_text(encoding="utf-8")
         fm = frontmatter(text)
-        steps = listed(fm.get("steps", ""))
-        if not steps and fm.get("type") != "idea":
-            continue
+        kind = fm.get("type") or folder[0]
+        if kind not in folder[1]:
+            sys.exit(f"{rel}: a note in {rel.parts[0]}/ is type {' or '.join(sorted(folder[1]))}, not {kind!r} (or move it)")
+        steps, pillars = listed(fm.get("steps")), listed(fm.get("pillars"))
         bad = [s for s in steps if s not in step_ids]
         if bad:
             sys.exit(f"{rel}: unknown step {', '.join(bad)} in steps:")
-        kind = fm.get("type", "note")
-        if kind not in NOTE_TYPES:
-            sys.exit(f"{rel}: type must be one of {sorted(NOTE_TYPES)}")
+        bad = [x for x in pillars if x not in pillar_keys]
+        if bad:
+            sys.exit(f"{rel}: unknown pillar {', '.join(bad)} in pillars: (the pillars are {', '.join(pillar_keys)})")
+        inv["warnings"] += [f"{rel.as_posix()}: {w}" for w in link_problems(text, p.parent, names)]
+        if not steps and kind != "idea":
+            inv["warnings"].append(f"{rel.as_posix()}: no steps: line, so the page shows it nowhere")
+            continue
         up = Path(os.path.relpath(p.parent, page_dir)).as_posix()
         body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
         body = LINK_RE.sub(lambda m: f"{m.group(1)}{up}/{m.group(2)}", body)  # the page opens images from its own folder
         notes[rel.as_posix()] = {"title": fm.get("title") or p.stem, "type": kind, "steps": steps,
-                                 "pillars": listed(fm.get("pillars", "")), "status": fm.get("status", ""), "body": body}
+                                 "pillars": pillars, "status": fm.get("status", ""), "body": body}
+        inv["read"].append({"path": rel.as_posix(), "as": kind + (", on " + ", ".join(steps) if steps else ", not linked to a step yet")})
     return notes
+
+
+def inventory_skipped(root, inv, used):
+    """Every other .md in the repo, and why the page doesn't read it."""
+    for p in md_files(root):
+        rel = p.relative_to(root).as_posix()
+        if rel in used or any(r["path"] == rel for r in inv["read"]):
+            continue
+        top = rel.split("/")[0] if "/" in rel else ""
+        why = ("a template (its name starts with _)" if p.name.startswith("_")
+               else "test data for test_serve.py and test_edit.py" if p.name == "test_fixture.md"
+               else "in Changelog/, which holds only the log, the guide and the tools" if top == "Changelog"
+               else f"not in {', '.join(f + '/' for f in FOLDERS)}, so the page doesn't read it")
+        inv["skipped"].append({"path": rel, "why": why})
+
+
+def parse_meta(lines):
+    """The '> key: value · key: value' line among a step's lines, as a dict ({} if there is none)."""
+    line = next((l for l in lines if l.startswith(">")), None)
+    if line is None:
+        return None
+    return {k.strip(): v.strip() for k, v in (p.split(":", 1) for p in line[1:].split(" · ") if ":" in p)}
+
+
+def only_steps(entries):
+    return [e for e in entries if e["kind"] == "step"]
+
+
+def parse_pillars(path):
+    """The pillars from a note's '## 1. Name' headings, most important first: each its key (the `Key: chaos` line
+    under its heading, which notes' `pillars:` use), name and the text under it; [] if the file is missing."""
+    if not path.exists():
+        return []
+    parts = re.split(r"^## (\d+)\.\s+(.+)$", path.read_text(encoding="utf-8"), flags=re.M)[1:]  # number, name, text, …
+    out = []
+    for num, name, text in zip(parts[::3], parts[1::3], parts[2::3]):
+        text = re.split(r"^#{1,2} ", text, flags=re.M)[0].strip()
+        key = re.match(r"Key:\s*`?([a-z0-9]+(?:-[a-z0-9]+)*)`?\s*(?:\n|$)", text)
+        if not key:
+            sys.exit(f"{path.name}: pillar {num} ({name.strip()}) needs a `Key: short-name` line right under its heading")
+        if any(p["key"] == key.group(1) for p in out):
+            sys.exit(f"{path.name}: two pillars have the key {key.group(1)}")
+        out.append({"key": key.group(1), "num": int(num), "name": name.strip(), "body": text[key.end():].strip()})
+    return out
 
 
 def parse_steps(text):
@@ -68,19 +166,16 @@ def parse_steps(text):
         head, *rest = chunk.strip().splitlines()
         parts = [p.strip() for p in head[4:].split(" · ", 2)]
         if parts[0].lower() == "merge":  # ### Merge · <branch> · <what it brings>, then > date: …
-            meta_line = next((l for l in rest if l.startswith(">")), "")
-            meta = {k.strip(): v.strip() for k, v in (p.split(":", 1) for p in meta_line[1:].split(" · ") if ":" in p)}
+            meta = parse_meta(rest) or {}
             if len(parts) < 2 or not parts[1]:
                 sys.exit(f"Merge heading needs 'Merge · branch · what it brings': {head!r}")
             steps.append({"kind": "merge", "from": parts[1], "change": parts[2] if len(parts) > 2 else "", "date": meta.get("date", "")})
             continue
         if len(parts) != 3:
             sys.exit(f"Step heading needs 'ID · Variable · Change': {head!r}")
-        meta_line = next((l for l in rest if l.startswith(">")), None)
-        if meta_line is None:
+        meta = parse_meta(rest)
+        if meta is None:
             sys.exit(f"{parts[0]}: missing the '> branch: … · status: …' line")
-        meta = dict(p.split(":", 1) for p in meta_line[1:].split(" · ") if ":" in p)
-        meta = {k.strip(): v.strip() for k, v in meta.items()}
         status = meta.get("status", "").split()
         field = lambda name: next((l.split(":**", 1)[1].strip() for l in rest
                                    if l.startswith(f"- **{name}:**")), "")
@@ -91,7 +186,7 @@ def parse_steps(text):
             "date": meta.get("date", ""), "evidence": meta.get("evidence", ""),
             "state": status[0] if status else "",
             "by": status[2] if len(status) == 3 and status[1] == "by" else None,
-            "plan": field("Plan"), "act": field("Act"), "observe": field("Observe"), "reflect": field("Reflect"),
+            **{f.lower(): field(f) for f in FIELDS},
             "images": [{"caption": c, "src": s} for c, s in re.findall(r"^!\[(.*?)\]\((.*?)\)\s*$", chunk, re.M)],
         }
         if step["state"] not in STATES:
@@ -117,7 +212,7 @@ def merge_node(b, tip, date, trigger=None, change=""):
 
 def build_graph(entries):
     """Lay the steps out as branches and merges, following the rules in the note."""
-    steps = [e for e in entries if e["kind"] == "step"]
+    steps = only_steps(entries)
     by_id, nodes, branches, tip = {}, [], {}, {}  # tip: last node (step or merge) on each branch
     for s in entries:
         if s["kind"] == "merge":  # an explicit merge: the branch's design is confirmed and joins its base
@@ -195,10 +290,10 @@ def mermaid(nodes, branches):
     return "\n".join(lines + ["```"])
 
 
-def current_table(steps):
-    link = lambda s: f"[[#{s['id']} · {s['variable']} · {s['change']}\\|{s['id']}]]"
+def current_table(steps, note_name):
+    link = lambda s: f"[[{note_name}#{s['id']} · {s['variable']} · {s['change']}\\|{s['id']}]]"
     rows = ["| Variable | Current design | Step | Under test |", "| --- | --- | --- | --- |"]
-    steps = [s for s in steps if s["kind"] == "step"]
+    steps = only_steps(steps)
     for v in dict.fromkeys(s["variable"] for s in steps):
         mine = [s for s in steps if s["variable"] == v]
         kept = [s for s in mine if s["state"] == "kept"]
@@ -210,40 +305,191 @@ def current_table(steps):
     return "\n".join(rows)
 
 
-def replace_block(text, name, content):
-    pat = re.compile(rf"(<!-- BEGIN {name} \(generated\) -->\n)(?:.*?\n)?(<!-- END {name} -->)", re.S)
-    if not pat.search(text):
-        sys.exit(f"Missing the <!-- BEGIN {name} (generated) --> / <!-- END {name} --> markers in the note.")
-    return pat.sub(lambda m: m.group(1) + content + "\n" + m.group(2), text)
+def overview(note, nodes, branches, steps):
+    """Overview.md: the tree and the current design, for reading in the repo (the page draws its own)."""
+    return "\n".join([
+        "---", "title: Design overview", "generated: by build.py from the changelog; edit the steps there, not this file", "---", "",
+        "# Design overview", "",
+        f"Written by `build.py` from [[{note.stem}]] on every build, so any edit here is lost. Where everything lives: [Guide](Guide.md).", "",
+        "## Tree", "", mermaid(nodes, branches), "", "## Current design", "", current_table(steps, note.stem), ""])
+
+
+# ── editing the note: what serve.py does for the page's editor. Markdown in, markdown out, in exactly the format
+#    parse_steps reads. Bad input raises ValueError with a message for the page. ──
+
+EDITABLE = {"variable", "change", "status", "evidence", *(f.lower() for f in FIELDS)}
+BRANCH_RE = re.compile(r"^> branch: ([^·\n]+?) ·", re.M)  # a step's meta line, capturing its branch
+
+
+def one_line(s):
+    """The parser reads one line per field."""
+    return re.sub(r"\s*\n\s*", " ", str(s or "")).strip()
+
+
+def live(md, pattern):
+    """Matches of pattern that aren't inside a <!-- comment --> (the copy-me template is one)."""
+    spans = [m.span() for m in re.finditer(r"<!--.*?-->", md, re.S)]
+    return [m for m in re.finditer(pattern, md, re.M) if not any(a <= m.start() < b for a, b in spans)]
+
+
+def step_span(md, sid):
+    """Where step sid's block starts and ends."""
+    hit = next(iter(live(md, rf"^### {re.escape(sid)} · .*$")), None)
+    if not hit:
+        raise ValueError(f"{sid} is not in the note.")
+    end = md.find("\n### ", hit.start() + 1)
+    return hit.start(), len(md) if end < 0 else end
+
+
+def step_ids(md):
+    return [m.group(1) for m in live(md, r"^### (AR-\d+) · ")]
+
+
+def next_id(md):
+    return f"AR-{max((int(i[3:]) for i in step_ids(md)), default=-1) + 1:02d}"
+
+
+def meta_line(meta):
+    return "> " + " · ".join(f"{k}: {v}" for k, v in meta.items())
+
+
+def check(f):
+    if "variable" in f:
+        if not one_line(f["variable"]):
+            raise ValueError("Name the variable.")
+        if "·" in str(f["variable"]):
+            raise ValueError("The variable can't contain ·.")
+    if "change" in f and not one_line(f["change"]):
+        raise ValueError("Say what changes.")
+
+
+def edit_step(md, sid, f):
+    """Change some of a step's fields (any of EDITABLE); everything else stays as it is."""
+    if not isinstance(f, dict) or not f.keys() <= EDITABLE or not all(isinstance(v, str) for v in f.values()):
+        raise ValueError(f"A step's editable fields are {', '.join(sorted(EDITABLE))}.")
+    check(f)
+    a, b = step_span(md, sid)
+    lines = md[a:b].split("\n")
+    head = lines[0][4:].split(" · ")
+    lines[0] = f"### {sid} · {one_line(f['variable']) if 'variable' in f else head[1]} · {one_line(f['change']) if 'change' in f else ' · '.join(head[2:])}"
+    mi = next((i for i, l in enumerate(lines) if l.startswith(">")), None)
+    if mi is None:
+        raise ValueError(f"{sid} has no meta line.")
+    meta = parse_meta(lines)
+    meta.update({k: one_line(f[k]) for k in ("evidence", "status") if k in f})
+    lines[mi] = meta_line(meta)
+    for name in FIELDS:
+        if name.lower() in f:
+            i = next((i for i, l in enumerate(lines) if l.startswith(f"- **{name}:**")), None)
+            if i is None:
+                raise ValueError(f"{sid} has no {name} line; edit it in the note.")
+            lines[i] = f"- **{name}:** {one_line(f[name.lower()])}"
+    return md[:a] + "\n".join(lines) + md[b:]
+
+
+def append(md, block):
+    return md.rstrip() + "\n\n" + block + "\n"
+
+
+def add_step(md, s):
+    """A new step after s["parent"]: a minor one stays on the parent's branch, a major one opens s["branch"].
+    s also has variable, change, evidence, status, plan, act, observe, reflect and maybe date. Returns (md, id, branch)."""
+    check({"variable": s.get("variable", ""), "change": s.get("change", "")})
+    parent = one_line(s.get("parent"))
+    if parent not in step_ids(md):
+        raise ValueError(f"Parent {parent} is not in the note.")
+    if s.get("scale") == "minor":
+        m = BRANCH_RE.search(md, step_span(md, parent)[0])
+        if not m:
+            raise ValueError(f"{parent} has no branch.")
+        branch = m.group(1).strip()
+    elif s.get("scale") == "major":
+        branch = one_line(s.get("branch"))
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", branch):
+            raise ValueError("Name the new branch in lowercase words joined by hyphens, e.g. rope-verbs.")
+        if branch in {m.group(1).strip() for m in live(md, BRANCH_RE.pattern)}:
+            raise ValueError(f"Branch {branch} already exists; a major step opens a new one.")
+    else:
+        raise ValueError("Scale must be major or minor.")
+    sid = next_id(md)
+    meta = {"branch": branch, "scale": s["scale"], "parents": parent, "date": one_line(s.get("date")) or datetime.date.today().isoformat(),
+            "evidence": one_line(s.get("evidence")), "status": one_line(s.get("status"))}
+    block = "\n".join([f"### {sid} · {one_line(s.get('variable'))} · {one_line(s.get('change'))}", meta_line(meta), ""]
+                      + [f"- **{name}:** {one_line(s.get(name.lower()))}" for name in FIELDS])
+    return append(md, block), sid, branch
+
+
+def add_merge(md, branch, what="", date=None):
+    """Merge branch back into the branch it came from (build_graph checks it is settled)."""
+    branch, what = one_line(branch), one_line(what)
+    if live(md, rf"^### Merge · {re.escape(branch)}( · .*)?$"):
+        raise ValueError(f"{branch} is already merged.")
+    return append(md, f"### Merge · {branch}" + (f" · {what}" if what else "") + f"\n> date: {date or datetime.date.today().isoformat()}")
+
+
+def delete_step(md, sid):
+    """Take a step out of the note, unless another step builds on it or names it as what replaced it."""
+    steps = only_steps(parse_steps(md))
+    if sid not in {s["id"] for s in steps}:
+        raise ValueError(f"{sid} is not in the note.")
+    after = [s["id"] for s in steps if sid in s["parents"]]
+    if after:
+        raise ValueError(f"{', '.join(after)} {'builds' if len(after) == 1 else 'build'} on {sid}. Delete {'it' if len(after) == 1 else 'them'} first.")
+    replaced = [s["id"] for s in steps if s["by"] == sid]
+    if replaced:
+        raise ValueError(f"{', '.join(replaced)} {'says it was' if len(replaced) == 1 else 'say they were'} superseded by {sid}. Change that status first.")
+    a, b = step_span(md, sid)
+    return md[:a].rstrip("\n") + ("\n" + md[b:] if b < len(md) else "\n")
 
 
 def main(note_path):
     note = Path(note_path)
+    root = note.parent.parent
     text = note.read_text(encoding="utf-8")
     fm = frontmatter(text)
     entries = parse_steps(text)
-    steps = [e for e in entries if e["kind"] == "step"]
+    steps = only_steps(entries)
     nodes, branches = build_graph(entries)
+    inv = {"read": [], "skipped": [], "warnings": []}
+    rel = lambda p: Path(os.path.relpath(p.resolve(), root.resolve())).as_posix()
+    names = {p.stem for p in md_files(root)}
 
-    text = replace_block(text, "TREE", mermaid(nodes, branches))
-    text = replace_block(text, "CURRENT", current_table(steps))
-    note.write_text(text, encoding="utf-8")
-
-    # shortcut: no "Game Description" panel yet; add a `description` entry here if you start one.
-    data = {k: fm.get(k, "") for k in ("title", "heading", "project", "intro", "major", "minor")}
-    notes = collect_notes(note.parent.parent, note.parent, {s["id"] for s in steps})
+    pillars_path = note.parent / fm.get("pillars_file", DEFAULT_PILLARS)
+    pillars = parse_pillars(pillars_path)
+    if pillars:
+        if [p["num"] for p in pillars] != list(range(1, len(pillars) + 1)):
+            inv["warnings"].append(f"{rel(pillars_path)}: the pillars aren't numbered 1, 2, 3… in order")
+    else:
+        inv["warnings"].append(f"{rel(pillars_path)}: no pillars found (## 1. Name headings)")
+    notes = collect_notes(root, note.parent, {s["id"] for s in steps}, [p["key"] for p in pillars], inv)
+    inv["read"][:0] = [{"path": rel(note), "as": f"the changelog: {len(steps)} steps, {len(entries) - len(steps)} merge{'' if len(entries) - len(steps) == 1 else 's'}"}] + (
+        [{"path": rel(pillars_path), "as": f"the pillars: {', '.join(p['key'] for p in pillars)}"}] if pillars else [])
+    inv["warnings"][:0] = [f"{rel(note)}: {s['id']} {w}" for s in steps for w in link_problems("".join(f"![]({i['src']})" for i in s["images"]), note.parent, names)]
     for n in nodes:
         if n["kind"] == "step":
             n["notes"] = [k for k, v in notes.items() if n["id"] in v["steps"]]
-    data.update(nodes=nodes, branches=branches, notes=notes)
-    html_path = note.parent / fm.get("html", "game-design-changelog.html")
+
+    over = note.parent / fm.get("overview", DEFAULT_OVERVIEW)
+    save(over, overview(note, nodes, branches, steps))
+    guide = GUIDE.read_text(encoding="utf-8") if GUIDE.exists() else ""
+    inv["read"] += ([{"path": rel(GUIDE), "as": "the guide, shown in the Guide tab"}] if guide else []) + [{"path": rel(over), "as": "written by this build: the tree and the current design"}]
+    if not guide:
+        inv["warnings"].append(f"{GUIDE.name} is missing, so the Guide tab only lists what was read")
+    inventory_skipped(root, inv, set())
+    for w in inv["warnings"]:
+        print("warning:", w, file=sys.stderr)
+
+    # shortcut: no "Game Description" panel yet; add a `description` entry here if you start one.
+    data = {k: fm.get(k, "") for k in ("title", "heading", "project", "intro", "major", "minor")}
+    data.update(nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S), inventory=inv)
+    html_path = note.parent / fm.get("html", DEFAULT_HTML)
     html = html_path.read_text(encoding="utf-8")
     if not DATA_RE.search(html):
         sys.exit(f"{html_path.name} has no <script id=\"data\"> block to fill.")
     blob = json.dumps(data, indent=1, ensure_ascii=False).replace("</", "<\\/")
-    html_path.write_text(DATA_RE.sub(lambda m: m.group(1) + blob + m.group(3), html, count=1), encoding="utf-8")
-    print(f"{len(steps)} steps, {len(branches)} branches, {len(notes)} notes → {note.name}, {html_path.name}")
+    save(html_path, DATA_RE.sub(lambda m: m.group(1) + blob + m.group(3), html, count=1))
+    print(f"{len(steps)} steps, {len(branches)} branches, {len(notes)} notes, {len(inv['warnings'])} warnings → {over.name}, {html_path.name}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).with_name("Game Design Changelog.md"))
+    main(sys.argv[1] if len(sys.argv) > 1 else NOTE)

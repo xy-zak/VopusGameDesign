@@ -2,7 +2,7 @@
 title: "Who is the enemy?"
 type: idea
 steps: [AR-16]
-pillars: [1, 3, 4, 5]
+pillars: [chaos, what-not-how, teamwork, replay]
 status: open
 source: "[[VOPUS mini-game ideas]]"
 ---

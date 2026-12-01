@@ -2,7 +2,7 @@
 title: "Attach anything to anything"
 type: idea
 steps: [AR-10, AR-15]
-pillars: [1, 2, 5]
+pillars: [chaos, embodied, replay]
 status: open
 source: "[[VOPUS mini-game ideas]] #8"
 ---

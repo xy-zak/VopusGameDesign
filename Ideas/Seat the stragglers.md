@@ -2,7 +2,7 @@
 title: "Seat the stragglers"
 type: idea
 steps: [AR-06]
-pillars: [1, 3]
+pillars: [chaos, what-not-how]
 status: open
 source: "[[VOPUS mini-game ideas]] #1"
 ---

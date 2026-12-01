@@ -2,7 +2,7 @@
 title: "Props on a moving stage"
 type: idea
 steps: [AR-06]
-pillars: [1, 2, 3, 5]
+pillars: [chaos, embodied, what-not-how, replay]
 status: open
 source: "[[VOPUS mini-game ideas]] #4"
 ---

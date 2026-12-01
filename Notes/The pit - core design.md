@@ -2,7 +2,7 @@
 title: "The pit: core design"
 type: note
 steps: [AR-18, AR-19, AR-20, AR-21]
-pillars: [1, 2, 3, 4]
+pillars: [chaos, embodied, what-not-how, teamwork]
 status: open
 source: "[[The pit - broken instruments, missing instruments, wandering musicians]]"
 ---
