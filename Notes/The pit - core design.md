@@ -1,5 +1,5 @@
 ---
-steps: [AR-18, AR-19, AR-20, AR-21]
+steps: [AR-18, AR-19, AR-20, AR-21, AR-24, AR-25, AR-26, AR-27]
 ---
 
 Narrows [[The pit - broken instruments, missing instruments, wandering musicians]] down to the core loop.

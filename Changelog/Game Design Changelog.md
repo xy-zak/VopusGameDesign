@@ -73,7 +73,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Reflect:** Design for a mid-range phone with one verb set mapped to every device; open questions remain on browser or native VR and on the scale of the world in AR.
 
 ### AR-04 · Core premise · Players run an opera night after the crew calls in sick
-> branch: crew-night · scale: major · parents: AR-03 · date: 2026-11-30 · evidence: desk analysis · status: kept
+> branch: crew-night · scale: major · parents: AR-03 · date: 2026-11-30 · evidence: desk analysis · status: kept · owner: Zak, Thibaud
 
 - **Plan:** Pillar 3 (teach what opera crew does) and Pillar 4 (teamwork is key): give the game a premise that puts players in many crew roles at once and makes them need each other.
 - **Act:** Thibaud's concept board (`Notes/VOPUS game concepts by Thibaud.md`): the whole crew called in sick, the guests are already arriving, and the players have to run the entire night between them.
@@ -169,7 +169,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Reflect:** Pending; radio trouble must never lock out players who use the non-verbal fallback (AR-09).
 
 ### AR-14 · Noise cover · Loud work only safe from 4:00 to 10:00
-> branch: noise-cover · scale: major · parents: AR-08 · date: 2026-11-30 · evidence: desk analysis · status: discarded
+> branch: noise-cover · scale: major · parents: AR-08 · date: 2026-11-30 · evidence: desk analysis · status: discarded · owner: Thibaud
 
 - **Plan:** Pillar 1 (order the chaos): add pressure from the room itself, so the team works around the audience instead of planning.
 - **Act:** Timing sketch: audience chatter covers the crew's noise only from doors open (4:00) to curtain up (10:00); before that the room is quiet, and during the aria every step is heard.
@@ -177,7 +177,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Reflect:** Pending; watch that saving loud jobs for the window doesn't turn into the planning that Pillar 1 warns against.
 
 ### AR-15 · Core verbs · Grab, place, use, push, throw and jump
-> branch: core-verbs · scale: major · parents: AR-06 · date: 2026-11-30 · evidence: desk analysis · status: kept
+> branch: core-verbs · scale: major · parents: AR-06 · date: 2026-11-30 · evidence: desk analysis · status: kept · owner: Anton
 
 - **Plan:** Pillar 2 (simple, embodied interactions): build every job from one small set of verbs that works on every device.
 - **Act:** Mini-game ideas: all ten ideas come down to grab or carry, place, use a tool, push, throw and jump or climb, each mapped to a tap, a click or a controller.
@@ -200,43 +200,75 @@ Every change to the game design, as steps that each change one variable, told as
 - **Observe:** Not tested yet.
 - **Reflect:** Pending; this teaches a basic crew rule (Pillar 3) and pairs with noise cover (AR-14).
 
-### AR-18 · Pit instruments · Musicians stop playing without the right instrument, players deliver from a rack
-> branch: pit-orchestra · scale: major · parents: AR-06 · date: 2026-11-30 · evidence: desk analysis · status: open
+### AR-18 · Pit instruments · Musicians stop playing without an instrument of the type they ask for
+> branch: pit-orchestra · scale: major · parents: AR-06 · date: 2026-11-30 · evidence: playtest · status: kept · owner: Zak, Balsa
 
 - **Plan:** Pillar 1 (order the chaos): turn the pit job into a live loop where the opera never waits and the crew keeps the orchestra whole, growing out of the idea `Notes/The pit - broken instruments, missing instruments, wandering musicians.md`.
-- **Act:** Core design note `Notes/The pit - core design.md`: an opera piece plays throughout, the musicians are NPCs who each need one specific instrument, and players give or throw the right one from a rack when it is needed; with a wrong instrument or none, a musician stops playing.
-- **Observe:** Not tested yet.
-- **Reflect:** Pending; test whether a silent section is enough for players to spot which musician lacks an instrument.
+- **Act:** Prototype of `Notes/The pit - core design.md`: an opera piece plays throughout, each musician NPC asks for a type of instrument and takes any instrument of that type (no musician is locked to one instrument asset), and players find one and hand or throw it to them; without one, a musician stops playing.
+- **Observe:** Playtest: handing instruments to the musicians in the pit played very well.
+- **Reflect:** Kept; matching by instrument type, not by asset, lets any musician ask for any instrument, which keeps the requests varied from run to run.
 
-### AR-19 · Pit sheet music · Players turn each musician's pages on time
-> branch: pit-orchestra · scale: minor · parents: AR-18 · date: 2026-11-30 · evidence: desk analysis · status: open
+### AR-19 · Pit sheet music · Musicians ask for a page turn about every two minutes
+> branch: pit-orchestra · scale: minor · parents: AR-18 · date: 2026-11-30 · evidence: playtest · status: kept
 
 - **Plan:** Add a second, timed need per musician so the pit asks for attention all through the piece, not only when an instrument is missing.
-- **Act:** Each musician has a music stand with their sheet music; players turn the page at the right moment, and a page turned too early, too late or not at all makes that musician play out of tune.
-- **Observe:** Not tested yet.
-- **Reflect:** Pending; test whether players can hear the difference between out of tune (wrong page) and silent (wrong instrument).
+- **Act:** Each musician has a music stand with their sheet music; at random, about once every two minutes, a musician asks for their page to be turned, and a player has to go to that stand and turn it.
+- **Observe:** Playtest: page turning worked well and plays nicely with stands being knocked over (AR-20).
+- **Reflect:** Kept; what a late page does to the music is tested separately (AR-27).
 
-### AR-20 · Pit collisions · Bumping musicians drops instruments, bumping stands drops sheets
-> branch: pit-orchestra · scale: minor · parents: AR-19 · date: 2026-11-30 · evidence: desk analysis · status: open
+### AR-20 · Pit collisions · Stands can be knocked over and must be stood back up
+> branch: pit-orchestra · scale: minor · parents: AR-19 · date: 2026-11-30 · evidence: playtest · status: kept
 
 - **Plan:** Make the crowded pit itself a hazard, so careless movement creates new problems and the team has to plan routes and split the work (AR-10).
-- **Act:** Bumping into a musician makes them drop their instrument and stop playing; bumping into a music stand makes the sheets fall and the musician play out of tune until the right page is back.
-- **Observe:** Desk note: dropped instruments and fallen sheets are gameplay physics, which AR-10 says to keep few of for network sync.
-- **Reflect:** Pending; test whether collisions feel fair or whether players need a clear way to see the pit's no-bump zones.
+- **Act:** Once the stands are placed and the musicians want their instruments, players handing or throwing instruments can knock a music stand over, and someone has to stand it back up.
+- **Observe:** Playtest: knocking stands over turned delivery into a dexterity game and worked well, especially alongside page turning (AR-19).
+- **Reflect:** Kept; the desk worry from AR-10 still stands, so keep the number of knockable physics objects low for network sync.
 
-### AR-21 · Pit cues · Musicians signal when they need a page turn or an instrument
-> branch: pit-orchestra · scale: minor · parents: AR-20 · date: 2026-11-30 · evidence: desk analysis · status: open
+### AR-21 · Pit cues · A thought bubble shows the instrument each musician wants
+> branch: pit-orchestra · scale: minor · parents: AR-20 · date: 2026-11-30 · evidence: playtest · status: kept
 
 - **Plan:** Pillar 2 asks for readable signals on every device, so the players know ahead of time what each musician will need.
-- **Act:** Musicians notify the players before they need something, with one signal for a page turn and another for an instrument.
+- **Act:** Every musician has a thought bubble showing the type of instrument they want.
+- **Observe:** Playtest: players could see what each musician needed, and the loop played very well.
+- **Reflect:** Kept; the bubble shows the instrument type, which matches type-based requests (AR-18).
+
+### AR-24 · Pit setup · Before the opera, players fetch music stands from the back rooms
+> branch: pit-orchestra · scale: minor · parents: AR-21 · date: 2026-12-08 · evidence: playtest · status: kept
+
+- **Plan:** Give the pit job a setup phase in the organisation time (AR-08), so the pit has work before the music starts and the musicians have somewhere to play.
+- **Act:** Before the opera starts, players travel to the back rooms, pick up the music stands and place them in the pit; then the musicians come in and ask for their instruments, which starts the main instrument loop (AR-18).
+- **Observe:** Playtest: the fetch worked, but players did not know at first that they had to go and find the stands.
+- **Reflect:** Kept; the setup needs a hint that shows players what to fetch and where it goes (AR-25).
+
+### AR-25 · Pit setup hint · Ghost stands in the pit show where the music stands go
+> branch: pit-orchestra · scale: minor · parents: AR-24 · date: 2026-12-08 · evidence: playtest · status: kept
+
+- **Plan:** Onboard the setup phase without text, after the playtest of AR-24 showed players did not know to fetch the stands.
+- **Act:** At the start, ghost outlines of the music stands sit in the pit where the real stands belong, telling players to go and find those objects and put them there.
+- **Observe:** Playtest: the ghost stands worked well as an indicator of what to fetch.
+- **Reflect:** Kept; ghost outlines are a cheap way to teach other placement tasks too.
+
+### AR-26 · Pit playing indicator · Music notes float above a musician while they play
+> branch: pit-orchestra · scale: minor · parents: AR-25 · date: 2026-12-08 · evidence: playtest · status: kept
+
+- **Plan:** Pillar 2 (simple, embodied interactions): show who is playing without relying on sound, which also helps accessibility.
+- **Act:** Music notes appear above each musician while they play, and stop when their instrument is taken away.
+- **Observe:** Playtest: the notes worked well and showed at a glance when a musician stopped playing.
+- **Reflect:** Kept; the notes give a visual channel that later cues can build on (AR-27).
+
+### AR-27 · Pit out-of-tune cue · A late page or fallen stand makes the music and its notes go wrong
+> branch: pit-orchestra · scale: minor · parents: AR-26 · date: 2026-12-08 · evidence: desk analysis · status: open
+
+- **Plan:** Show players that something is going wrong at a stand, since they may not hear that the music is out of tune.
+- **Act:** When a page turn is late (AR-19) or a stand is knocked over (AR-20), that musician plays out of tune and the notes above their head (AR-26) go erratic and lose their colour.
 - **Observe:** Not tested yet.
-- **Reflect:** Pending; test how early the cue should come, since that lead time is the main difficulty setting of the pit.
+- **Reflect:** Pending; test whether players notice the erratic, off-colour notes and fix the page or the stand without hearing the out-of-tune music.
 
 ### Merge · crew-night
 > date: 2026-11-30
 
 ### AR-22 · House generation · Theatres generated at random, with random tasks and goal locations
-> branch: generative-theatres · scale: major · parents: AR-11 · date: 2026-11-30 · evidence: prototype · status: open
+> branch: generative-theatres · scale: major · parents: AR-11 · date: 2026-11-30 · evidence: prototype · status: open · owner: Thibaud, Damian
 
 - **Plan:** Pillar 1 (order the chaos): Experiment using Thibaud & Damian's random generators, and how they could impact gameplay.
 - **Act:** Thibaud's HTML theatre design generator.
@@ -244,7 +276,7 @@ Every change to the game design, as steps that each change one variable, told as
 - **Reflect:** Pending; test whether the generated theatres still play as well inside Damian's Unity build, since tests made with the HTML generator need checking there.
 
 ### AR-23 · Run keepsake · Keepsakes as a virtual item or a replay animation
-> branch: keepsakes · scale: major · parents: AR-12 · date: 2026-11-30 · evidence: feedback · status: open
+> branch: keepsakes · scale: major · parents: AR-12 · date: 2026-11-30 · evidence: feedback · status: open · owner: Lea
 
 - **Plan:** Pillar 5 (replayability and progress through learning and creativity): Experimenting with different forms of player 'keepsakes'. These could include static virtual items (meshes, 3D models) or animations of the game replay.
 - **Act:** Nothing to act on yet, just ideas.
