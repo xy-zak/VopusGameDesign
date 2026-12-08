@@ -27,7 +27,8 @@ so edits made straight in the markdown (by hand or by an AI) always show. The pa
                          it, put back. Answers {"go": the point to show, "label": what changed}, and for a note saved
                          {"note": it as the page shows it}.
   GET  /api/note?path=   a note as it is on disk, for the page's note editor: {"meta": its frontmatter, "body": the rest}.
-  POST /api/open         {"path": "Notes/x.md" or "Notes/"}: opens a file or folder of the repo in this computer's own app.
+  POST /api/open         {"path": "Notes/x.md" or "Notes/"}: opens a file or folder of the repo in this computer's own app;
+                         with "reveal": true, the file manager opens at its folder with the file picked out (Show in folder).
   POST /api/undo, /redo  step back and forth through the edits made while serve.py runs.
 If serve.py is already running, starting it again just opens the page. Nothing here touches git.
 """
@@ -190,6 +191,23 @@ def repo_path(root, rel):
     return p
 
 
+def reveal_here(p):
+    """Show p in this computer's file manager: its folder, with p picked out where the file manager can do that."""
+    if os.name == "nt":
+        return subprocess.Popen(["explorer", f"/select,{p}"])
+    if sys.platform == "darwin":
+        return subprocess.Popen(["open", "-R", str(p)])
+    try:  # the freedesktop file-manager call (Nautilus, Dolphin, Nemo, Thunar…), which picks the file out
+        shown = subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.FileManager1",
+                                "--object-path", "/org/freedesktop/FileManager1",
+                                "--method", "org.freedesktop.FileManager1.ShowItems", f"['{p.as_uri()}']", ""],
+                               capture_output=True, timeout=5).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        shown = False
+    if not shown:
+        open_here(p if p.is_dir() else p.parent)  # no such service: open the folder it's in
+
+
 def open_here(p):
     """Open p in this computer's own app for it: a folder in the file manager, a note in the markdown editor."""
     if os.name == "nt":
@@ -319,7 +337,7 @@ class Handler(SimpleHTTPRequestHandler):
             if self.remote():
                 return self.reply(400, {"error": "Open file works only on the computer serve.py runs on."})
             try:
-                open_here(repo_path(self.note.parent.parent, req.get("path", "")))
+                (reveal_here if req.get("reveal") else open_here)(repo_path(self.note.parent.parent, req.get("path", "")))
             except ValueError as e:
                 return self.reply(400, {"error": str(e)})
             except OSError as e:

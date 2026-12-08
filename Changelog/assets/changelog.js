@@ -10,15 +10,16 @@
   S.forEach(function (n) { n.start = !n.parents.length; (n.images || []).forEach(function (im) { im.step = n.id; }); });  /* an image knows its step, for the editor's caption */
   var ext = { form: function () { return null; }, decorate: function () {}, note: function () {}, image: function () {}, leave: function () { return true; } };  /* the editor's hooks (changelog-edit.js): an open form, the step panel's fields, a note's or an image's editor, and whether it may close */
   var FILES = data.files || {};  /* the changelog, pillars, guide and settings files, from the repo root */
-  var OWNERS = data.owners || [];  /* { name, role }: who can own a branch, from Settings.md (the Settings tab) */
+  var OWNERS = data.owners || [];  /* { name, role, colour }: who can own a branch, from Settings.md (the Settings tab) */
+  var COLOURS = data.colours || [], UNOWNED = "var(--unowned)";  /* the owners' colours, by name (changelog.css holds them); purple is nobody's */
   function ownerOf(name) { return OWNERS.filter(function (o) { return o.name === name; })[0]; }
-  function ownerIn(v, names) {  /* a step's owners, each with their role as its tooltip */
-    if (!names || !names.length) { v.appendChild(el("span", "faint", "none")); return; }
-    names.forEach(function (name, i) {
-      var o = ownerOf(name), sp = el("span", "own", name);
-      if (o && o.role) sp.dataset.tip = o.role;
-      if (i) txt(v, ", "); v.appendChild(sp);
-    });
+  function ownerColour(name) { var o = ownerOf(name); return o && COLOURS.indexOf(o.colour) >= 0 ? "var(--" + o.colour + ")" : null; }
+  function ownerIn(v, n) {  /* a step's owner, with their role as its tooltip, and the major step it's from if it names none itself */
+    if (!n.owner) { v.appendChild(el("span", "faint", "none")); return; }
+    var o = ownerOf(n.owner), sp = el("span", "own", n.owner);
+    if (o && o.role) sp.dataset.tip = o.role;
+    v.appendChild(sp);
+    if (!n.own && n.lead !== n.id) { var via = el("span", "faint own-via", " from "); via.appendChild(link(n.lead)); v.appendChild(via); }
   }
   var STATUS = {
     kept: ["Kept", "filled: part of the current design"],
@@ -50,15 +51,20 @@
     if (n) { a.appendChild(point(n)); a.appendChild(el("span", "ref-id", n.kind === "merge" ? "Merge " + n.from : id)); } else a.textContent = id;
     return a;
   }
-  function point(n, state) {  /* the point's shape, fill and lane colour at the tree's size, without its evidence outline */
+  function point(n, state) {  /* the point's shape, fill and branch colour at the tree's size, without its evidence outline */
     var s = sv("svg", { "class": "pt", viewBox: "-9 -9 18 18", "aria-hidden": "true" });
-    var m = state ? Object.assign({}, n, { state: state }) : n, g = mark(m, 0, 0, n.branch && B[n.branch] ? laneColour(B[n.branch].lane) : null);
+    var m = state ? Object.assign({}, n, { state: state }) : n, g = mark(m, 0, 0, n.branch && B[n.branch] ? stepColour(n) : null);
     var ev = g.querySelector(".ev"); if (ev) ev.remove();
     s.appendChild(g); return s;
   }
   function opener(path) {  /* [ Open file ] or, for a path ending in /, [ Open folder ]: on this computer, so shown only while serve.py runs (changelog-edit.js does the opening) */
     var b = el("button", "bk open-f", /\/$/.test(path) ? "Open folder" : "Open file");
     b.type = "button"; b.dataset.open = path; b.dataset.tip = "Open " + path + " on this computer";
+    return b;
+  }
+  function revealer(path) {  /* [ Show in folder ]: the file manager opens at the file's folder, with the file picked out; quieter than Open file */
+    var b = el("button", "bk open-f reveal", "Show in folder");
+    b.type = "button"; b.dataset.open = path; b.dataset.reveal = "1"; b.dataset.tip = "Show " + path + " in its folder on this computer";
     return b;
   }
   function num(id) { return String(id).replace(/^[A-Z]+-/, ""); }
@@ -78,16 +84,17 @@
     b.start = b.fork != null ? b.fork : b.rows[0];
     b.end = Math.max(b.rows[b.rows.length - 1], b.outs.length ? b.outs[b.outs.length - 1] : -1);
   });
-  /* a branch's colour comes from the lane it takes with every step showing, so it keeps it as the tree opens and closes */
-  var lanesEnd = [], stack = order.slice().sort(function (a, b) {  /* top to bottom: the trunk, then by where each branch starts */
+  var stack = order.slice().sort(function (a, b) {  /* top to bottom: the trunk, then by where each branch starts */
     return (a.base == null ? -1 : 0) - (b.base == null ? -1 : 0) || a.start - b.start || a.rows[0] - b.rows[0];
   });
-  stack.forEach(function (b) {
-    var l = 0;
-    while (lanesEnd[l] != null && lanesEnd[l] >= b.start) l++;
-    b.lane = l; lanesEnd[l] = b.base == null ? Infinity : b.end;
-  });
-  function laneColour(l) { return "var(--lane-" + (l === 0 ? 0 : 1 + (l - 1) % 5) + ")"; }  /* the trunk keeps lane 0; branches cycle through the other five */
+  /* colours: each owner has one in Settings. A step's point is its owner's (a minor step without one takes its major step's),
+     a branch's line its major step's owner's. Nobody's, main's included, is purple. */
+  function branchColour(b) { var lead = N[at[b.major]]; return lead && ownerColour(lead.owner) || UNOWNED; }
+  function stepColour(n) { return n.kind === "step" ? ownerColour(n.owner) || UNOWNED : branchColour(B[n.branch]); }
+  function artColour(i) { return i ? "var(--" + (COLOURS[(i - 1) % COLOURS.length] || "cyan") + ")" : UNOWNED; }  /* the legend's and the Guide's drawings: 0 is nobody's, then the owners' colours in order */
+  function laneSw(b) {  /* a branch's line, as a swatch */
+    var sw = el("span", "lane-sw"); sw.dataset.branch = b.name; sw.style.background = branchColour(b); return sw;
+  }
 
   /* ── discarded branches (their major step discarded: the build calls them abandoned) fold away into a ✕ stub on the point
      they forked from, and take no row, unless Show discarded is on or one of their steps is open; a branch grown out of
@@ -214,7 +221,7 @@
   }
   function mark(n, x, y, c) {  /* a point's shape and, for a step, its evidence outline, in a group placed at x, y, all in one colour c */
     var name = shapeOf(n), g = sv("g", { transform: "translate(" + x + " " + y + ")" });
-    g.style.setProperty("--c", c || "var(--lane-0)");
+    g.style.setProperty("--c", c || UNOWNED);
     var m = sv("path", { "class": "m " + (n.kind === "merge" ? "merge" : n.state), d: shapeD(name) });
     m.style.setProperty("--rot", SHAPE[name].rot + "deg");
     g.appendChild(m);
@@ -256,7 +263,7 @@
     var e = { line: sv("path", { "class": "edge", pathLength: 1 }), label: sv("text", { "class": "blabel" }), name: sv("tspan"), cnt: sv("tspan", { "class": "bcount" }) };
     e.label.appendChild(e.name); e.label.appendChild(e.cnt);
     e.label.addEventListener("click", function () { if (wide) pin(N[b.rows[0]]); });
-    [e.line, e.label].forEach(function (p) { p.style.setProperty("--c", laneColour(b.lane)); p.style.setProperty("--d", delayAt(b.start)); svg.appendChild(p); });
+    [e.line, e.label].forEach(function (p) { p.style.setProperty("--c", branchColour(b)); p.style.setProperty("--d", delayAt(b.start)); svg.appendChild(p); });
     return e;
   });
 
@@ -269,7 +276,7 @@
     nm.textContent = b.name; cnt.textContent = " \u00B7 " + b.count; st.label.appendChild(nm); st.label.appendChild(cnt);
     a.setAttribute("aria-label", b.name + ", discarded, " + b.count + ": opens it");
     [st.hit, st.line, st.ring, st.x, st.label].forEach(function (p) { a.appendChild(p); });
-    a.style.setProperty("--c", laneColour(b.lane));
+    a.style.setProperty("--c", branchColour(b));
     a.addEventListener("click", function (e) { e.preventDefault(); if (wide) pin(N[at[b.major]]); else reveal(treeSec); });
     return st;  /* added once the points are, so it sits over their stems */
   });
@@ -280,7 +287,7 @@
     a.style.setProperty("--d", delayAt(r));
     var q = {  /* the point and its number are the only hit areas: the space between is "empty" */
       stem: sv("line", { "class": "stem" }), hit: sv("rect", { "class": "hit", width: 40, height: 40 }),
-      hitNum: sv("rect", { "class": "hit", width: 40, height: 26 }), g: mark(n, 0, 0, laneColour(B[n.branch].lane))
+      hitNum: sv("rect", { "class": "hit", width: 40, height: 26 }), g: mark(n, 0, 0, stepColour(n))
     };
     var sh = SHAPE[shapeOf(n)];
     q.m = q.g.querySelector(".m");
@@ -461,7 +468,7 @@
     if (n.kind === "merge") {
       var mid = el("span", "s-id label"); mid.appendChild(point(n)); txt(mid, "Merge"); head.appendChild(mid);
       titleEl.appendChild(el("b", null, n.from)); txt(titleEl, " ");
-      titleEl.appendChild(el("span", null, "rejoins " + n.into + (n.change ? ": " + n.change : "")));
+      titleEl.appendChild(el("span", null, (n.into === B[n.from].base ? "rejoins " : "joins ") + n.into + (n.change ? ": " + n.change : "")));
     } else {
       var sid = el("span", "s-id"); sid.appendChild(point(n)); txt(sid, n.id); head.appendChild(sid);
       titleEl.classList.add(n.state);
@@ -504,7 +511,7 @@
       var p = el("div", "prop" + (cls ? " " + cls : "")), v = el("span", "prop-v");
       p.appendChild(el("span", "prop-k label faint", key)); p.appendChild(v); grp.appendChild(p); return v;
     }
-    function branchIn(v, name) { var sw = el("span", "lane-sw"); sw.style.background = laneColour(B[name].lane); v.appendChild(sw); txt(v, name); }
+    function branchIn(v, name) { v.appendChild(laneSw(B[name])); txt(v, name); }
     meta.appendChild(where); meta.appendChild(how);
     if (n.kind === "merge") {
       branchIn(prop(where, "Branch"), n.from);
@@ -524,8 +531,7 @@
       var st = prop(how, "Status", "s-st"); st.appendChild(point(n)); txt(st, STATUS[n.state][0]);
       if (n.by) prop(how, "Replaced by", "s-by").appendChild(link(n.by));
       prop(how, "Evidence", "s-ev").textContent = n.evidence || "none";
-      var own = prop(how, n.owners.length > 1 ? "Owners" : "Owner", "s-own"); ownerIn(own, n.owners);
-      if (n.lead !== n.id && n.owners.length) { var via = el("span", "faint own-via", " from "); via.appendChild(link(n.lead)); own.appendChild(via); }  /* a minor step's owners are its branch's */
+      ownerIn(prop(how, "Owner", "s-own"), n);
       box.appendChild(meta);
 
       var dl = el("dl", "paor");
@@ -605,7 +611,8 @@
   }
   function showImage(im, from) {
     lbImg.src = im.src; lbImg.alt = im.caption; lbCap.textContent = im.caption;
-    lbTools.innerHTML = ""; if (!/^[a-z]+:/i.test(im.src) && FILES.page) lbTools.appendChild(opener(FILES.page + "/" + decodeURI(im.src)));
+    lbTools.innerHTML = "";
+    if (!/^[a-z]+:/i.test(im.src) && FILES.page) { var ip = FILES.page + "/" + decodeURI(im.src); lbTools.appendChild(revealer(ip)); lbTools.appendChild(opener(ip)); }
     lbImg.hidden = false; lbNote.hidden = true;
     showBox("Enlarged image", from);
     ext.image(im);
@@ -618,7 +625,7 @@
     lbNote.querySelectorAll("a").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
     lbCap.textContent = path;
     lbImg.hidden = true; lbNote.hidden = false; lbNote.scrollTop = 0;
-    lbTools.innerHTML = ""; if (/\.md$/.test(path)) lbTools.appendChild(opener(path));
+    lbTools.innerHTML = ""; if (/\.md$/.test(path)) { lbTools.appendChild(revealer(path)); lbTools.appendChild(opener(path)); }
     showBox(o.title, from);
     ext.note(o, path);
   }
@@ -799,8 +806,8 @@
   order.forEach(function (b) {
     var es = opens.filter(function (e) { return e.branch === b.name; });
     if (!es.length) return;
-    var g = el("tr", "grp"), gd = el("td"), sw = el("span", "lane-sw");
-    gd.colSpan = 5; sw.style.background = laneColour(b.lane); gd.appendChild(sw); txt(gd, b.name); g.appendChild(gd); nb.appendChild(g);
+    var g = el("tr", "grp"), gd = el("td"), sw = laneSw(b);
+    gd.colSpan = 5; gd.appendChild(sw); txt(gd, b.name); g.appendChild(gd); nb.appendChild(g);
     es.forEach(function (e) {
       var tr = el("tr"), id = el("td"), ch = el("td"), what = el("td"), own = el("td"), evd = el("td");
       id.appendChild(link(e.id));
@@ -809,7 +816,7 @@
       plan = plan.replace(/`/g, "");  /* `file names` read as plain text, as in a note */
       if (plan) what.textContent = plan.charAt(0).toUpperCase() + plan.slice(1); else what.appendChild(el("span", "faint", "Not planned yet"));
       txt(evd, e.evidence || "none"); if (untested(e)) evd.appendChild(el("span", "faint", " · not tested"));
-      ownerIn(own, e.owners);
+      own.className = "nx-own"; own.dataset.step = e.id; ownerIn(own, e);
       [id, ch, what, own, evd].forEach(function (c) { tr.appendChild(c); }); nb.appendChild(tr);
     });
   });
@@ -840,35 +847,48 @@
   if (!all.length) hideSection("notes");
 
   /* ── settings: the owners from Settings.md, each with the steps they own (the editor makes the rows editable) ── */
-  var heads = S.filter(function (e) { return e.lead === e.id; });  /* a branch's major step holds its owners; its minor steps take them */
-  var orows = document.getElementById("owner-rows"), owned = heads.filter(function (e) { return e.owners.length; });
-  document.getElementById("owners-lede").textContent = OWNERS.length
-    ? OWNERS.length + " owner" + (OWNERS.length === 1 ? "" : "s") + " · " + owned.length + " of " + heads.length + " branches owned"
-    : "No owners yet. Add them to the table in " + (FILES.settings || "Changelog/Settings.md") + ", or here while the editor runs; then any branch can be given them, on its major step.";
-  OWNERS.forEach(function (o) {
-    var tr = el("tr"), st = el("td", "n-steps"), mine = heads.filter(function (e) { return e.owners.indexOf(o.name) >= 0; });
-    tr.dataset.owner = o.name;
-    tr.appendChild(el("td", "o-name", o.name)); tr.appendChild(el("td", "o-role" + (o.role ? "" : " faint"), o.role || "—"));
-    mine.forEach(function (e) { var sp = el("span", "n-step"); sp.appendChild(link(e.id)); txt(sp, " " + e.branch); st.appendChild(sp); });
-    if (!mine.length) st.appendChild(el("span", "faint", "None yet"));
-    tr.appendChild(st); orows.appendChild(tr);
-  });
-  var stray = [];  /* names on a step but not in the table, each with its steps: the build warns too */
-  owned.forEach(function (e) { e.owners.forEach(function (name) {
-    if (ownerOf(name)) return;
-    var r = stray.filter(function (x) { return x.name === name; })[0];
-    if (!r) stray.push(r = { name: name, steps: [] });
-    r.steps.push(e.id);
-  }); });
-  if (stray.length) {
-    var og = el("tr", "grp"), ogd = el("td", null, "Not in the table · " + stray.length + " name" + (stray.length === 1 ? "" : "s"));
-    ogd.colSpan = 3; og.appendChild(ogd); orows.appendChild(og);
-    stray.forEach(function (r) {
-      var tr = el("tr"), st = el("td", "n-steps");
-      r.steps.forEach(function (id) { var sp = el("span", "n-step"); sp.appendChild(link(id)); st.appendChild(sp); });
-      tr.appendChild(el("td", null, r.name)); tr.appendChild(el("td", "faint", "—")); tr.appendChild(st); orows.appendChild(tr);
+  var orows = document.getElementById("owner-rows");
+  function ownedRows() {  /* each owner's row with the steps that name them, and the lede; run again, in place, when a step's owner changes */
+    var heads = S.filter(function (e) { return e.lead === e.id; });  /* a branch's major step: its owner owns the branch */
+    var owned = heads.filter(function (e) { return e.own; });
+    document.getElementById("owners-lede").textContent = OWNERS.length
+      ? OWNERS.length + " owner" + (OWNERS.length === 1 ? "" : "s") + " · " + owned.length + " of " + heads.length + " branches owned"
+      : "No owners yet. Add them to the table in " + (FILES.settings || "Changelog/Settings.md") + ", or here while the editor runs; then any step can be given one.";
+    OWNERS.forEach(function (o) {
+      var tr = Array.prototype.filter.call(orows.children, function (r) { return r.dataset.owner === o.name; })[0], st;
+      if (!tr) {
+        tr = el("tr"); st = el("td", "n-steps"); tr.dataset.owner = o.name;
+        tr.appendChild(el("td", "o-name", o.name)); tr.appendChild(el("td", "o-role" + (o.role ? "" : " faint"), o.role || "—"));
+        var cc = el("td", "o-col"), sw = el("span", "lane-sw");  /* their colour: their branches' lines and points */
+        sw.style.background = ownerColour(o.name) || UNOWNED; cc.appendChild(sw); txt(cc, o.colour || "none");
+        tr.appendChild(cc); tr.appendChild(st); orows.appendChild(tr);
+      } else {
+        st = tr.querySelector(".n-steps");
+        Array.prototype.slice.call(st.children).forEach(function (c) { if (!c.classList.contains("n-x")) c.remove(); });  /* the editor's × stays */
+      }
+      var x = st.querySelector(".n-x"), mine = S.filter(function (e) { return e.own === o.name; });  /* a major step with its branch's name */
+      mine.forEach(function (e) { var sp = el("span", "n-step"); sp.appendChild(link(e.id)); if (e.lead === e.id) txt(sp, " " + e.branch); st.insertBefore(sp, x); });
+      if (!mine.length) st.insertBefore(el("span", "faint", "None yet"), x);
     });
+    orows.querySelectorAll(".o-stray").forEach(function (r) { r.remove(); });
+    var stray = [];  /* names on a step but not in the table, each with its steps: the build warns too */
+    S.forEach(function (e) {
+      if (!e.own || ownerOf(e.own)) return;
+      var r = stray.filter(function (x) { return x.name === e.own; })[0];
+      if (!r) stray.push(r = { name: e.own, steps: [] });
+      r.steps.push(e.id);
+    });
+    if (stray.length) {
+      var og = el("tr", "grp o-stray"), ogd = el("td", null, "Not in the table · " + stray.length + " name" + (stray.length === 1 ? "" : "s"));
+      ogd.colSpan = 4; og.appendChild(ogd); orows.appendChild(og);
+      stray.forEach(function (r) {
+        var tr = el("tr", "o-stray"), st = el("td", "n-steps");
+        r.steps.forEach(function (id) { var sp = el("span", "n-step"); sp.appendChild(link(id)); st.appendChild(sp); });
+        tr.appendChild(el("td", null, r.name)); tr.appendChild(el("td", "faint", "—")); tr.appendChild(el("td", "faint", "—")); tr.appendChild(st); orows.appendChild(tr);
+      });
+    }
   }
+  ownedRows();
 
   /* ── legend: a popover that opens under the [ i ] ── */
   var info = document.getElementById("info"), pop = document.getElementById("legend");
@@ -883,12 +903,12 @@
   [[{ kind: "step", scale: "major", state: "kept", start: true }, "Start", "sunburst: the first step, where the tree begins"],
    [{ kind: "step", scale: "major", state: "kept" }, "Major", "scalloped: " + (data.major || "a core change; opens a branch")],
    [{ kind: "step", scale: "minor", state: "kept" }, "Minor", "soft square: " + (data.minor || "any other change; stays on its branch")],
-   [{ kind: "merge" }, "Merge", "puffy diamond: a settled branch rejoins its base when the next major step builds on it"],
-   ["branch", "Branch", "folded to its major step, its name and number of steps after it; click either to show every step"],
+   [{ kind: "merge" }, "Merge", "puffy diamond: a settled branch rejoins its base, or joins another branch that carries on"],
+   ["branch", "Branch", "its line in its major step's owner's colour, each point in its own step's owner's (purple: nobody's); folded to its major step, its name and number of steps after it; click either to show every step"],
    ["img", "Images", "the number of images on a step"],
    ["note", "Notes", "the number of notes assigned to a step"]].forEach(function (x) {
     var li = el("li"), ic;
-    if (x[0] === "branch") { ic = el("span", "lane-sw"); ic.style.background = laneColour(1); }
+    if (x[0] === "branch") { ic = el("span", "lane-sw"); ic.style.background = artColour(1); }
     else if (typeof x[0] === "string") { ic = el("span", "glyph", ICON[x[0]]); ic.setAttribute("aria-hidden", "true"); }
     li.appendChild(ic || swatch(x[0]));
     li.appendChild(el("span", "label", x[1])); li.appendChild(el("span", "faint", x[2])); lsc.appendChild(li);
@@ -905,8 +925,8 @@
     /* each level drawn with what the tree draws: its lines (.edge), point shapes (mark) and note column (.att) */
     function art(lines, marks, extra) {
       var a = sv("svg", { "class": "guide-art", viewBox: "0 0 160 64", "aria-hidden": "true" });
-      lines.forEach(function (l) { var p = sv("path", { "class": "edge", d: l[1] }); p.style.setProperty("--c", laneColour(l[0])); a.appendChild(p); });
-      marks.forEach(function (m) { a.appendChild(mark(m[0], m[1], m[2], laneColour(m[3]))); });
+      lines.forEach(function (l) { var p = sv("path", { "class": "edge", d: l[1] }); p.style.setProperty("--c", artColour(l[0])); a.appendChild(p); });
+      marks.forEach(function (m) { a.appendChild(mark(m[0], m[1], m[2], artColour(m[3]))); });
       if (extra) extra(a);
       return a;
     }
@@ -1110,9 +1130,9 @@
      every point that doesn't match. Each tab has its own box that filters its rows. ── */
   function hay(parts) { return parts.filter(Boolean).join(" \n ").toLowerCase(); }
   function hits(h, q) { return q.split(/\s+/).filter(Boolean).every(function (t) { return h.indexOf(t) >= 0; }); }
+  function stepHay(n) { return hay([n.id, n.variable, n.change, n.branch, n.state, n.evidence, n.owner, n.plan, n.act, n.observe, n.reflect].concat((n.notes || []).map(function (k) { return NOTES[k].title; }))); }
   var FIND = S.map(function (n) {
-    return { kind: "step", n: n, head: hay([n.id, n.variable, n.change]),
-      h: hay([n.id, n.variable, n.change, n.branch, n.state, n.evidence, n.owners.join(" "), n.plan, n.act, n.observe, n.reflect].concat((n.notes || []).map(function (k) { return NOTES[k].title; }))) };
+    return { kind: "step", n: n, head: hay([n.id, n.variable, n.change]), h: stepHay(n) };
   }).concat(order.map(function (b) { return { kind: "branch", b: b, head: b.name.toLowerCase(), h: hay([b.name, b.base, "branch"]) }; }),
     Object.keys(NOTES).map(function (k) { var o = NOTES[k]; return { kind: "note", k: k, o: o, head: o.title.toLowerCase(), h: hay([o.title, k, o.type, o.status, o.body]) }; }));
   var finder = el("div", "finder"), fq = el("input", "find-q"), flist = el("ul", "find-list"), fopen = el("button", "top-find", "Search"), fAt = -1, fShown = [];
@@ -1140,7 +1160,7 @@
       var li = el("li", "find-i"), ic, main;
       li.id = "fi-" + i; li.setAttribute("role", "option");
       if (it.kind === "step") { ic = point(it.n); main = el("span"); main.appendChild(el("b", null, it.n.id + " " + it.n.variable)); }
-      else if (it.kind === "branch") { ic = el("span", "lane-sw"); ic.style.background = laneColour(it.b.lane); main = el("b", null, it.b.name); }
+      else if (it.kind === "branch") { ic = laneSw(it.b); main = el("b", null, it.b.name); }
       else { ic = el("span", "glyph", ICON.note); main = el("b", null, it.o.title); }
       li.appendChild(ic); li.appendChild(main); li.appendChild(el("span", "faint", snippet(it, q)));
       li.addEventListener("pointermove", function () { findMove(i); });
@@ -1264,11 +1284,30 @@
     document.getElementById("h-tree").insertBefore(gt, document.getElementById("info"));
   }
 
+  function paint() {  /* every line, stub, point and swatch in its owner's colour again, once a step's owner changes */
+    order.forEach(function (b, i) { edges[i].line.style.setProperty("--c", branchColour(b)); edges[i].label.style.setProperty("--c", branchColour(b)); });
+    stubs.forEach(function (st) { st.a.style.setProperty("--c", branchColour(st.b)); });
+    N.forEach(function (n, r) { parts[r].g.style.setProperty("--c", stepColour(n)); });
+    document.querySelectorAll(".lane-sw[data-branch]").forEach(function (sw) { sw.style.background = branchColour(B[sw.dataset.branch]); });
+    document.querySelectorAll(".pt").forEach(function (sp) {  /* the points beside step IDs, in panels and lists */
+      var a = sp.closest("[href^='#']"), n = a && N[at[a.getAttribute("href").slice(1)]], g = sp.querySelector("g");
+      if (n && n.branch && g) g.style.setProperty("--c", stepColour(n));
+    });
+  }
+
   /* what the editor (changelog-edit.js) builds on: the data, the panel, and the hooks it fills in */
   window.ChangelogPage = {
-    data: data, N: N, S: S, B: B, at: at, OWNERS: OWNERS, STATUS: STATUS, STATES: STATES, EVID: EVID, PAOR: PAOR, ext: ext, box: box, treeSec: treeSec,
+    data: data, N: N, S: S, B: B, at: at, OWNERS: OWNERS, COLOURS: COLOURS, STATUS: STATUS, STATES: STATES, EVID: EVID, PAOR: PAOR, ext: ext, box: box, treeSec: treeSec,
     el: el, lastOwn: lastOwn, open: open, pin: pin, close: close, reopen: reopen, blurPanel: blurPanel, swapIn: swapIn, point: point, link: link, keys: KEYS,
     showNote: showNote, hideNote: hideImage, lbNote: lbNote, lbTools: lbTools, lbCap: lbCap, opener: opener,
-    current: function () { return current; }, pinned: function () { return pinned; }
+    current: function () { return current; }, pinned: function () { return pinned; },
+    ownerChanged: function (id, name) {  /* a step's owner was saved: show it everywhere without a reload, and on the minor steps that take it */
+      N[at[id]].own = name;
+      S.forEach(function (s) { s.owner = s.own || (N[at[s.lead]] || {}).own || ""; });
+      document.querySelectorAll("#next-rows .nx-own").forEach(function (td) { var s = N[at[td.dataset.step]]; if (s) { td.textContent = ""; ownerIn(td, s); } });
+      ownedRows();
+      FIND.forEach(function (f) { if (f.kind === "step") f.h = stepHay(f.n); });
+      paint();
+    }
   };
 })();

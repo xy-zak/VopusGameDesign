@@ -61,7 +61,7 @@
       <h3 class="set-h label">Owners</h3>
       <p class="lede" id="owners-lede"></p>
       <table class="owners">
-        <thead class="label"><tr><th>Name</th><th>Role</th><th>Steps</th></tr></thead>
+        <thead class="label"><tr><th>Name</th><th>Role</th><th>Colour</th><th>Steps</th></tr></thead>
         <tbody id="owner-rows"></tbody>
       </table>
     </div>
@@ -142,36 +142,56 @@
  "owners": [
   {
    "name": "Zak",
-   "role": "Game Designer"
+   "role": "Game Designer",
+   "colour": "cyan"
   },
   {
    "name": "Anton",
-   "role": "Lead Developer"
+   "role": "Lead Developer",
+   "colour": "pink"
   },
   {
    "name": "Balsa",
-   "role": "Game Developer"
+   "role": "Game Developer",
+   "colour": "orange"
   },
   {
    "name": "Thibaud",
-   "role": "Lead Artist"
+   "role": "Lead Artist",
+   "colour": "green"
   },
   {
    "name": "Veljko",
-   "role": "Backend Developer"
+   "role": "Backend Developer",
+   "colour": "blue"
   },
   {
    "name": "Ivan",
-   "role": "Backend Developer"
+   "role": "Backend Developer",
+   "colour": "slate"
   },
   {
    "name": "Lea",
-   "role": "Designer"
+   "role": "Designer",
+   "colour": "berry"
   },
   {
    "name": "Damian",
-   "role": "Developer"
+   "role": "Developer",
+   "colour": "rose"
   }
+ ],
+ "colours": [
+  "cyan",
+  "pink",
+  "orange",
+  "green",
+  "blue",
+  "slate",
+  "rust",
+  "olive",
+  "berry",
+  "rose"
  ],
  "nodes": [
   {
@@ -184,7 +204,6 @@
    "parents": [],
    "date": "2026-11-29",
    "evidence": "desk analysis",
-   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Write down the game as it stands before any change is logged, so every later step has something to change.",
@@ -195,6 +214,8 @@
    "gparents": [],
    "pillars": [],
    "lead": "AR-00",
+   "own": "",
+   "owner": "",
    "notes": []
   },
   {
@@ -209,7 +230,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Set the design pillars first, since they decide what counts as a major step and give every later idea something to be judged against.",
@@ -227,6 +247,8 @@
    ],
    "pillars": [],
    "lead": "AR-00",
+   "own": "",
+   "owner": "",
    "notes": [
     "Foundational/Game Design Pillars.md",
     "Notes/Chaos-Management Co-op Games - A Design Breakdown.md"
@@ -244,7 +266,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Place the game in the wider VOPUS Platform so its design knows where players come from and where they go after a run.",
@@ -257,8 +278,11 @@
    ],
    "pillars": [],
    "lead": "AR-00",
+   "own": "",
+   "owner": "",
    "notes": [
-    "Foundational/Game High-Level Architecture.md"
+    "Foundational/Game High-Level Architecture.md",
+    "Notes/Operaland platform and Lobby.md"
    ]
   },
   {
@@ -273,7 +297,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Fix the device targets early, since they limit processing, input, movement and UI for every later idea.",
@@ -286,6 +309,8 @@
    ],
    "pillars": [],
    "lead": "AR-00",
+   "own": "",
+   "owner": "",
    "notes": [
     "Foundational/Game Design Limitations.md"
    ]
@@ -302,10 +327,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 3 (teach what opera crew does) and Pillar 4 (teamwork is key): give the game a premise that puts players in many crew roles at once and makes them need each other.",
@@ -326,7 +347,10 @@
     "teamwork"
    ],
    "lead": "AR-04",
+   "own": "Thibaud",
+   "owner": "Thibaud",
    "notes": [
+    "Notes/Opera as lore and a crafts game.md",
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
   },
@@ -342,10 +366,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Set how many players share a run, since team size decides how many jobs each player holds and how much they have to talk.",
@@ -363,6 +383,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Zak",
+   "owner": "Zak",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -379,10 +401,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pick a small set of crew jobs that shows the breadth of a performance without going deep into any one of them.",
@@ -400,6 +418,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Lea",
+   "owner": "Lea",
    "notes": [
     "Notes/Lights on the floor.md",
     "Notes/Patch the rig.md",
@@ -422,10 +442,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pace the run so the pressure builds by itself instead of through extra rules.",
@@ -443,6 +459,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Zak",
+   "owner": "Zak",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -459,10 +477,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Try a run that also shows the work before the curtain goes up, while the house fills.",
@@ -475,6 +489,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Zak",
+   "owner": "Zak",
    "notes": [
     "Notes/VOPUS game timing by Thibaud.md"
    ]
@@ -491,10 +507,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Let the team coordinate with simple, limited means, which is also what the communication research needs to observe.",
@@ -512,6 +524,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Lea",
+   "owner": "Lea",
    "notes": [
     "Notes/The walkie-talkie is an object.md",
     "Notes/VOPUS game concepts by Thibaud.md"
@@ -529,10 +543,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Let players solve a room in more than one way without adding more controls.",
@@ -550,6 +560,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Anton",
+   "owner": "Anton",
    "notes": [
     "Notes/Attach anything to anything.md",
     "Notes/The pit - broken instruments, missing instruments, wandering musicians.md",
@@ -568,10 +580,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Make every run different while keeping it grounded in real stages.",
@@ -589,6 +597,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Thibaud",
+   "owner": "Thibaud",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -605,10 +615,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Give players something that lasts beyond one run, so a community can grow across runs.",
@@ -626,6 +632,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Lea",
+   "owner": "Lea",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -642,10 +650,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Thibaud"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Turn communication itself into part of the chaos.",
@@ -658,6 +662,8 @@
    ],
    "pillars": [],
    "lead": "AR-04",
+   "own": "Thibaud",
+   "owner": "Thibaud",
    "notes": [
     "Notes/The walkie-talkie is an object.md"
    ]
@@ -674,9 +680,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Thibaud"
-   ],
    "state": "discarded",
    "by": null,
    "plan": "Pillar 1 (order the chaos): add pressure from the room itself, so the team works around the audience instead of planning.",
@@ -691,6 +694,8 @@
     "chaos"
    ],
    "lead": "AR-14",
+   "own": "Thibaud",
+   "owner": "Thibaud",
    "notes": [
     "Notes/VOPUS game timing by Thibaud.md"
    ]
@@ -707,9 +712,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [
-    "Anton"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 2 (simple, embodied interactions): build every job from one small set of verbs that works on every device.",
@@ -724,6 +726,8 @@
     "embodied"
    ],
    "lead": "AR-15",
+   "own": "Anton",
+   "owner": "Anton",
    "notes": [
     "Notes/Attach anything to anything.md",
     "Notes/Lights on the floor.md",
@@ -744,7 +748,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [],
    "state": "discarded",
    "by": null,
    "plan": "Pillar 1 (order the chaos) and Pillar 4 (teamwork is key): decide what works against the crew without setting players against each other.",
@@ -760,6 +763,8 @@
     "teamwork"
    ],
    "lead": "AR-16",
+   "own": "Thibaud",
+   "owner": "Thibaud",
    "notes": [
     "Notes/Who is the enemy.md"
    ]
@@ -776,7 +781,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
-   "owners": [],
    "state": "discarded",
    "by": null,
    "plan": "Keep the crew out of sight once the curtain is up, so props have to reach the stage by indirect routes.",
@@ -789,6 +793,8 @@
    ],
    "pillars": [],
    "lead": "AR-16",
+   "own": "",
+   "owner": "Thibaud",
    "notes": [
     "Notes/Nobody on stage during the show.md"
    ]
@@ -805,10 +811,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 1 (order the chaos): turn the pit job into a live loop where the opera never waits and the crew keeps the orchestra whole, growing out of the idea `Notes/The pit - broken instruments, missing instruments, wandering musicians.md`.",
@@ -823,6 +825,8 @@
     "chaos"
    ],
    "lead": "AR-18",
+   "own": "Zak",
+   "owner": "Zak",
    "notes": [
     "Notes/The pit - broken instruments, missing instruments, wandering musicians.md",
     "Notes/The pit - core design.md"
@@ -840,10 +844,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Add a second, timed need per musician so the pit asks for attention all through the piece, not only when an instrument is missing.",
@@ -856,6 +856,8 @@
    ],
    "pillars": [],
    "lead": "AR-18",
+   "own": "Balsa",
+   "owner": "Balsa",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -872,10 +874,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Make the crowded pit itself a hazard, so careless movement creates new problems and the team has to plan routes and split the work (AR-10).",
@@ -888,6 +886,8 @@
    ],
    "pillars": [],
    "lead": "AR-18",
+   "own": "Balsa",
+   "owner": "Balsa",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -904,10 +904,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 2 asks for readable signals on every device, so the players know ahead of time what each musician will need.",
@@ -922,6 +918,8 @@
     "embodied"
    ],
    "lead": "AR-18",
+   "own": "",
+   "owner": "Zak",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -938,10 +936,6 @@
    ],
    "date": "2026-12-08",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Give the pit job a setup phase in the organisation time (AR-08), so the pit has work before the music starts and the musicians have somewhere to play.",
@@ -954,6 +948,8 @@
    ],
    "pillars": [],
    "lead": "AR-18",
+   "own": "",
+   "owner": "Zak",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -970,10 +966,6 @@
    ],
    "date": "2026-12-08",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Onboard the setup phase without text, after the playtest of AR-24 showed players did not know to fetch the stands.",
@@ -986,6 +978,8 @@
    ],
    "pillars": [],
    "lead": "AR-18",
+   "own": "Balsa",
+   "owner": "Balsa",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -1002,10 +996,6 @@
    ],
    "date": "2026-12-08",
    "evidence": "playtest",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 2 (simple, embodied interactions): show who is playing without relying on sound, which also helps accessibility.",
@@ -1020,6 +1010,8 @@
     "embodied"
    ],
    "lead": "AR-18",
+   "own": "",
+   "owner": "Zak",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -1036,10 +1028,6 @@
    ],
    "date": "2026-12-08",
    "evidence": "desk analysis",
-   "owners": [
-    "Zak",
-    "Balsa"
-   ],
    "state": "open",
    "by": null,
    "plan": "Show players that something is going wrong at a stand, since they may not hear that the music is out of tune.",
@@ -1052,6 +1040,8 @@
    ],
    "pillars": [],
    "lead": "AR-18",
+   "own": "",
+   "owner": "Zak",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -1084,10 +1074,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "prototype",
-   "owners": [
-    "Thibaud",
-    "Damian"
-   ],
    "state": "open",
    "by": null,
    "plan": "Pillar 1 (order the chaos): Experiment using Thibaud & Damian's random generators, and how they could impact gameplay.",
@@ -1102,7 +1088,12 @@
     "chaos"
    ],
    "lead": "AR-22",
-   "notes": []
+   "own": "Damian",
+   "owner": "Damian",
+   "notes": [
+    "Notes/Opera genre index.md",
+    "Notes/Theatre types from the opera-genre research.md"
+   ]
   },
   {
    "kind": "step",
@@ -1116,9 +1107,6 @@
    ],
    "date": "2026-11-30",
    "evidence": "feedback",
-   "owners": [
-    "Lea"
-   ],
    "state": "open",
    "by": null,
    "plan": "Pillar 5 (replayability and progress through learning and creativity): Experimenting with different forms of player 'keepsakes'. These could include static virtual items (meshes, 3D models) or animations of the game replay.",
@@ -1133,7 +1121,482 @@
     "replay"
    ],
    "lead": "AR-23",
-   "notes": []
+   "own": "Lea",
+   "owner": "Lea",
+   "notes": [
+    "Notes/Immersive performance precedents.md",
+    "Notes/Keepsake camera and points of view.md",
+    "Notes/Trophies, sharing and consent.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-28",
+   "variable": "Light aiming",
+   "change": "Misaimed lights must be swung back onto a glowing mark on the stage",
+   "branch": "light-hanging",
+   "scale": "major",
+   "parents": [
+    "AR-06"
+   ],
+   "date": "2026-12-08",
+   "evidence": "prototype",
+   "state": "superseded",
+   "by": "AR-38",
+   "plan": "Pillar 3 (we teach what opera crew does, not how): turn the light job (AR-06) into focusing, where every light must land on its own spot on the stage, and players read a wrong aim from the 3D world rather than from a menu.",
+   "act": "Design only, see `Notes/Light fixing - core design.md`: lights stand on the floor or hang from the truss around the stage, each has a spike mark on the stage that glows when its beam lands on it, and a light knocked off its aim throws its beam onto the set, the wings or the audience while its mark sits dark; a player at the light aims it by steering the beam's spot onto the mark and holding it there for about a second, like target practice.",
+   "observe": "After testing, ladder-balance merged into this branch, making the light and ladder games one game (AR-37).",
+   "reflect": "Superseded; aiming is now done on the ladder's balance gauge (AR-38), not by steering a beam onto a spike mark.",
+   "images": [],
+   "gparents": [
+    "AR-06"
+   ],
+   "pillars": [
+    "what-not-how"
+   ],
+   "lead": "AR-28",
+   "own": "Zak",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Light fixing - core design.md",
+    "Notes/Lights on the floor.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-29",
+   "variable": "Light breakage",
+   "change": "Broken lights spark and need a spare lamp swapped in",
+   "branch": "light-hanging",
+   "scale": "minor",
+   "parents": [
+    "AR-28"
+   ],
+   "date": "2026-12-08",
+   "evidence": "feedback",
+   "state": "discarded",
+   "by": null,
+   "plan": "Give the light job a second, separate need, so a light can be on its mark but still dead, and show the breakage in the world with sparks.",
+   "act": "Design only: at random a light breaks, flickers and throws sparks with a crackle, and a player fixes it by fetching a spare lamp from the back rooms and swapping it in with one use action, the same fetch-and-deliver loop as the pit's instruments (AR-18); hold-to-repair on the spot and a shared tool (the drill in `Notes/Lights on the floor.md`) are the fallbacks if the fetch plays too slow.",
+   "observe": "Not tested; the merged game (AR-37) hangs lights rather than repairing them.",
+   "reflect": "Discarded for now; sparks and repair can come back later as a layer on the hanging game.",
+   "images": [],
+   "gparents": [
+    "AR-28"
+   ],
+   "pillars": [],
+   "lead": "AR-28",
+   "own": "",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Light fixing - core design.md",
+    "Notes/Lights on the floor.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-30",
+   "variable": "Ladder balance",
+   "change": "A ladder wobbles under the climber and a second player can steady it",
+   "branch": "ladder-balance",
+   "scale": "major",
+   "parents": [
+    "AR-06"
+   ],
+   "date": "2026-12-08",
+   "evidence": "prototype",
+   "state": "superseded",
+   "by": "AR-38",
+   "plan": "Pillar 4 (teamwork is key): make getting up to the truss a light balancing game that one player can manage alone but that goes far easier when a teammate holds the ladder, so calling a partner over (AR-09) always pays off.",
+   "act": "Design only, see `Notes/Ladder balance - core design.md`: up the ladder, it wobbles and a tilt gauge drifts out of an upright zone, so the climber keeps nudging it back while doing the job up top (often aiming a light, AR-28); a second player at the foot can hold the ladder and take over the balancing completely, freeing the climber, and if the tilt stays out of the zone for about three seconds the ladder tips over and the climber drops to the floor.",
+   "observe": "After testing, this branch merged into light-hanging, making the light and ladder games one game (AR-37).",
+   "reflect": "Superseded; the wobble now moves the hanging aim on a gauge (AR-38), and a second player holding the ladder is not in the new design yet.",
+   "images": [],
+   "gparents": [
+    "AR-06"
+   ],
+   "pillars": [
+    "teamwork"
+   ],
+   "lead": "AR-30",
+   "own": "Zak",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Ladder balance - core design.md",
+    "Notes/Lights on the floor.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-31",
+   "variable": "Ladder carry",
+   "change": "A ladder is easy to carry with two players and swings wildly with one",
+   "branch": "ladder-balance",
+   "scale": "minor",
+   "parents": [
+    "AR-30"
+   ],
+   "date": "2026-12-08",
+   "evidence": "feedback",
+   "state": "kept",
+   "by": null,
+   "plan": "Make the trip to the truss a second reason to team up (AR-30) and a source of physical chaos (AR-10).",
+   "act": "Design only: a ladder is long and heavy, so one player alone walks slowly and its far end swings wide when they turn, knocking over stands, props and other players, while two players, one at each end, carry it steadily at walking speed; it goes upright on a ghost footprint below the spot it is needed (AR-25).",
+   "observe": "Not tested on its own; the carry goes into the merged game unchanged.",
+   "reflect": "Kept with the merge into light-hanging; the carry is tested as part of the merged game (AR-37).",
+   "images": [],
+   "gparents": [
+    "AR-30"
+   ],
+   "pillars": [],
+   "lead": "AR-30",
+   "own": "",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Ladder and light hanging - core design.md",
+    "Notes/Ladder balance - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-32",
+   "variable": "Cable trip",
+   "change": "A plugged-in cable becomes a trip wire that unplugs its device",
+   "branch": "cable-run",
+   "scale": "major",
+   "parents": [
+    "AR-06"
+   ],
+   "date": "2026-12-08",
+   "evidence": "prototype",
+   "state": "kept",
+   "by": null,
+   "plan": "Pillar 1 (order the chaos): let one player's fix become a new problem for everyone else, by turning a powered device's cable into a trip wire across the house, growing out of the cable hazard in `Notes/Patch the rig.md`.",
+   "act": "Design only, see `Notes/Cable run - core design.md`: a player carries a device's plug (a floor light, a speaker, a fog machine) to the nearest wall socket and the cable stays on the floor in straight segments; anyone who runs into it stumbles and yanks the plug out, so the device goes off, unless they jump over it (AR-15).",
+   "observe": "Prototype: running over a line unplugs it as planned, but the team sees it may get annoying once there are many lines.",
+   "reflect": "Kept; the cables now use rope physics (AR-39), and the number of lines in the way is to be handled by where the sockets are (AR-40).",
+   "images": [],
+   "gparents": [
+    "AR-06"
+   ],
+   "pillars": [
+    "chaos"
+   ],
+   "lead": "AR-32",
+   "own": "Balsa",
+   "owner": "Balsa",
+   "notes": [
+    "Notes/Cable run - core design.md",
+    "Notes/Patch the rig.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-33",
+   "variable": "Cable tidy",
+   "change": "Players can tidy a cable along the walls, out of the walkways",
+   "branch": "cable-run",
+   "scale": "minor",
+   "parents": [
+    "AR-32"
+   ],
+   "date": "2026-12-08",
+   "evidence": "feedback",
+   "state": "discarded",
+   "by": null,
+   "plan": "Give players a way to clear the mess they make (AR-32), so a cable is a hazard only until someone takes the time to deal with it, and the number of loose cables stays in the team's hands.",
+   "act": "Design only: a player grabs a loose cable and holds use for a few seconds to tidy it, which re-routes it along the walls and edges of the room, out of the main walkways, where it can no longer be tripped over.",
+   "observe": "Not tested; the team chose to handle cable clutter through socket placement instead (AR-40).",
+   "reflect": "Discarded before testing; tidying can come back if socket placement alone doesn't keep the walkways clear.",
+   "images": [],
+   "gparents": [
+    "AR-32"
+   ],
+   "pillars": [],
+   "lead": "AR-32",
+   "own": "Zak",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Cable run - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-34",
+   "variable": "Information channels",
+   "change": "Every game cue comes two ways, in words and as an icon or sound placed in the world",
+   "branch": "two-channel-info",
+   "scale": "major",
+   "parents": [
+    "AR-13"
+   ],
+   "date": "2026-12-08",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Pillar 2 (simple, embodied interactions): what the game asks of players must be obvious to all of them, so no cue relies on voice or on reading alone.",
+   "act": "Design only, from Léa's research (`Notes/Information in two channels.md`): \"at least two forms of communication\", not only subtitles \"but also icons\", with the information placed in the world where the thing is rather than in a panel.",
+   "observe": "Desk note: the pit already works this way (thought bubbles in AR-21, floating notes in AR-26), and AR-09 still needs a non-verbal fallback for voice; not tested yet.",
+   "reflect": "Pending; test whether a crew can follow every cue of a run with the sound off, and again with the text hidden.",
+   "images": [],
+   "gparents": [
+    "merge-crew-night"
+   ],
+   "pillars": [
+    "embodied"
+   ],
+   "lead": "AR-34",
+   "own": "Lea",
+   "owner": "Lea",
+   "notes": [
+    "Notes/Information in two channels.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-35",
+   "variable": "Onboarding",
+   "change": "Teaches the crew's values, in text, pictures and sound",
+   "branch": "two-channel-info",
+   "scale": "minor",
+   "parents": [
+    "AR-34"
+   ],
+   "date": "2026-12-08",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Give new players an introduction that sets how the crew behaves towards each other, using the same two-channel rule as every other cue.",
+   "act": "Design only, from Léa's research (`Notes/Onboarding and the crew's values.md`): \"The onboarding process should also have all the VALUES we want players to uphold\", and it \"should be textual as much as visual, and if it could be auditive, why not?\"",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; decide which values it states, then test whether players who went through it can name them and start a first run without outside help.",
+   "images": [],
+   "gparents": [
+    "AR-34"
+   ],
+   "pillars": [],
+   "lead": "AR-34",
+   "own": "",
+   "owner": "Lea",
+   "notes": [
+    "Notes/Onboarding and the crew's values.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-36",
+   "variable": "House zones",
+   "change": "Every generated house keeps a front and a back of house",
+   "branch": "generative-theatres",
+   "scale": "minor",
+   "parents": [
+    "AR-22"
+   ],
+   "date": "2026-12-08",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Keep generated theatres readable as opera houses while their layout changes, so players always know which side is the public's and which is the crew's.",
+   "act": "A rule for the generator, from Léa's research (`Notes/Opera houses - front and back of house.md`): \"keep a sense of space and refer to the existing architecture of the opera house (front and back of house)\" while \"changing up the traditional architecture\".",
+   "observe": "Desk note: the historic houses in Léa's atlas all split public rooms from the stage house, while open-air and site-specific opera blur that line (`Notes/Open-air and site-specific opera.md`); not tested yet.",
+   "reflect": "Pending; test in the generator whether players find their way between front and back of house in a layout they have not seen before.",
+   "images": [],
+   "gparents": [
+    "AR-22"
+   ],
+   "pillars": [],
+   "lead": "AR-22",
+   "own": "Thibaud",
+   "owner": "Thibaud",
+   "notes": [
+    "Notes/Open-air and site-specific opera.md",
+    "Notes/Opera houses - front and back of house.md"
+   ]
+  },
+  {
+   "kind": "merge",
+   "id": "merge-ladder-balance",
+   "branch": "light-hanging",
+   "gparents": [
+    "AR-29",
+    "AR-31"
+   ],
+   "from": "ladder-balance",
+   "into": "light-hanging",
+   "first": "AR-30",
+   "last": "AR-31",
+   "trigger": null,
+   "change": "The light and ladder games become one game",
+   "date": "2026-12-08"
+  },
+  {
+   "kind": "step",
+   "id": "AR-37",
+   "variable": "Light hanging",
+   "change": "One game: place a ladder, carry a light up and hang it on the truss",
+   "branch": "light-hanging",
+   "scale": "minor",
+   "parents": [
+    "AR-29"
+   ],
+   "date": "2026-12-08",
+   "evidence": "prototype",
+   "state": "open",
+   "by": null,
+   "plan": "With ladder-balance merged in, make the light game (AR-28, AR-29) and the ladder game (AR-30, AR-31) one job, rigging a light on the truss (Pillar 3: what opera crew does), so the ladder always has a purpose and hanging a light always needs the ladder.",
+   "act": "Prototype in progress, see `Notes/Ladder and light hanging - core design.md`: players grab a ladder and place it below the truss, then grab a light, climb with it and hang it; the job no longer includes repairing broken lights (AR-29) or steering a beam onto a spike mark (AR-28).",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; test whether players read fetch the ladder, place it, fetch the light, climb and hang as one job and finish it without being told the order, and whether a solo ladder carry (AR-31) is clumsy enough that players ask for help yet still possible.",
+   "images": [],
+   "gparents": [
+    "AR-29"
+   ],
+   "pillars": [
+    "what-not-how"
+   ],
+   "lead": "AR-28",
+   "own": "",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Ladder and light hanging - core design.md",
+    "Notes/Lights on the floor.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-38",
+   "variable": "Ladder balance",
+   "change": "The hanging aim wobbles with the ladder and must be held in a gauge's green sliver",
+   "branch": "light-hanging",
+   "scale": "minor",
+   "parents": [
+    "AR-37"
+   ],
+   "date": "2026-12-08",
+   "evidence": "prototype",
+   "state": "open",
+   "by": null,
+   "plan": "Make the ladder's wobble part of hanging the light, so balancing and aiming are one action instead of two inputs to juggle (replacing AR-30's separate tilt gauge and AR-28's beam aiming).",
+   "act": "Prototype in progress: up the ladder, a gauge shows a narrow green sliver where the light hangs right, the aiming marker moves with the ladder's wobble, and the player has to find the balance that keeps it in the sliver to hang the light; a fail sends the light, the ladder and the player to the ground.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; test how much wobble keeps hanging a light tense but fair, and whether the fall reads as funny rather than punishing.",
+   "images": [],
+   "gparents": [
+    "AR-37"
+   ],
+   "pillars": [],
+   "lead": "AR-28",
+   "own": "",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Ladder and light hanging - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-39",
+   "variable": "Cable physics",
+   "change": "Power cables are rope-physics lines pulled from rolls on the ground",
+   "branch": "cable-run",
+   "scale": "minor",
+   "parents": [
+    "AR-33"
+   ],
+   "date": "2026-12-08",
+   "evidence": "prototype",
+   "state": "open",
+   "by": null,
+   "plan": "Make a power cable feel like a real line on the floor that players drag, drape and trip over, replacing AR-32's straight segments.",
+   "act": "Prototype in progress: once a player places a powered device (such as a light, AR-37), power cable rolls lie on the ground beside it, and a player grabs a cable's end and drags it, with rope physics, to a nearby power outlet; plugging it in completes the mission, and anyone who runs over the line still unplugs it (AR-32).",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; test whether the rope stays readable and stable, and syncs well enough between five players (AR-10), to be worth its cost over straight segments.",
+   "images": [],
+   "gparents": [
+    "AR-33"
+   ],
+   "pillars": [],
+   "lead": "AR-32",
+   "own": "Balsa",
+   "owner": "Balsa",
+   "notes": [
+    "Notes/Cable run - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-40",
+   "variable": "Socket layout",
+   "change": "Sockets near the stage fill up, so later cables have to run further",
+   "branch": "cable-run",
+   "scale": "minor",
+   "parents": [
+    "AR-39"
+   ],
+   "date": "2026-12-08",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Keep few trippable lines in the way early in the run (AR-32) and give the cable job a skill curve that grows as the game goes on.",
+   "act": "Design only: a few power outlets sit close to the stage, and as their sockets fill up with cables, players have to take later cables to outlets further away, so the runs get longer and harder to keep out of everyone's path.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; test whether the growing distance feels like a fair skill curve, and whether the longer late-game runs bring the trip annoyance back.",
+   "images": [],
+   "gparents": [
+    "AR-39"
+   ],
+   "pillars": [],
+   "lead": "AR-32",
+   "own": "Zak",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Cable run - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-41",
+   "variable": "Ladder count",
+   "change": "One ladder for the whole crew, moved around the stage to each mission",
+   "branch": "light-hanging",
+   "scale": "minor",
+   "parents": [
+    "AR-38"
+   ],
+   "date": "2026-12-08",
+   "evidence": "desk analysis",
+   "state": "open",
+   "by": null,
+   "plan": "Make the ladder a shared resource the team has to plan around, so where it stands and who has it becomes part of the game rather than every player fetching their own.",
+   "act": "Design only, see `Notes/Ladder and light hanging - core design.md`: there is a single ladder in the house, so players share it, carry it from one hanging spot to the next (AR-31) and agree on the order of their light missions to keep it moving around the stage efficiently.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; test whether one ladder makes players plan and talk about its route (AR-09) without it becoming a queue where most of the crew stands waiting.",
+   "images": [],
+   "gparents": [
+    "AR-38"
+   ],
+   "pillars": [],
+   "lead": "AR-28",
+   "own": "",
+   "owner": "Zak",
+   "notes": [
+    "Notes/Ladder and light hanging - core design.md"
+   ]
+  },
+  {
+   "kind": "merge",
+   "id": "merge-core-verbs",
+   "branch": "main",
+   "gparents": [
+    "merge-crew-night",
+    "AR-15"
+   ],
+   "from": "core-verbs",
+   "into": "main",
+   "first": "AR-15",
+   "last": "AR-15",
+   "trigger": null,
+   "change": "The six core verbs join the main design",
+   "date": "2026-12-09"
   }
  ],
  "branches": [
@@ -1168,7 +1631,7 @@
    "name": "core-verbs",
    "base": "crew-night",
    "major": "AR-15",
-   "state": "open",
+   "state": "merged",
    "first": "AR-15",
    "last": "AR-15",
    "fork": "AR-06"
@@ -1197,7 +1660,7 @@
    "major": "AR-22",
    "state": "open",
    "first": "AR-22",
-   "last": "AR-22",
+   "last": "AR-36",
    "fork": "AR-11"
   },
   {
@@ -1208,6 +1671,42 @@
    "first": "AR-23",
    "last": "AR-23",
    "fork": "AR-12"
+  },
+  {
+   "name": "light-hanging",
+   "base": "crew-night",
+   "major": "AR-28",
+   "state": "open",
+   "first": "AR-28",
+   "last": "AR-41",
+   "fork": "AR-06"
+  },
+  {
+   "name": "ladder-balance",
+   "base": "crew-night",
+   "major": "AR-30",
+   "state": "merged",
+   "first": "AR-30",
+   "last": "AR-31",
+   "fork": "AR-06"
+  },
+  {
+   "name": "cable-run",
+   "base": "crew-night",
+   "major": "AR-32",
+   "state": "open",
+   "first": "AR-32",
+   "last": "AR-40",
+   "fork": "AR-06"
+  },
+  {
+   "name": "two-channel-info",
+   "base": "main",
+   "major": "AR-34",
+   "state": "open",
+   "first": "AR-34",
+   "last": "AR-35",
+   "fork": "merge-crew-night"
   }
  ],
  "notes": {
@@ -1261,6 +1760,24 @@
    ],
    "status": "in use"
   },
+  "Notes/Cable run - core design.md": {
+   "title": "Cable run - core design",
+   "type": "note",
+   "steps": [
+    "AR-32",
+    "AR-33",
+    "AR-39",
+    "AR-40"
+   ],
+   "body": "\n**Update (AR-39, AR-40):** the prototype now uses **rope physics** and **cable rolls**, and tidying (AR-33) has been dropped in favour of **sockets that fill up** near the stage. See the two sections at the end. The rest of this note is the first design (AR-32, AR-33).\n\nFrom the trailing-cable idea in [[Patch the rig]], simplified: here every device plugs into its **nearest wall socket** instead of running a cable from the console.\n\n## The loop\n\n1. A device needs power: a floor light, a speaker, a fog machine, a monitor. It shows as dead (no glow, a little unplugged plug icon over it, or a power light that's off).\n2. A player **grabs** the plug and **carries** it to the nearest wall socket. The cable unrolls behind them in **straight segments** (cheap to simulate and to sync, as [[Patch the rig]] warns).\n3. **Place** the plug in the socket and the device turns on.\n4. The cable now **lies across the floor**, wherever the player walked.\n\n## The twist: trip wires (AR-32)\n\n- Anyone who runs into a loose cable **stumbles** (a short trip animation) and **yanks the plug out**. The device goes off, and someone has to plug it back in.\n- Players can **jump** over a cable (AR-15) to cross it safely, so cables add a small dexterity layer to every route through the house.\n- NPCs (musicians, performers) never trip, to keep the blame on the players.\n- Cables also catch on carried things: a solo ladder carry (AR-31) through a cable is a classic disaster.\n\n## Cleaning up (AR-33)\n\nThe worry from the brief: with too many cables, the whole opera house turns into a trip-wire maze and every other mini-game suffers. Tidying keeps that in the players' hands:\n- A player **grabs** a loose cable and **holds use** for a few seconds to **tidy** it. The cable re-routes along the walls and the room's edges, out of the main walkways, and can't be tripped over any more.\n- Tidying costs time but saves trips later. A player who plugs in and walks on leaves a hazard; one who tidies is helping everyone.\n- A tidied cable could show a strip of gaffer tape along it, which is what crews actually use (Pillar 3).\n\n## How co-operative is it?\n\nStill the main open question. Ways the cable run can need more than one player, roughly from lightest to heaviest:\n- **Split roles:** one player plugs in, another follows and tidies. The game doesn't force it, but a team that talks will do it (AR-09).\n- **Hazard calls:** \"cable by the pit!\" over the walkie-talkie. The co-op is in the warning, like calling out traffic.\n- **Shared consequences:** a trip unplugs *someone else's* device, so every cable is everyone's problem (this is already in AR-32).\n- **Long runs need two:** past a certain length, a cable has to be fed out by one player while the other walks the plug. Heavier, and a separate step if it's ever tried.\n\n## Pillars\n\n- **P1:** each fix leaves a new hazard behind; tidying is ordering the chaos.\n- **P2:** grab, carry, place, jump and hold use. No new controls.\n- **P3:** taping cables down and keeping walkways clear is real crew work.\n- **P4:** cables connect everyone's jobs, for better or worse.\n\n## Open questions\n\n- How many cables can the house hold before tripping wrecks the other jobs? Test with 2, 4 and 6 loose cables at once.\n- Does a cable have a maximum length, or does it always reach the nearest socket?\n- Is the trip a full stumble or only a slowdown? A full stumble drops what the player is carrying, which is funny once and annoying the fifth time.\n- Do tidied cables stay tidy for the whole run, or can a careless carry knock one loose again?\n\n## Rope physics and cable rolls (AR-39)\n\n- Once a player **places a powered device** (for example a light hung on the truss, [[Ladder and light hanging - core design]]), **power cable rolls** lie on the ground beside it.\n- A player **grabs the end** of a roll and drags it to a **nearby power outlet**. The cable unrolls behind them as a **rope-physics** line that drapes over the floor and around things.\n- **Plugging it in completes the mission.**\n- The line is still a **trip wire** (AR-32): anyone who runs over it unplugs it, and it has to be plugged back in.\n- Cost to watch: rope physics for several cables at once, kept in sync between five players (AR-10).\n\n## Sockets that fill up (AR-40)\n\nObserved in the prototype: tripping **may get annoying once there are many lines** (AR-32). The idea to handle it:\n- A few **power outlets sit close to the stage**, so early cables are short and stay out of the main walkways.\n- Each outlet has a limited number of sockets. As they **fill up**, later cables have to go to **outlets further away**.\n- So the longer the run goes on, the **longer the cables** and the harder they are to keep out of everyone's way: a **skill curve over time** instead of a fixed difficulty.\n\nOpen questions:\n- Do the long late-game runs bring the trip annoyance back? If so, tidying (AR-33) could return as the counter to it.\n- How many sockets per outlet, and how far apart are the outlets?\n- Can players unplug a finished device to free a socket for a more urgent one?\n",
+   "pillars": [
+    "chaos",
+    "embodied",
+    "what-not-how",
+    "teamwork"
+   ],
+   "status": "in use"
+  },
   "Notes/Chaos-Management Co-op Games - A Design Breakdown.md": {
    "title": "Chaos-Management Co-op Games - A Design Breakdown",
    "type": "note",
@@ -1271,12 +1788,103 @@
    "pillars": [],
    "status": "in use"
   },
+  "Notes/Immersive performance precedents.md": {
+   "title": "Immersive performance precedents",
+   "type": "note",
+   "steps": [
+    "AR-23"
+   ],
+   "body": "\nFrom Léa's research database (Notion), page *Immersive Performance Atlas: Multiple POVs & Audience Agency* (under *What is Opera*). It is a comparison of precedents, not a VOPUS decision; the scores are the atlas's own, which it calls \"an analytical shorthand… not a scientific score\". Vocabulary and the keepsake ideas are in [[Keepsake camera and points of view]].\n\nResearch question of the atlas: *\"How can performance architecture distribute attention, movement, perspective, participation and collective experience across multiple simultaneous viewpoints?\"* Scores are out of 5.\n\n| # | Precedent | Year | Type | Move | POV | Story | Together |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | Dionysus in 69 (Schechner) | 1968 | Environmental theatre | 4 | 4 | 2 | 4 |\n| 2 | Sleep No More (Punchdrunk) | 2011 | Promenade, building scale | 5 | 5 | 1 | 3 |\n| 3 | The Drowned Man (Punchdrunk) | 2013 | Promenade, four levels | 5 | 5 | 1 | 3 |\n| 4 | Then She Fell (Third Rail) | 2012 | Intimate immersive, 15 guests | 4 | 4 | 2 | 4 |\n| 5 | The Empire Strikes Back (Secret Cinema) | 2015 | Constructed storyworld | 4 | 3 | 2 | 5 |\n| 6 | U2 360° Tour | 2009 | 360° stadium stage | 1 | 4 | 0 | 5 |\n| 7 | TWICE, THIS IS FOR | 2025 | 360° arena, multi-node | 1 | 4 | 0 | 5 |\n| 8 | BTS, ARIRANG | 2026 | 360° stadium, four thrust arms | 1 | 5 | 0 | 5 |\n| 9 | Metallica M72, Snake Pit | 2023 | In the round | 1 | 4 | 0 | 5 |\n| 10 | BLACKPINK, BORN PINK | 2022 | Frontal contrast case | 1 | 2 | 0 | 5 |\n| 11 | Cinéorama (Grimoin-Sanson) | 1900 | Panoramic cinema | 1 | 4 | 0 | 4 |\n| 12 | In the Labyrinth, Expo 67 | 1967 | Multi-screen route | 4 | 5 | 0 | 4 |\n| 13 | Star Tours | 1987 | Motion simulator | 0 | 1 | 0 | 4 |\n| 14 | Smugglers Run (Galaxy's Edge) | 2019 | Cockpit, six guests in four roles | 1 | 2 | 3 | 5 |\n| 15 | Rise of the Resistance | 2019 | Trackless multi-system ride | 2 | 2 | 1 | 4 |\n| 16 | League of Legends Worlds, AR dragon | 2017 | Camera-tracked broadcast AR | 0 | 2 | 0 | 5 |\n| 17 | League of Legends, K/DA | 2018 | Camera-tracked broadcast AR | 0 | 2 | 0 | 5 |\n| 18 | League of Legends, True Damage | 2019 | Holonet mesh screens | 0 | 3 | 0 | 5 |\n| 19 | aespa, SYNK: HYPER LINE | 2023 | Humans with avatars on stage | 0 | 2 | 0 | 4 |\n| 20 | ABBA Voyage | 2022 | Digital-avatar arena | 1 | 2 | 0 | 5 |\n| 21 | U2 in Second Life | 2006 | Social VR concert | 4 | 5 | 1 | 3 |\n| 22 | Marshmello, Fortnite | 2019 | Game-world concert | 4 | 5 | 1 | 5 |\n| 23 | Travis Scott, Astronomical | 2020 | Game-world concert | 5 | 5 | 1 | 5 |\n| 24 | Ariana Grande, Rift Tour | 2021 | Game-world journey | 5 | 5 | 1 | 4 |\n| 25 | Lil Nas X, Roblox | 2020 | Platform concert | 4 | 5 | 1 | 4 |\n\nThe atlas also lists VRChat concerts as a social-VR reference, \"closer to a club or small live venue\" than Fortnite's scripted spectacles.\n\n## What the atlas concludes\n\n- *\"a high movement score is not the same as a high agency score. In Sleep No More, you can choose your route but cannot change Macbeth's ending.\"*\n- In Smugglers Run *\"you have a limited functional role that affects performance feedback\"*. It is the only precedent scoring 3 for story, and it works by **role interdependence**: a cockpit where each guest has a different job.\n- Devices it lists for togetherness: a shared centre, synchronised action, shared routes, role interdependence, parallel worlds that split the audience, and unequal visibility (balconies, VIP pits), where *\"Immersion can produce exclusion as well as inclusion.\"*\n\n## Key hypothesis (the atlas's synthesis, not a decision)\n\n> *\"the strongest collective experiences may not require everyone to see exactly the same thing. They may require a common spatial anchor, visible co-presence and moments of synchronized action, while allowing each spectator to assemble a different personal viewpoint.\"*\n\nWritten for an architectural design study. It is background for how a co-op room might share a stage and still see different things; nothing in the design log has adopted it.\n\nSource cautions from the atlas: its images are mixed-source and not rights-cleared; ABBA Voyage is an avatar concert, not AR; the League of Legends cases are broadcast AR, not holograms in the arena.\n",
+   "pillars": [
+    "replay"
+   ],
+   "status": "under test"
+  },
+  "Notes/Information in two channels.md": {
+   "title": "Information in two channels",
+   "type": "note",
+   "steps": [
+    "AR-34"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *Communication and forms of learning* (section \"Communication both ways\", 23 Nov 2026; section \"Sign language\"; section \"language\", 25 Nov 2026) and *Can we use AI in opera to promote experimentation* (emerging hypothesis).\n\n## The idea\n\n> *\"need to have at least two forms of communication for people to speak to one another but also just to be able to read information from the game.\"*\n\n> *\"This means not only having subtitles for a song, a person speech, an action, but also icons or another elements that makes people understand what it is about. One that relies on a different sense and a different type of knowledge.\"*\n\nIn game terms: **every cue reaches the player two ways**, in words and as an icon or sound. Nothing important is told only by voice, and nothing only by a small text line. Players on a muted phone, in a loud room or without a microphone still get the cue, and the second channel helps anyone who reads the first one slowly.\n\n![Bartoli's \"Una voce poco fa\" with the score and lyrics shown under the video](../Notes/assets/lea-research/bartoli-score-under-video.jpg)\n\n*Two channels at once: Cecilia Bartoli singing Rossini's \"Una voce poco fa\" on video, with the score and the sung words displayed under it (Léa's screenshot, 2 Dec 2026).*\n\n## Information placed in the world\n\n> *\"The ways in which information is represented should also be environmental in order to give a sense of space to the players.\"*\n\nSo the second channel should not be a panel in a corner. It should sit where the thing is: above the musician, on the lamp, at the door. The pit already works like this:\n\n- The thought bubble that shows the instrument a musician wants ([[The pit - core design]], AR-21).\n- The music notes that float above a musician while they play (AR-26).\n\nBoth are an icon placed in the world; the open question for AR-34 is the *words* half. Does every such cue also get a short text label, and in which language?\n\n![Omnivirt 360-degree player with a radar showing where you are looking](../Notes/assets/lea-research/360-player-view-radar.jpg)\n\n*The Omnivirt 360° video player, from an accessibility study Léa saved: a radar widget shows the current viewing direction and re-centres the view when clicked. An example of a small, readable \"where am I looking\" cue; the study notes the player supports none of the access services it tested.*\n\n## How this answers AR-09\n\nAR-09 (proximity voice plus a walkie-talkie channel) ends with the open reflection *\"voice needs a non-verbal fallback such as pings or quick commands\"*, and the limitations doc says the game must stay playable without voice. Two channels turns that fallback into a rule for all cues, not only for talking. Whether player-to-player pings or quick commands are part of it is still open.\n\n## Ideas to test, not decisions\n\n**Sign language.**\n\n> *\"Pretty sure we could make it sign language friendly, maybe adding the UX/UI a generative sign language translator, an avatar could be theirs, or it could even be the avatar from the person speaking popping up in a tiny corner of the screen, or the character belting a line\"*\n\nLéa's own caveat:\n\n> *\"gets harder to translate information hierarchy during the game when Opera is playing and players are speaking on top of it\"*\n\nThe caveat matters: in a run, the opera, the crew's talk and the game's own cues all compete, so a sign-language layer would need a clear order of what gets shown first.\n\n**Translation across languages.** The AI thread's emerging hypothesis, still unproven:\n\n> *\"Using AI could allow for the communication in the platform to be more inclusive (multilingual).\"*\n\nThe case study Léa pasted is Weverse, a fan platform that translates live messages so people do not have to leave the app. Its Platform Services team is quoted: *\"We want to make it possible for artists and fans to laugh together and relate in real time, without the conversation getting interrupted by language.\"* A crew of five strangers from different countries has the same problem. Open questions: translate typed text only, or voice too? How fast must it be to keep up with a 10-minute aria?\n\n![Weverse listening party notification and message](../Notes/assets/lea-research/weverse-listening-party.jpg)\n\n*Weverse's Listening Party feature: a \"TWS started a Listening Party\" notification (26 Sep 2025), a fan's message left at a party, and the claims \"All community members can join listening parties\" and \"Get push notifications to easily check messages from artists\" (Léa's screenshot, 25 Nov 2026).*\n\n## Pillar links\n\n- **Pillar 2:** cues must be clear and obvious. A second channel makes them so for more players.\n- **Pillar 4:** teamwork lives in communication, so it has to work without a microphone or a shared language.\n\n## Open questions\n\n- Which cues are mandatory in both channels, and which can be one only?\n- Text size and placement on a phone held with fingers over the screen ([[Game Design Limitations]]).\n- Who tests it: players with hearing or vision differences, ideally before the cues are fixed.\n",
+   "pillars": [
+    "embodied",
+    "teamwork"
+   ],
+   "status": "under test"
+  },
+  "Notes/Keepsake camera and points of view.md": {
+   "title": "Keepsake camera and points of view",
+   "type": "note",
+   "steps": [
+    "AR-23"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *What is an opera looking like when it affords multiplicity of POV?* (23 Nov 2026) and *Immersive Performance Atlas: Multiple POVs & Audience Agency*, and the *Publication and trophies* section of *Communication and forms of learning*. Context for the keepsake step ([[Immersive performance precedents]] has the atlas's table). All of it is idea-stage.\n\n## Moving point of view\n\nThe page heading: **\"MOVING POV, to allow multiplicity of POV in stage but also in recording the experience\"**. The first half is about the stage; the second, about the recorded keepsake, is the part that matters here.\n\n## Camera operator\n\n> *\"the person choosing the order of the scene could also become the camera recorder for the trophy section. in charge of recording the scenes, instead of always being the same POV (frontal like most cameras show in recorded operas).\"*\n\nIdea. One player records the keepsake and chooses the angle.\n\nNote: AR-06 sets five crew jobs (seat, pit, light, sets, actor). None of them is \"the person choosing the order of the scene\", so this idea assumes a role the design does not have. Either it is a job on top of those five or it is dropped.\n\n## Everyone records\n\n> *\"You could also allow for everyone to record the opera in their own POV (yes will be chaotic) but could also be compiled in the end to create a little trophy 3D-fied video - or something similar to MICRODRAMA.\"*\n\nIdea, with Léa's own warning that it will be chaotic. Questions it raises:\n- Does each player's view become part of the clip, and who compiles it?\n- Would the 10 to 15 second clip of AR-12 be enough to hold several views?\n\n## Microdrama\n\nFrom *Publication and trophies*:\n\n> *\"MICRODRAMA!!!!\"*\n> *\"Could the microdrama become a channel embedded also in the lobby space and act as a link to the #marketing strategy.\"*\n\nLéa's suggestion is that the keepsake could feed it. The Lobby side belongs with [[Operaland platform and Lobby]].\n\n## Vocabulary from the atlas\n\nThe immersive atlas separates five things that are often mixed up. It is a useful way to say what a keepsake camera would change.\n\n| Dimension | Meaning |\n| --- | --- |\n| 360° visibility | The performance can be seen from more than one side |\n| Physical mobility | Spectators can move and choose where to stand |\n| POV choice | Spectators can select or change a viewpoint by moving or by choosing a screen, camera or avatar |\n| Narrative agency | Spectators can affect events, outcomes or the order of scenes |\n| Social cohesion | The arrangement encourages shared attention, interaction or coordinated action |\n\nThe atlas's warning: *\"A 360° concert may have high visual access but low mobility and almost no narrative agency.\"* A rotating camera job would give POV choice to one player or to all, without changing the story.\n",
+   "pillars": [
+    "replay"
+   ],
+   "status": "under test"
+  },
+  "Notes/Ladder and light hanging - core design.md": {
+   "title": "Ladder and light hanging - core design",
+   "type": "note",
+   "steps": [
+    "AR-31",
+    "AR-37",
+    "AR-38",
+    "AR-41"
+   ],
+   "body": "\nThe single design for the ladder and light-hanging mini-game, now that they are **one game**. From [[Light fixing - core design]] and [[Ladder balance - core design]]: after testing, the ladder-balance branch merged into the light-hanging branch (until then called light-fixing). Both earlier notes stay as they were, as the record of where this came from.\n\n## In one line\n\nThe crew has **one ladder**. To hang a light on the truss, players carry the ladder to the right spot, climb with the light, and hold the wobbling aim inside a gauge's **green sliver** until it's hung. Fail, and the light, the ladder and the player all come down.\n\n## Setup\n\n- **The truss** runs around and above the stage. Each spot where a light belongs shows a **ghost light**, the same outline trick that taught the pit setup (AR-25).\n- **The lights** wait in storage in the back rooms (or lie on the floor at the start of the run, from [[Lights on the floor]]).\n- **One ladder** (AR-41) for the whole house. It starts in a fixed spot, for example the wings, so players always know where to look first.\n- Below each hanging spot, a **ghost footprint** on the stage floor shows where the ladder has to stand.\n\n## Missions\n\nA light mission is: *hang this light at this spot*. Missions come in over the run, not all at the start, so the team can't just walk the truss once from left to right. Missions show in two ways at once (AR-34): the ghost light on the truss starts to pulse, and the mission shows up as an icon over the spot.\n\n## The loop\n\n1. **Get the ladder.** Find it where it was last left.\n2. **Carry it** to the footprint under the spot (AR-31):\n   - **Two players**, one at each end, carry it steadily at walking speed.\n   - **One player alone** walks slowly, and its far end swings wide when they turn, knocking over music stands, props, lights on the floor and other players (AR-10). It's possible, but messy.\n3. **Place it** on the footprint. It snaps upright.\n4. **Fetch the light** from storage. This can happen in parallel: a second player brings the light while the first moves the ladder.\n5. **Climb with the light.** A player can't climb with the ladder's far end in their hands, so the ladder has to be set down first.\n6. **Hang it** using the wobble gauge (AR-38, below).\n7. **Power it.** A hung light still needs a cable plugged in, which is the cable run ([[Cable run - core design]], AR-39).\n8. **Move on.** Climb down, and the ladder is free for the next mission.\n\n## The wobble gauge (AR-38)\n\n- Up the ladder, a **gauge** appears with a narrow **green sliver**: the spot where the light hangs right.\n- The **aiming marker moves with the ladder's wobble**. The player doesn't balance and aim separately: they find the balance that holds the marker inside the sliver, and holding it there hangs the light.\n- **Fail**, and the **light, the ladder and the player all fall** to the ground. The player gets up after a short stun, the light has to be picked up again, and the ladder has to be stood back up. A warning (the gauge turns red, the ladder creaks) comes just before the fall.\n- **Difficulty dials:** sliver width, wobble speed, how long the marker has to stay in the sliver, and how far outside it counts as a fail.\n\n### A second player at the foot\n\nIn the earlier ladder design (AR-30), a teammate holding the foot of the ladder took over the balancing. In the gauge design it could **slow the wobble** or **widen the sliver** instead, so holding the ladder still helps without taking the job away from the climber. Not decided yet.\n\n## One ladder, shared (AR-41)\n\nThere is only one ladder, so it becomes the crew's **shared resource**, like the single drill idea in [[Lights on the floor]]:\n- **Order the missions.** With lights needed at both ends of the stage, the team has to agree which spot comes next and move the ladder along an efficient route, instead of crossing the stage back and forth.\n- **Split the roles.** A good team settles into roles: two players move the ladder, one runs lights from storage, one climbs. That's Pillar 4 in practice, and it's how real crews work a ladder (Pillar 3).\n- **Talk about it.** \"Where's the ladder?\" and \"Ladder coming through!\" over the radio or proximity voice (AR-09) become part of the game.\n- **It's also an obstacle.** A ladder left standing in a walkway blocks the route to the pit. A solo carry through the house can knock over stands (AR-20) and trip over cables (AR-32), or catch them.\n- **It can be lost for a while.** If it falls, the whole light job waits until someone stands it back up, which gives the team a shared problem to rush to.\n\nRules to keep the bottleneck fair:\n- The ladder **can't be moved while someone is on it**. Grabbing it shakes it, and the climber falls.\n- Every hanging spot is **reachable from at least one footprint**, and no two lights the game asks for at the same moment are at opposite ends of the stage.\n\n## Pillars\n\n- **P1:** missions come in over time, the ladder is in the wrong place, and a fall undoes progress. The team has to bring order to it.\n- **P2:** grab, carry, place and climb, plus one balance input. No new controls.\n- **P3:** rigging lights on a truss, two-person ladder carries and footing a ladder are real crew work, shown simply.\n- **P4:** one ladder for everyone, and every light needs at least the carry, the fetch and the climb.\n\n## Similar games\n\n- [Moving Out](https://en.wikipedia.org/wiki/Moving_Out_(video_game)): two players carrying awkward objects, and the mess a solo carry makes.\n- [Overcooked](https://en.wikipedia.org/wiki/Overcooked): a single shared station the team has to plan around.\n- [Human: Fall Flat](https://en.wikipedia.org/wiki/Human:_Fall_Flat): clumsy physical climbing and falling as comedy.\n\n## Open questions\n\n- **How many lights per run** keeps the single ladder busy but not a queue? Start with four to six missions, a few at a time.\n- **Does a light break when it falls?** That would bring repair (sparks and a spare lamp, AR-29) back in a natural way.\n- **What counts as a fail on the gauge:** leaving the sliver for too long, or wobbling too far once?\n- **Can the climber be handed a light from below** while staying up the ladder, so one ladder trip hangs two lights at nearby spots?\n- **Does the ladder have a home spot** it should go back to, or does it stay wherever it was last used?\n- Does the wobble start the moment the player climbs, or only once they lift the light into place?\n- **Network sync:** the ladder is the heaviest shared physics object in the game, so keep its swing simple and authoritative (AR-10).\n- **VR:** the wobble should move the gauge and the ladder, not the camera, to avoid motion sickness.\n",
+   "pillars": [
+    "chaos",
+    "embodied",
+    "what-not-how",
+    "teamwork"
+   ],
+   "status": "in use"
+  },
+  "Notes/Ladder balance - core design.md": {
+   "title": "Ladder balance - core design",
+   "type": "note",
+   "steps": [
+    "AR-30",
+    "AR-31"
+   ],
+   "body": "\n**Ladder-balance merged into light-hanging as one game: see [[Ladder and light hanging - core design]] (AR-37).** Kept here as the design it grew from.\n\nHow players get up to the truss around the stage, for example to aim or fix a truss light ([[Light fixing - core design]]). From the ladder routes in [[Lights on the floor]].\n\nThis mini-game almost always runs alongside another one, so **on its own it should be easy**. Its difficulty comes from doing two things at once, which is what makes a second player useful.\n\n## The loop\n\n1. **Fetch** a ladder from the back rooms (AR-31).\n2. **Carry** it to the stage: easy with two players, clumsy with one (AR-31).\n3. **Place** it on the ghost footprint below the spot it is needed (AR-25's ghost outlines again).\n4. **Climb** and **balance** while doing the job up top (AR-30).\n5. **Climb down**, or fall off.\n\n## Balancing (AR-30)\n\n- Once a player is up the ladder, it **wobbles**. A **tilt gauge** (an arc with a green upright zone, shown near the climber) drifts left and right on its own.\n- The climber **nudges it back** with one simple input: lean left or right (tilt the phone, press A or D, lean the head in VR).\n- The upright zone is **wide** and the wobble is **slow**, so balancing alone is easy. The challenge is that the climber's main input is busy with the task up top, such as aiming a light (AR-28), and has to switch between the two.\n- **Out of the zone** for about **three seconds**, the ladder tips over: the climber drops to the floor (no damage, a short stun), the ladder falls and can knock things over (AR-10), and the task up top is left unfinished. A warning (the gauge turns red, the ladder creaks) comes before the fall.\n\n### A second player holds the ladder\n\n- A second player stands at the foot and **uses** the ladder to hold it.\n- They **take over the balancing completely**: the gauge moves to their screen and the climber is free to do the task with both hands. For the climber the ladder goes still.\n- The holder plays the same balance game, but it's all they have to do, so it's easy. That trade (one easy job each instead of two jobs for one player) is the teamwork the game wants to show (Pillar 4), and it's what real crews do when they foot a ladder (Pillar 3).\n- If the holder lets go, the wobble passes back to the climber.\n\n## Carrying (AR-31)\n\n- A ladder is **long and heavy**.\n- **One player** carries it at a slow walk, and its far end **swings wide** whenever they turn, sweeping over music stands, props, lights and other players. Possible, but messy (Pillar 1).\n- **Two players**, one at each end, carry it **steadily at walking speed**. Turning needs them to agree on where they're going (AR-09: talk to each other).\n- The swinging end ties into the physics toolbox (AR-10) and into other jobs: a careless solo carry through the pit knocks stands over (AR-20), and one past the stage can knock a light off its aim (AR-28).\n\n## Pillars\n\n- **P1:** a solo carry and a falling ladder create new mess for the rest of the team.\n- **P2:** one lean input to balance, the same grab and carry as everything else.\n- **P3:** footing a ladder and two-person carries are real crew safety habits.\n- **P4:** the whole mini-game rewards asking for help.\n\n## Open questions\n\n- Does the wobble get worse over time up the ladder, or with how far the climber leans out to reach the task?\n- Can the ladder be placed anywhere below the truss, or only on fixed footprints? Fixed spots are simpler to read and to network.\n- Does a fallen ladder need to be stood back up (like a fallen stand, AR-20), or does it reset?\n- Network sync: a swinging ladder is a heavy physics object, so keep the swing simple and authoritative (AR-10's desk note).\n- In VR, climbing a wobbling ladder may cause motion sickness: keep the camera steady and show the wobble on the gauge and ladder only.\n",
+   "pillars": [
+    "chaos",
+    "embodied",
+    "what-not-how",
+    "teamwork"
+   ],
+   "status": "in use"
+  },
+  "Notes/Light fixing - core design.md": {
+   "title": "Light fixing - core design",
+   "type": "note",
+   "steps": [
+    "AR-28",
+    "AR-29"
+   ],
+   "body": "\n**Ladder-balance merged into light-hanging as one game: see [[Ladder and light hanging - core design]] (AR-37).** Kept here as the design it grew from.\n\nNarrows [[Lights on the floor]] down to a core loop, like [[The pit - core design]] did for the pit. Getting up to a hanging light is its own mini-game, [[Ladder balance - core design]].\n\n## Setup\n\n- The stage is lit by a handful of **lights**, each a 3D mesh players can walk up to:\n  - **Floor lights** stand on the stage edge or in the wings. Anyone can reach them.\n  - **Truss lights** hang from the truss around and above the stage. A player needs a ladder to reach them (AR-30).\n- Every light has a **target**: a **spike mark** taped on the stage floor, where its beam should land. Spike marks are what real crews use, so the target teaches what a crew does (Pillar 3) without teaching how to focus a lamp.\n- A light has two separate needs, so they are two steps: it must be **aimed** (AR-28) and it must **work** (AR-29).\n\n## What goes wrong\n\n| Problem | What causes it | What the player sees in the world |\n| --- | --- | --- |\n| **Misaimed** (AR-28) | Random drift during the run, or something hitting the light: a thrown instrument, a swinging ladder (AR-31), a player bumping a floor light (AR-10) | The beam lands **off its mark**, on the set, in the wings or in the audience's eyes; the **mark stays dark**, and any performer standing there is in shadow |\n| **Broken** (AR-29) | At random, or after a hard knock | The light **flickers and throws sparks**, with an electric crackle; when it dies, its beam goes out completely |\n\nThe two cues are deliberately different: sparks mean *go fetch a part*, a stray beam means *go aim it*.\n\n### Ideas for the wrong-direction cue\n\nThe open question from the brief was how to show a light pointing the wrong way. Layered from cheapest to richest:\n1. **Dark spike mark:** the mark glows while its light hits it and goes dark when it doesn't. One rule, readable from across the house. This is the main cue in AR-28.\n2. **Stray beam:** haze in the air makes the beam visible, so a beam pointing at the wall or the stalls reads as wrong at a glance.\n3. **Audience reaction:** audience members caught in a stray beam shield their eyes. Funny, and a second hint for players watching the house.\n4. **Performer in the dark:** during the aria, a singer standing on a dark mark sings in shadow, which ties the lights to the performance the way silent musicians tie the pit to it.\n\n## What the players do\n\n### Aim a light (AR-28)\n\n- Walk up to the light (or climb to it) and **use** it to start aiming. The view frames the stage and the light's spot.\n- Steer the **beam's spot** across the stage toward the mark, then **hold it on the mark** for about a second to lock it in. The mark lights up and the light is done.\n- Controls stay within the shared verbs (AR-15): drag on phone, mouse on desktop, point with the hand on VR.\n- **Difficulty dials:** spot speed (a little lag or overshoot makes it a skill), mark size, lock-in time.\n- **Later layer, not in this core:** during the aria a mark could **move with a performer**, which turns one light into a follow spot, closer to whack-a-mole or target practice.\n\n### Fix a light (AR-29)\n\nThe brief left this open. The proposal is the one that reuses what already worked in the pit:\n- **Fetch a spare lamp** from the back rooms, carry it to the broken light and **use** it to swap it in. It's the pit's fetch-and-deliver loop (AR-18), and it plays well with the ladder: one player holds the ladder, the other runs for the lamp.\n\nAlternatives to compare if the fetch is too slow:\n- **Hold to repair:** stand at the light and hold use for a few seconds while the sparks die down. Cheapest, but nothing to coordinate.\n- **Shared tool:** the light must be opened with the one drill or screwdriver the team owns, which someone has to bring (from [[Lights on the floor]]).\n- **Switch it off first:** a fuse box or console switch has to be off while someone changes the lamp, or the repairer gets a (harmless, comic) shock. A two-player version, and a real crew habit (Pillar 3), but it adds a second station.\n\n## Pillars\n\n- **P1:** lights drift and break during the run, so the job never stays done.\n- **P2:** aim is one continuous gesture; repair is grab, carry, use.\n- **P3:** spike marks and focusing are real crew work, shown simply.\n- **P4:** truss lights need a partner on the ladder; fetching a spare lamp splits the work.\n\n## Open questions\n\n- How many lights per stage keeps the job busy but readable? Start with four to six.\n- Do misaims come only from collisions (players cause their own problems) or also at random?\n- Does a light have to be fixed before it can be aimed, or are the two needs fully separate?\n- Is aiming done from the light itself, or could a player aim truss lights from the lighting console? Real crews do both; the console route would skip the ladder.\n",
+   "pillars": [
+    "chaos",
+    "embodied",
+    "what-not-how",
+    "teamwork"
+   ],
+   "status": "dropped"
+  },
   "Notes/Lights on the floor.md": {
    "title": "Lights on the floor",
    "type": "note",
    "steps": [
     "AR-06",
-    "AR-15"
+    "AR-15",
+    "AR-28",
+    "AR-29",
+    "AR-30",
+    "AR-37"
    ],
    "body": "\nIdea 2 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Fix things around, like all the lights fall on the ground at the beginning of the play\"*\n> *\"Need to change all the light bulbs in the lights (hell because they are up high, so need to get there → help of cables? How to get them down if not?)\"*\n> *\"Needing a drilling machine to unscrew the lights?\"*\n\n**How it plays:** the run opens with the lighting rig scattered across the floor, or with dead bulbs in lamps hanging up high. Players have to:\n1. **Get to the lamp:** climb the truss or a ladder, swing on a cable, or do what real crews do and **lower the bar**. On a [fly system](https://en.wikipedia.org/wiki/Fly_system), one player works the rope while another changes the lamp at stage level.\n2. **Open it:** some lamps need a **tool** (a drill or screwdriver) before the bulb can be swapped.\n3. **Put it back:** hang the lamp and point it at the right spot.\n\n**Pillars:**\n- **P2:** a strong case for \"tools that play with the same limited verbs\". The drill is just a *use* on a lamp, and cable, ladder and fly bar are three ways to solve the same \"it's up high\" problem.\n- **P3:** lowering the bar is real crew practice, shown in a simplified way.\n- **P4:** the fly-bar route needs two players (one on the rope, one on the lamp).\n\n**Similar games:**\n- [Tools Up!](https://en.wikipedia.org/wiki/Tools_Up!): chaotic co-op renovation where tools get passed between players.\n- [Moving Out](https://en.wikipedia.org/wiki/Moving_Out_(video_game)): co-op physics carrying.\n- [Human: Fall Flat](https://en.wikipedia.org/wiki/Human:_Fall_Flat): clumsy physical climbing and grabbing.\n\n**Open questions:**\n- Is the drill a single tool the team has to share and hand around? That could be a nice source of P4 pressure.\n- How does climbing work in VR and AR? Lowering the bar might be the only route that works well on every device.\n",
    "pillars": [
@@ -1315,12 +1923,78 @@
    ],
    "status": "dropped"
   },
+  "Notes/Onboarding and the crew's values.md": {
+   "title": "Onboarding and the crew's values",
+   "type": "note",
+   "steps": [
+    "AR-35"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *Communication and forms of learning* (section \"The Onboarding Process\", \"Learning styles\", \"Ways to learn beyond reading\", properties) and *Opereland marketed* (section 6, measurement targets).\n\n## The idea\n\nOnboarding is where a new crew learns what is expected of them, not only which button does what. Léa's notes put the values first:\n\n> *\"The onboarding process should also have all the VALUES we want players to uphold.\"*\n\n> *\"Like Silvio Stampiglia (OPERA) it's about incorporating or introducing the code of honor within the opera/experience itself. The plot serves as an example for the public.\"*\n\nSilvio Stampiglia was an Italian librettist; Léa's reading is that the story itself carried a code of conduct and showed it to the audience. The game version would be an introduction in which the crew *sees* the code lived out, for example in the plot of the first aria, instead of reading a rules list. This is an idea; what the values are has not been written down yet.\n\n## Several senses\n\n> *\"The onboarding should be textual as much as visual, and if it could be auditive, why not?\"*\n\nThis is the same principle as [[Information in two channels]], applied to the first minutes of play.\n\n## Learning styles, condensed\n\nLéa saved a summary of the VARK model (people use a mix, not one style). It maps onto onboarding like this:\n\n| Style | What it suggests for onboarding |\n| --- | --- |\n| Visual | diagrams, maps, pictures, short videos |\n| Auditory | spoken or sung guidance, discussion in the crew |\n| Kinesthetic | doing the task, hands-on practice |\n| Reading and writing | short text, lists |\n\nLearning styles theory is contested as a way to *sort* people, so the useful reading is the one Léa's source also gives: mix methods (watch a demonstration, talk it through, then try it). The same page lists related approaches, of which two fit the game: *collaborative learning* (learning with peers) and *discovery learning* (finding things out instead of being told).\n\n## Status in the research database\n\n- Thread: *Communication and forms of learning*, status Investigating, keyword Onboarding.\n- Its \"Established design hypothesis\" field is a question, not a decision: *\"How can the UX/UI of the platform facilitate the palyers' experience?\"*\n- Next step: *\"Establishing Onboarding Process\"*.\n\n## Targets from the marketing page\n\nThe *Opereland marketed* page proposes these, and labels them *\"planning hypotheses, not external benchmarks\"* to be set after a pilot:\n\n- Onboarding completion: 60%+\n- First activity completion: 50%+\n\nThey are for the wider platform; use them as a measure to test the onboarding, not as a requirement.\n\n## Open questions\n\n- What are the values, and who decides them?\n- Is onboarding a separate tutorial, or the first minutes of a real run?\n- Where does the Lobby end and the game's own onboarding begin ([[Game High-Level Architecture]])?\n",
+   "pillars": [],
+   "status": "under test"
+  },
+  "Notes/Open-air and site-specific opera.md": {
+   "title": "Open-air and site-specific opera",
+   "type": "note",
+   "steps": [
+    "AR-36"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *Opera: An Atlas of Performance Spaces* (under *What is Opera*), *What are the things Opera (doesn't) allow in its actual format?* and *What is an opera looking like when it affords multiplicity of POV?*. Companion to [[Opera houses - front and back of house]] and [[Theatre types from the opera-genre research]]; these are precedents for houses that break the traditional layout, not decisions.\n\n## Precedents\n\n| Place | Year | What it does with space |\n| --- | --- | --- |\n| Arena di Verona | festival from 1913; 1958 photo | An ancient amphitheatre as auditorium. The 1913 *Aida* used three-dimensional monumental scenery by Ettore Fagiuoli; the 1958 *La Favorita* shows a vast scenic facade with the orchestra in front |\n| Black-box theatre | contemporary | Flexible seating configurations; the atlas calls it a typology, not one named opera venue |\n| National Taichung Theater (Toyo Ito) | 2016 | Continuous curved concrete surfaces make an interior landscape instead of corridors and rooms |\n| *Hopscotch* (The Industry), Los Angeles | 2015 | A mobile opera: the audience travels through the city in cars and meets scenes at different locations, so \"the city becomes the performance infrastructure\" |\n| Holland Opera at Werkspoorkathedraal, Utrecht | contemporary | A former industrial hall: exposed structure, large spans, no conventional auditorium |\n| *The Mile-Long Opera* (David Lang, Mark Dion, Claudia Rankine and others), New York | 2018 | A distributed chorus along an extended public route; the audience moves and the city is the venue |\n| *Mittwoch aus Licht* (Stockhausen, Birmingham Opera Company), Argyle Works | 2012 | A former works with several rooms; performers in unconventional positions, audience moving through; the building becomes part of the dramaturgy |\n\nThe atlas's own comparison prompt: fixed versus mobile audience; proscenium versus flexible or in-the-round; architecture as a container versus architecture as a route, landscape or active scenic element.\n\nIdea, not a decision: a generated house could sometimes be one of these (an open arena, an industrial hall) instead of a proscenium theatre. Any such house would still need the front and back of house described in [[Opera houses - front and back of house]].\n\n## A turning stage\n\nFrom *What are the things Opera (doesn't) allow in its actual format?*, under the heading *Turning 3D stages*:\n\n> *\"Check storm section of the opera.\"*\n> *\"Revolving experience that shows a lot of movements in and out the 'house'.\"*\n\nVideo: https://www.youtube.com/watch?v=3h3vPg9yBFg\n\nThe Notion page also holds a screen recording (24 Nov 2026, 10:21), which is not copied here. Open question: could a house turn or revolve during a run, and what would that do to the jobs of the crew?\n\n## Sets and props from the partner houses\n\nFrom *What is an opera looking like when it affords multiplicity of POV?*:\n\n> *\"We could use the existing repositories of sets and probs that have been used so far by our 3 opera houses, but what if we could also source some others. Could we even find a way to make it represent a local context? Or a situation much closer to real life for players.\"*\n\nOpen questions: can generated houses draw on the three partner opera houses' set and prop repositories, and could a house take a local or everyday setting? Related videos on the page: https://www.youtube.com/watch?v=CidpggofmdY&t=61s and the one above. The same page links sets to \"a 3D recollection #trophies\", which is picked up in [[Keepsake camera and points of view]].\n\n## Images\n\n![La Favorita at the Arena di Verona, 1958, act II: monumental scenery and the orchestra in front](../Notes/assets/lea-research/verona-arena-1958.jpg)\n*La Favorita at the Arena di Verona, 1958 season, act II (Touring Club Italiano photograph): the arena's scale used for monumental scenic architecture and a large ensemble, with the orchestra in front.*\n\n![Holland Opera performance in the Werkspoorkathedraal, a former industrial hall](../Notes/assets/lea-research/holland-opera-industrial-hall.jpg)\n*Holland Opera in the Werkspoorkathedraal, Utrecht: a former industrial hall used with no proscenium or fixed auditorium (the atlas notes the date and photographer are still to be confirmed).*\n\n![Hopscotch: a performer beside a plywood motorcycle prop under a metro line](../Notes/assets/lea-research/hopscotch-motorcycle-prop.jpg)\n*Hopscotch (The Industry, Los Angeles, 2015): a performer beside a plywood motorcycle prop on a patch of lawn under an elevated rail line, one of the scenes placed around the city.*\n\nRights: the atlas says its images are mixed-source and not rights-cleared.\n",
+   "pillars": [],
+   "status": "under test"
+  },
+  "Notes/Opera as lore and a crafts game.md": {
+   "title": "Opera as lore and a crafts game",
+   "type": "note",
+   "steps": [
+    "AR-04"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *What is digital theater and what are its perks?*, *What is Opera?* and *Communication and forms of learning*. Background for the core premise (players run an opera night); these are Léa's reasons and ideas, not tested design.\n\n## Counter Wagner\n\n> *\"The main takeaway I would explore based on this research results, is trying to counter Wagner's era of Opera in all that it proposed. Which is considered, as far as I understood, to have shaped a lot of modern opera production\"*\n\n> *\"→ an idea would be to revisit Richard Wagner's \"total work of art\" (Gesamtkunstwerk) which sought to bring together all the arts in a single creation. Operaland proposes to revisit many crafts that are part of the making of opera, to be part of the design of the opera experience, and to hopefully feel part of the finished product.\"*\n\n> *\"By being part of the design of the experience, not only do we hope for players to feel a sense of belonging to Operaland, but also to gain knowledge and agency in the process.\"*\n\nLinks: [Richard Wagner](https://en.wikipedia.org/wiki/Richard_Wagner), [Total work of art](https://en.wikipedia.org/wiki/Total_work_of_art), [History of opera](https://en.wikipedia.org/wiki/History_of_opera). The premise already puts players in the crafts of the night (AR-04, and the five jobs of AR-06); this is the research reason behind it. It also matches Pillar 3, showing the breadth of roles rather than the depth of one.\n\n## From \"What is Opera?\"\n\n- *\"Theatre = social space\"*: the theatre is where an opera is appreciated together.\n- Precedent: *\"In 2006, the Metropolitan Opera in New York launched the 'Live in HD' project\"* (the page leaves the sentence unfinished).\n- Opera as intangible heritage: the Amsterdam School for Heritage, Memory and Material Culture's group aims to study opera \"as intangible heritage, a vehicle for social change\" and how it engages with digital technologies. [AHM page](https://ahm.uva.nl/content/research-groups/opera-as-an-intangible-heritage-the-past-and-present-of-opera-in-a-digital-age/opera-as-an-intangible-heritage.html).\n- The history timeline on that page (1590 to today) is background only and is not copied here.\n\n## Two ways it works\n\n> *\"two ways it works 1) phone where its a bit like holodesk and your own personal world projected (AR) onto your physical location 2) on the computer where you visit all the worlds and get artefacts knowledge\"*\n\nA note about the platform rather than the game. See [[Operaland platform and Lobby]].\n\n## Real material as lore\n\nFrom *Communication and forms of learning*, under *Ways of learning → GTA6 and life occurrences*:\n\n> *\"What if we integrated \"real\" material from opera not in the pristine and pre-recorded way but to support the lore around opera and to kind of also critique and explore the genre. This could also integrate like posters and publications around the opera plots or how they integrate, let's say, a critique of the dominating class.\"*\n\n> *\"The same way GTA6 incorporates real-life legislations and compliances into its game, why not make it tied to reality and an extension of some sorts but with the cool perks it brings?\"*\n\n> *\"The experience is also fun, the world is vast and has a bunch of props you can interact with.\"*\n\n![GTA 6's in-game animal encyclopedia with locked entries to discover](../Notes/assets/lea-research/gta-animal-encyclopedia.jpg)\n*GTA 6's in-game animal encyclopedia, with locked entries to discover: Léa's example of real-world material folded into a game's lore.*\n\nOpen questions:\n- Which real opera material (posters, publications, plot critiques) would become objects players can find, and where?\n- Is this the Lobby's job (the digital museum) or the game's?\n",
+   "pillars": [
+    "what-not-how",
+    "teamwork"
+   ],
+   "status": "in use"
+  },
+  "Notes/Opera genre index.md": {
+   "title": "Opera genre index",
+   "type": "note",
+   "steps": [
+    "AR-22"
+   ],
+   "body": "\nFrom Léa's research database (Notion): the *Opera Genres — Space, Audience & Context* database, 82 genres taken from Wikipedia's [List of opera genres](https://en.wikipedia.org/wiki/List_of_opera_genres). The stage patterns and mobility labels are explained in [[Theatre types from the opera-genre research]].\n\nBackground only. Each family below shares one stage typology and one audience-mobility tendency; the table lists the genres in it. Where the database lists synonyms together in one entry, they stay on one row.\n\n## Caveats\n\n- The database's own note: *\"These are broad tendencies. The genre label alone does not determine audience behaviour; city, date, venue, ticket class and production practice matter. Some glossary entries are synonyms, subgenres or compositional practices rather than independent architectural types.\"*\n- **Misfiled entries:** *Zeitoper* sits under Wagnerian and modern (Very restricted) and *Semi-opera / dramatic opera* under 19th-century opera, which do not obviously match their families.\n- Within a family, the mobility and typology text is identical for every genre, so the table adds no per-genre detail beyond the name and confidence.\n- Confidence: 34 genres are *Well established*, 46 *Typical but variable*, 2 *Not applicable* (radio and television opera).\n\n## Court and ceremonial (10)\n\n- **Stage typology:** Court hall, palace theatre, garden, chapel or temporary perspective stage.\n- **Audience mobility:** Integrated, Social\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Serenata | Integrated, Social | Typical but variable |\n| Geistliche Oper | Integrated, Social | Typical but variable |\n| Dramma pastorale | Integrated, Social | Typical but variable |\n| Azione teatrale | Integrated, Social | Typical but variable |\n| Rappresentazione sacra | Integrated, Social | Typical but variable |\n| Componimento da camera / Componimento drammatico / Componimento pastorale | Integrated, Social | Typical but variable |\n| Azione sepolcrale / Sepolcro | Integrated, Social | Typical but variable |\n| Favola in musica | Integrated, Social | Typical but variable |\n| Festa teatrale | Integrated, Social | Typical but variable |\n| Azione sacra | Integrated, Social | Typical but variable |\n\n## French Baroque (7)\n\n- **Stage typology:** Deep proscenium with wing-and-shutter scenery, perspective painting and machinery; horseshoe or tiered auditorium with boxes, galleries and parterre.\n- **Audience mobility:** Limited, Social\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Acte de ballet | Limited, Social | Typical but variable |\n| Tragédie en musique | Limited, Social | Typical but variable |\n| Ballet héroïque | Limited, Social | Typical but variable |\n| Pastorale héroïque | Limited, Social | Typical but variable |\n| Opéra-ballet | Limited, Social | Typical but variable |\n| Tragédie lyrique / Tragédie / Opéra-tragédie | Limited, Social | Typical but variable |\n| Comédie lyrique | Limited, Social | Typical but variable |\n\n## Italian Baroque and Classical (15)\n\n- **Stage typology:** Proscenium with perspective scenery and wing machinery; horseshoe auditorium, stacked private boxes, galleries and parterre/stalls.\n- **Audience mobility:** Limited, Social\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Dramma per musica | Limited, Social | Well established |\n| Commedia in musica / Commedia per musica / Commedia | Limited, Social | Well established |\n| Dramma giocoso | Limited, Social | Well established |\n| Burletta / Burla / Burletta per musica / Burlettina | Limited, Social | Well established |\n| Opera seria | Limited, Social | Well established |\n| Melodramma serio | Limited, Social | Well established |\n| Dramma eroicomico | Limited, Social | Well established |\n| Opera semiseria / Dramma semiserio / Dramma tragicomico / Dramma di sentimento | Limited, Social | Well established |\n| Opera eroica | Limited, Social | Well established |\n| Divertimento giocoso | Limited, Social | Well established |\n| Pasticcio | Limited, Social | Well established |\n| Intermezzo / Entr'acte / Zwischenspiel | Limited, Social | Well established |\n| Dramma comico / Dramma comico per musica | Limited, Social | Well established |\n| Farsa / Farsetta | Limited, Social | Well established |\n| Opera buffa | Limited, Social | Well established |\n\n## Popular and fairground (18)\n\n- **Stage typology:** Small proscenium, temporary fairground booth, popular theatre or multipurpose playhouse; sometimes a simple platform with limited scenery.\n- **Audience mobility:** Participatory, Social\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Liederspiel | Participatory, Social | Typical but variable |\n| Comédie mêlée d'ariettes | Participatory, Social | Typical but variable |\n| Tonadilla | Participatory, Social | Typical but variable |\n| Opéra comique en vaudeville | Participatory, Social | Typical but variable |\n| Schauspiel mit Gesang | Participatory, Social | Typical but variable |\n| Comédie en vaudeville / Drame forain | Participatory, Social | Typical but variable |\n| Ballad opera | Participatory, Social | Typical but variable |\n| Singspiel | Participatory, Social | Typical but variable |\n| Sainetillo | Participatory, Social | Typical but variable |\n| Characterposse | Participatory, Social | Typical but variable |\n| Opéra comique | Participatory, Social | Typical but variable |\n| Situationsposse | Participatory, Social | Typical but variable |\n| Zauberposse | Participatory, Social | Typical but variable |\n| Lokalposse | Participatory, Social | Typical but variable |\n| Afterpiece | Participatory, Social | Typical but variable |\n| Syngespil | Participatory, Social | Typical but variable |\n| Posse mit Gesang / Posse / Possenspiel / Possenspil | Participatory, Social | Typical but variable |\n| Sainete | Participatory, Social | Typical but variable |\n\n## 19th-century Romantic and grand opera (14)\n\n- **Stage typology:** Large proscenium, deep wings, fly tower, orchestra pit and elaborate scenic machinery; auditorium with boxes, balconies, galleries and stalls.\n- **Audience mobility:** Limited, Social\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Grand opéra | Limited, Social | Well established |\n| Fait historique | Limited, Social | Well established |\n| Rescue opera | Limited, Social | Well established |\n| Verismo | Limited, Social | Well established |\n| Spieloper | Limited, Social | Well established |\n| Opera ballo | Limited, Social | Well established |\n| Zauberoper | Limited, Social | Well established |\n| Melodramma | Limited, Social | Well established |\n| Opéra lyrique / Pièce lyrique / Conte lyrique / Épisode lyrique | Limited, Social | Well established |\n| Märchenoper / Märchenspiel / Feenmärchen / Volksmärchen | Limited, Social | Well established |\n| Romantische Oper | Limited, Social | Well established |\n| Drame lyrique | Limited, Social | Well established |\n| Semi-opera / dramatic opera | Limited, Social | Well established |\n| Opéra | Limited, Social | Well established |\n\n## Operetta and musical theatre (7)\n\n- **Stage typology:** Small-to-medium proscenium theatre; conventional boxes/stalls or popular commercial auditorium; dance and quick scene changes.\n- **Audience mobility:** Limited, Social\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Savoy opera | Limited, Social | Typical but variable |\n| Opérette vaudeville | Limited, Social | Typical but variable |\n| Opéra bouffon | Limited, Social | Typical but variable |\n| Operetta / Opérette / Operette | Limited, Social | Typical but variable |\n| Opérette bouffe | Limited, Social | Typical but variable |\n| Saynète | Limited, Social | Typical but variable |\n| Opéra bouffe | Limited, Social | Typical but variable |\n\n## Wagnerian and modern (5)\n\n- **Stage typology:** Bayreuth model: fan-shaped auditorium, steep rows, no traditional side boxes, concealed orchestra pit, double proscenium and darkened auditorium. Other Musikdrama productions used ordinary proscenium houses.\n- **Audience mobility:** Very restricted\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Handlung | Very restricted | Well established |\n| Bühnenfestspiel | Very restricted | Well established |\n| Zeitoper | Very restricted | Well established |\n| Bühnenweihfestspiel | Very restricted | Well established |\n| Musikdrama | Very restricted | Well established |\n\n## Modern and mediated (6)\n\n- **Stage typology:** Studio, black box, small proscenium, concert platform, school hall, broadcast studio or no physical stage (radio, television).\n- **Audience mobility:** Limited or Not applicable (see table)\n\n| Genre | Mobility | Confidence |\n| --- | --- | --- |\n| Radio opera | Not applicable | Not applicable |\n| Schuloper | Limited, Not applicable | Typical but variable |\n| Chamber opera | Limited, Not applicable | Typical but variable |\n| Songspiel | Limited, Not applicable | Typical but variable |\n| Television opera | Not applicable | Not applicable |\n| Opera-oratorio | Limited, Not applicable | Typical but variable |\n",
+   "pillars": [
+    "chaos"
+   ],
+   "status": "under test"
+  },
+  "Notes/Opera houses - front and back of house.md": {
+   "title": "Opera houses - front and back of house",
+   "type": "note",
+   "steps": [
+    "AR-36"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *What is digital theater and what are its perks?* and *Opera: An Atlas of Performance Spaces* (under *What is Opera*), plus the line on scene changes in *What is Opera?*. Background for AR-36 (every generated house keeps a front and a back of house); the open-air and flexible precedents are in [[Open-air and site-specific opera]] and the genre material in [[Theatre types from the opera-genre research]].\n\n## Léa's stance\n\n> *\"We want to keep a sense of space and refer to the existing architecture of the opera house (front and back of house); however, we see the potential in changing up the traditional architecture by which opera spaces operate. This would allow for more flexibility, which we think, in time, will also favor social cohesion\"*\n\n> *\"For starters, the architecture of opera houses has often represented the social, political, and economical climate of its time.\"*\n\nTwo halves: keep the **front of house** (foyers, auditorium) and **back of house** (stage house, wings, dressing rooms) recognisable, but let the layout around them change. This is the research stance behind AR-36, not a tested rule.\n\n## Historic families, read for front and back of house\n\nCondensed from the atlas (court halls to Bayreuth). The atlas's own \"spatial readings\" are quoted loosely; the last column is a reading for generated houses and is an idea, not a decision.\n\n| Family | Examples in the atlas | Audience and stage | What it could mean for a generated house |\n| --- | --- | --- | --- |\n| Court halls and temporary festival theatres | Callot's 1617 intermezzi, Inigo Jones's Whitehall hall for *Florimène* (1635) | An existing palace hall converted for one event; frontal, axial or processional; the palace stays part of the scenery | Front and back are improvised inside a room that was not built as a theatre |\n| Renaissance perspective and early permanent court theatres | Teatro Olimpico (Vicenza), Sabbioneta, Teatro Farnese (Parma, inaugurated 1628) | Permanent auditorium, semi-ellipse or U of seating, fixed frontal view; the proscenium is a threshold to a changeable fictional world | One clear axis from the audience to the stage opening, with the back of house hidden behind it |\n| Baroque machine theatres | Bibiena scenes, Teatro Regio (Turin), the *Encyclopédie* machinery plates | Deep proscenium, wings and machinery for scene changes | The back of house is as big as the front and full of working parts |\n| Public commercial opera houses | San Cassiano (1637, a modern reconstruction), La Fenice, La Scala, San Carlo | Horseshoe auditorium with stacked boxes; the audience also watches itself | Front of house is a social diagram of tiers and circulation |\n| Grand opera houses | Palais Garnier | Grand stair and foyers as part of the spectacle; large stage house behind | Front-of-house circulation can be a space in its own right |\n| Wagnerian reform theatre | Bayreuth Festspielhaus (1872–76) | Fan-shaped seating, fewer private boxes, orchestra recessed in a covered pit | A single seating field, and a pit set below the stage line |\n\nThe Bayreuth pit is the nearest precedent to the pit work already in the design log (see AR-18 to AR-27).\n\n## Scene changes\n\nFrom the Baroque section of *What is Opera?*:\n\n> *\"→ Will have multiple changes of scenery per act. Interesting to see how that could be translated with What is digital theater and what are its perks?\"*\n\nAn open question, not a proposal: how a digital house could change scenery several times in one act. It touches the sets job (AR-06).\n\n## Images\n\n![Palais Garnier cross-section: grand stair and foyers in front, stage house behind](../Notes/assets/lea-research/garnier-cross-section.jpg)\n*Palais Garnier, cross-section (drawing published c. 1880): the grand stair and foyers sit beside and in front of the auditorium, the stage house behind.*\n\n![Teatro Farnese plan: U-shaped seating before a proscenium stage](../Notes/assets/lea-research/teatro-farnese-plan.jpg)\n*Teatro Farnese, Parma (inaugurated 1628): U-shaped seating before a proscenium stage, with a view of the stage opening.*\n\n![Giuseppe Galli Bibiena perspective set for a festa teatrale](../Notes/assets/lea-research/bibiena-festa-teatrale.jpg)\n*Giuseppe Galli Bibiena, engraved perspective set for a festa teatrale (Augsburg series, 1740–44): a stage set seen at an oblique angle, not from one central vanishing point.*\n\n![Bayreuth Festspielhaus section with the sunken pit outlined in red](../Notes/assets/lea-research/bayreuth-section.jpg)\n*Bayreuth Festspielhaus, section (c. 1872): the orchestra pit, outlined in red, is sunk below the audience's sightline.*\n\n![Bayreuth Festspielhaus plan with fan-shaped rows](../Notes/assets/lea-research/bayreuth-plan.jpg)\n*Bayreuth Festspielhaus, plan (1876): fan-shaped seating rows with the stage and dressing rooms behind.*\n\nRights: the atlas says its images are mixed-source and not rights-cleared, so check each source before any public use.\n",
+   "pillars": [],
+   "status": "under test"
+  },
+  "Notes/Operaland platform and Lobby.md": {
+   "title": "Operaland platform and Lobby",
+   "type": "note",
+   "steps": [
+    "AR-02"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *Opereland marketed* (the main source, status Synthesizing), *Communication and forms of learning*, *What have been alternative ways of disseminating Opera*, *Which public can be reached easily by the consortium partners*, *How could we extend the virtual experience inside of the physical opera houses* and *How can we create a sense of community and afford the possibility of making \"friends\"*. The last three are nearly empty.\n\nContext for the Lobby and Live areas in [[Game High-Level Architecture]]. Most of this is platform and marketing thinking; the page itself says *\"These are hypothesis which could be use to develop our marketing strategies\"* and, of its open points, *\"These are not settled decisions.\"*\n\n## Strategic direction (a recommendation, not a decision)\n\nThe page compares a *virtual opera house* (risks becoming another way to watch opera) with a *persistent cultural world* (shared spaces, events, creation, community), and recommends the second, built on the three opera houses' content and expertise.\n\n> *\"Keep the first experience accessible on web, mobile and desktop; make VR an optional deeper layer rather than a requirement.\"*\n\nThis agrees with the device list in AR-03. It adds that schools or opera houses could lend VR equipment.\n\n## Lobby ideas\n\n- **Information point / \"What's happening in opera?\" board:** current productions, premieres, tickets, streams.\n- **OperaVision portal** and **watch parties:** a shared viewing and discussion space, subject to agreement with OperaVision.\n- **Backstage or gossip corner:** artist interviews, rehearsal details, production stories.\n- **Theme spaces:** recurring prompts such as *\"What are we feeling this week?\"*, answered with artefacts, not only text; voluntary, moderated, no mental-health claims.\n- **Microdrama as a channel in the Lobby**, linked to marketing (Léa, on *Communication and forms of learning*; an open question).\n- Editorial principle: not a news feed. Information should be found through places, characters and objects.\n\n## Ties with the physical houses\n\n- Invite ticket buyers to explore before or after a show; foyer QR codes.\n- An open question from the page, which pulls against randomised houses (AR-22):\n\n> *\"people joining in from the same physical location linked to opera house and a production could play with this production only instead of another randomised opera in the house section of Operaland or the lobby gets a make over relating to the specific production…?\"*\n\n## A gap with the current game\n\nThe marketing text assumes players *create* operas:\n\n> *\"'You can design an opera; what would yours look like?' The possibility of creating an opera, building its stage and shaping its world may be a more compelling entry point for new audiences...\"*\n\nIt also speaks of \"Build a stage\", \"Design Opera in mission\" and player-made stages as trophies and teasers. The current premise (AR-04) is that the crew calls in sick and players *run* the night; there is no stage-building. If this message is used, either the game needs a creative mode or the marketing must be reworded. Open question, not a plan.\n\n## Audiences and channels, briefly\n\nWorking priority in the page: digital explorers and creative cultural explorers as the growth audience, existing opera audiences as the founding community, students and educators as institutional partners. Channels named: creator and gaming communities, universities, the houses' newsletters and ticketing, festivals (for example Ars Electronica, Gamescom), and posters or stickers with QR codes. See also [[Trophies, sharing and consent]] for how player work could travel outside the game.\n\n## Dissemination literature (3 lines)\n\n- The thread *What have been alternative ways of disseminating Opera* (status Parked) collects papers on opera in radio, internet and XR, including Wang Yicong (2022), \"Study of Strategies for High-Quality Communication of Opera Culture in the Context of Media Integration\", on Chinese opera and media convergence.\n- A saved passage asks of the Telematic Connections exhibition: *\"Is there content besides technology? Engagement beyond entertainment?\"* It quotes Roy Ascott, 1990: *\"Is there love in the telematic embrace?\"*\n- Mentioned in passing: *\"Opera culture is not an exhibit in a museum, but a movable work of art.\"*\n\n## Left to the marketing team\n\nCase studies, KPI funnel, budget, approval roles and the 15 teaser concepts are project and marketing planning, kept in Léa's original page, not here.\n",
+   "pillars": [],
+   "status": "in use"
+  },
   "Notes/Patch the rig.md": {
    "title": "Patch the rig",
    "type": "note",
    "steps": [
     "AR-06",
-    "AR-15"
+    "AR-15",
+    "AR-32"
    ],
    "body": "\nIdea 3 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.\n\n> *\"Connect the cables from the console to the lights, so you have to walk around and go all the way up to the lights or speakers\"*\n\n**How it plays:** a cable comes out of the lighting or sound console. A player grabs the end and walks it through the house to a lamp or speaker. The cable trails behind them, has a maximum length, and can snag on things or trip other players. Plugging it in turns the device on.\n\n**Pillars:**\n- **P1:** cables crossing the house become their own small mess.\n- **P2:** the whole job is only *grab → carry → place*.\n- **P3:** shows that light and sound are controlled from a console, without teaching DMX.\n- **P4:** cables crossing each other mean players have to agree on routes.\n\n**Similar games:**\n- [Unravel](https://en.wikipedia.org/wiki/Unravel_(video_game)) and [Unravel Two](https://en.wikipedia.org/wiki/Unravel_Two): a yarn line that trails behind you and has a limited length.\n- [Unrailed!](https://en.wikipedia.org/wiki/Unrailed!): co-op laying a track across the map against the clock.\n\n**Open questions:** Can the same cable later carry other things (a lamp, a prop) to tie into idea 8? Cables that bend and drape are expensive to simulate and to sync over the network, so a simplified straight-segment cable may be needed.\n",
    "pillars": [
@@ -1409,6 +2083,31 @@
     "teamwork"
    ],
    "status": "in use"
+  },
+  "Notes/Theatre types from the opera-genre research.md": {
+   "title": "Theatre types from the opera-genre research",
+   "type": "note",
+   "steps": [
+    "AR-22"
+   ],
+   "body": "\nFrom Léa's research database (Notion): *Audience behaviour and stage architecture across opera genres*, its *Readable Stage & Audience Diagrams* page and the thread *What are the modern variants to horseshoe stages?*. The 82 genres are listed in [[Opera genre index]].\n\nThis is historical background for the theatre generator, not a decision. Where a design use is suggested, it says so.\n\n## Key finding\n\n> *\"the opera genre did not necessarily determine the audience's freedom of movement. The period, country, venue, social class and type of performance often mattered just as much.\"*\n\n> *\"Baroque opera could be performed in a theatre where spectators sat in private boxes, but also in court settings where the boundaries between performers and spectators were much less rigid.\"*\n\nThe database repeats it: *\"The genre label alone does not determine audience behaviour; city, date, venue, ticket class and production practice matter.\"* The labels below are tendencies, not rules.\n\n**Suggested direction (not decided):** key the generator on the venue pattern, and treat the genre only as flavour.\n\nAlso from the research: opera did not always happen in a dedicated opera house. It *\"developed through courtly rooms, palace halls, temporary festival structures, public theatres, commercial playhouses, and eventually purpose-built opera houses and experimental performance spaces.\"*\n\n## The eight stage patterns\n\nEach genre in the database is linked to one of these. Individual venues differ.\n\n### 1. Court and ceremonial\nMobility: **Integrated, Social**. Guests share the hall or garden; stage access is by invitation only.\n```\n        INVITED GUESTS / COURTIERS\n     (seated, standing, or circulating)\n                   |\n           PALACE HALL / GARDEN\n                   |\n            [ TEMPORARY STAGE ]\n                performers\n```\nTypical genres: favola in musica, dramma pastorale, festa teatrale, serenata, azione teatrale, azione sacra, sepolcro, componimento da camera.\n\n### 2. French Baroque\nMobility: **Limited, Social**. The audience circulates among boxes and foyers; the stage is a separate performer zone.\n```\n      BOXES        GALLERIES\n     [ ][ ][ ]    [       ]\n                 /\n              AUDIENCE\n                 |\n          PROSCENIUM FRAME\n     | wings | painted scenery |\n     |        DEEP STAGE       |\n```\nTypical genres: tragédie en musique, opéra-ballet, acte de ballet, ballet héroïque, pastorale héroïque, comédie lyrique.\n\n### 3. Italian Baroque and Classical\nMobility: **Limited, Social**. Box visits and socialising happen inside the auditorium and foyer, not on the stage.\n```\n        PRIVATE BOXES [ ][ ][ ]\n        PRIVATE BOXES [ ][ ][ ]\n        GALLERIES / PARTERRE\n                  |\n              PROSCENIUM\n                  |\n           PERSPECTIVE STAGE\n            wings + machinery\n```\nTypical genres: opera seria, opera buffa, dramma per musica, dramma giocoso, intermezzo, farsa, pasticcio, opera semiseria.\n\n### 4. Popular and fairground\nMobility: **Participatory, Social**. Vocal response and direct address are possible; the research says this *\"does not imply routine stage access\"*.\n```\n      CROWD / STANDING SPECTATORS\n        close to the playing area\n                  |\n          [ SMALL PLATFORM ]\n          [    OR BOOTH    ]\n              performers\n```\nTypical genres: comédie en vaudeville, drame forain, opéra comique, ballad opera, Singspiel, tonadilla, sainete, Posse mit Gesang.\n\n### 5. 19th-century Romantic and grand opera\nMobility: **Limited, Social**. The audience watches from designated places; promenading is in foyers and staircases.\n```\n        BOXES / BALCONIES\n         STALLS / GALLERY\n                |\n         PROSCENIUM FRAME\n     | wings and fly tower |\n     |      DEEP STAGE     |\n     |  scenery / chorus   |\n```\nTypical genres: grand opéra, opéra, drame lyrique, rescue opera, Romantische Oper, opera ballo, verismo.\n\n### 6. Operetta and musical theatre\nMobility: **Limited, Social**. The audience is mostly seated with a lively social atmosphere; the stage stays distinct.\n```\n        BOXES / BALCONIES\n        STALLS / AUDIENCE\n               |\n           PROSCENIUM\n               |\n          COMPACT STAGE\n     quick changes / dance / song\n```\nTypical genres: operetta, opérette, opéra bouffe, opérette vaudeville, Savoy opera, saynète.\n\n### 7. Wagnerian music drama (Bayreuth model)\nMobility: **Very restricted**. A seated, darkened auditorium; boxes and social display are deliberately reduced. This is the Bayreuth ideal, not every venue used for Wagner.\n```\n         FAN-SHAPED SEATING\n      /  /  /  /  /  /  /\n     /   unified sightlines  /\n                |\n         DOUBLE PROSCENIUM\n                |\n           STAGE WORLD\n\n     [ concealed orchestra pit ]\n```\nTypical genres: Musikdrama, Handlung, Bühnenfestspiel, Bühnenweihfestspiel.\n\n### 8. Modern, chamber, educational and mediated\nMobility: **Limited / Not applicable** (chamber, school, Songspiel, opera-oratorio) or **Not applicable** (radio, TV). Mobility depends on the production concept.\n```\nBLACK BOX:           CONCERT PLATFORM:\n\n  audience             seated audience\n     |                       |\n [ playing ]             [ STAGE ]\n [   area   ]            performers\n\nRADIO / TV:\nremote listener or viewer -> receiver/screen\n(no shared audience-performance room)\n```\nTypical genres: chamber opera, opera-oratorio, Schuloper, Songspiel, radio opera, television opera.\n\n## The six mobility labels\n\n| Label | Meaning |\n| --- | --- |\n| Very restricted | Seated, attentive auditorium; little movement during the performance |\n| Limited | Mostly seated, with some circulation |\n| Social | Conversation, visiting, promenade or other social use of theatre spaces |\n| Participatory | Vocal response, direct address or other forms of audience participation |\n| Integrated | Audience and performance share a connected ceremonial or spatial environment |\n| Not applicable | No shared physical performance space |\n\n## How this compares with AR-11\n\n[[VOPUS game concepts by Thibaud]] lists seven floor-plan typologies for the house: courtyard, threshold, temple, circle, longhouse, round and horseshoe. Only **horseshoe** appears in both lists (the Italian and French patterns mention a horseshoe auditorium). The two lists describe different things:\n- **AR-11's seven** are abstract floor-plan forms.\n- **The eight patterns above** are historical venue types, each with an audience-behaviour tendency.\n\n**Open question for the generator:** keep them as two layers (a floor-plan form plus a venue pattern), pick one, or map one onto the other.\n\n## Horseshoe variants thread\n\nThe thread *What are the modern variants to horseshoe stages?* is a stub: a framing sentence and two inspiration links, with no answer yet.\n- *The Whirlpool* (2026), a virtual space beneath the Hangang Bridge in Seoul.\n- The Backrooms (Wikipedia).\n\nIts only two comments:\n> *\"You're in a frozen space, but still can visit and snoop\"*\n\n> *\"Nice dimension of the real vs digitized\"*\n",
+   "pillars": [
+    "chaos"
+   ],
+   "status": "under test"
+  },
+  "Notes/Trophies, sharing and consent.md": {
+   "title": "Trophies, sharing and consent",
+   "type": "note",
+   "steps": [
+    "AR-23"
+   ],
+   "body": "\nFrom Léa's research database (Notion), pages *Opereland marketed* (sections 5, 10, 12), *What material can be used without IP problems* and *Can we use AI in opera to promote experimentation*.\n\nCompanion to the keepsake test in AR-23, which compares a virtual item with a replay animation ([[Keepsake camera and points of view]]). The marketing page labels its proposals as *\"not settled decisions\"*, and nothing here is decided.\n\n## A trophy as identity\n\n> *\"A trophy should be more than an in-game reward. It could become a portable piece of Operaland identity.\"*\n\nThe page imagines three systems: a personal collection (trophies, objects, memories), recognition for creative work, and recognition for helping the community. It also lists export formats: a vertical card for social media, a still image, a short loop, a stage background, and a QR code or link back to the game.\n\n## Sharing: start small\n\n> *\"Direct publishing to third-party platforms should not be assumed; a downloadable/shareable file plus a platform-specific link may be a more realistic first version.\"*\n\n> *\"Test the smallest useful workflow before promising one-click sharing.\"*\n\nQuestion for AR-23: can the game generate the file itself, or do players capture a screenshot or clip and submit it?\n\n## Reward contribution, not time\n\n> *\"Players should earn recognition in Operaland for what they contribute to the world, not simply for how long they spend playing it\"*\n\n> *\"recognition should not become a popularity contest. It should value different kinds of participation, not only the most visible or technically impressive players.\"*\n\nThe page's example is a player who spends 15 hours exploring alone against one who spends 2 hours building a stage with friends. Its recognition table is explicitly *\"examples, not necessarily features that the game currently supports\"*:\n\n| Player action | Possible recognition |\n| --- | --- |\n| Build a stage | Stage Creator trophy |\n| Collaborate with other players | Collaboration badge |\n| Complete a creative challenge | Special collectible |\n| Attend a live opera event | Event souvenir |\n| Share a creation | Featured Creator recognition |\n| Help another player | Community Contributor badge |\n\nSeveral rows assume stage-building, which the current game does not have. The principle itself fits Pillar 5 (progress through learning and creativity) and Pillar 4 (teamwork over individual grind).\n\n## Consent and IP\n\nIP thread (status Investigating):\n\n> *Emerging hypothesis: \"The work created as well as used for such experience needs to protect the people taking part of it.\"*\n\n> *Established design hypothesis: \"Open source material favors the development of such virtual and participative platforms\"*\n\nBoth are one-line hypotheses with keywords Archive, Audio, IP and Visuals. They connect to AR-12's own note that clips record other players, so they need consent and moderation.\n\nThe marketing page separates two cases. For **player-generated content** it proposes:\n\n- players may share their own creations under published community rules;\n- *\"explicit permission before VOPUS republishes, edits, prints, advertises with or otherwise uses a player's work\"*;\n- rights checks on music, performers and scenery in the submission;\n- crediting by the creator's preference.\n\n> *\"permission to share something personally is not automatically permission for VOPUS or an opera house to use it in paid advertising, print, press or other official communications.\"*\n\nThe page adds that legal and safeguarding advice is needed, especially if minors take part.\n\n## Data rights in practice (Serpentine talk)\n\nLéa's AI thread holds slides from a Serpentine talk on a choir's shared AI dataset. It is a different setting, but the rights it names apply to anyone recorded in a keepsake: processing may not need consent, yet people are entitled to be kept informed, can object, and can ask for deletion.\n\n![Slide: what rights mean in practice for people whose recordings are processed](../Notes/assets/lea-research/data-rights-in-practice.jpg)\n\n*Slide \"What rights in practice?\": processing of data does not require the solo singers' consent, but they are entitled to be kept informed about how recordings are used, can object to further processing, and can ask for their data to be deleted.*\n\n![Polis poll on the choir's AI dataset and model preferences](../Notes/assets/lea-research/polis-consent-poll.jpg)\n\n*A Polis poll used to collect anonymous preferences about future uses of the choir's dataset: people vote Agree, Disagree or Pass on others' statements and can add their own. An example of a consent and voting interface.*\n\n## Open questions\n\n- Does a keepsake clip need each recorded player's consent before it is placed in the Main Hall (AR-12)?\n- Can a player withdraw a keepsake later?\n- Who moderates, and who holds the consent records? The page lists this as a role to be named, with no one assigned.\n",
+   "pillars": [
+    "teamwork",
+    "replay"
+   ],
+   "status": "under test"
   },
   "Notes/VOPUS game concepts by Thibaud.md": {
    "title": "VOPUS game concepts by Thibaud",
@@ -1524,7 +2223,7 @@
    "body": "Each run should be different through some randomness, but learning each aria (level) should give players advantage of knowledge by knowing what's ahead.\n\nAs players progress, we want to add options for complexity to those who would like to test their knowledge and/or have more creative freedom within the defined arias (performances)."
   }
  ],
- "guide": "\n# How the design log works\n\nThe log is rapid Action Research: each step changes one thing, tests it, records what happened and decides what's next. It has three levels: **branches** hold **steps**, and **notes** are assigned to steps.\n\n### The main files\n\nThere's one of each, and the page depends on them.\n\n| File | What it is | Where it shows |\n| --- | --- | --- |\n| `Changelog/Game Design Changelog.md` | every branch, step and merge, oldest first | the tree, Current design, Next tests |\n| `Foundational/Game Design Pillars.md` | the pillars, most important first | beside the title |\n| `Changelog/Guide.md` | this guide | the Guide tab |\n| `Changelog/Settings.md` | the owners who can own a branch, each with their role | the Settings tab |\n| `Changelog/Overview.md` | the tree and current design, written by the build: don't edit | the repo only |\n\n### The folders\n\nThese hold any number of smaller notes, one per file. Templates start with `_`.\n\n| Folder | What goes in it | Where it shows |\n| --- | --- | --- |\n| `Foundational/` | foundation documents: architecture, limitations | the Notes tab, and on the steps they list |\n| `Notes/` | ideas, research, sketches, anything else | the Notes tab, and on the steps they're assigned to |\n\n### Ways to edit\n\n- **On the page:** double-click the `Edit Changelog` launcher for your system in the repo folder (it needs Python 3). Type into a step; it saves when you leave the field. What grows from a step (`+ Step`, `+ Branch`, `Merge`) is at the foot of its panel, with `− Delete step` at the far right. Notes are made and assigned from a step's panel or the note itself, and save as you type. Ctrl+Z undoes. **Open file** and **Open folder** open what you're looking at on your computer.\n- **From another of your devices** (over Tailscale): run `python3 Changelog/serve.py 8123 --host <machine>.ts.net` and `tailscale serve --bg --https=8123 http://127.0.0.1:8123`, then open `https://<machine>.ts.net:8123/Changelog/game-design-changelog.html`. Everything edits as on the computer itself, except **Open file**.\n- **In the markdown:** edit the files by hand or in Obsidian, then run `python3 Changelog/build.py`, or reload the page while the editor runs.\n- **With an AI:** ask Claude Code to \"log this\" or \"close AR-xx\". Its `changelog` skill follows this guide.\n- **To publish:** commit and push to `main`, and GitHub rebuilds the public page. Nothing on the page touches git.\n\n### Search and keys\n\n- **The tree** shows each branch folded to its major step, with its name and number of steps after it. Click the point (or the name) to unfold that branch and see every step; `Esc` or **Close** folds it again. The title page always shows it folded. An abandoned branch (its major step discarded) folds away further, into a dashed stub that curves *back* from the point it grew from, against the way the tree grows: a hollow copy of its branch icon with a **×** in it, and its name; click it to open the branch, or use **Show discarded** above the tree to see them all as lanes (the page remembers your choice).\n- **Search** the whole log with `/` or the Search button: steps, branches and notes, with the tree fading what doesn't match. In an open tab, `/` searches that tab. In a long menu, just type.\n- **Keys:** `?` lists them all. `1`–`5` open the tabs, `←` `→` step through the tree, `Esc` closes the top-most thing. In the editor: `S` + Step, `B` + Branch, `M` Merge, `A` assign a note, `G` assign an image, `Delete` deletes (it asks first), `Ctrl Enter` saves a form. A note saves as you type.\n- **Colours:** teal `+` puts something into the log, red `−` and `×` take it out. A step is shown everywhere by its point from the tree, a branch by its line.\n\n## 1. Branches: split and merge\n\nA branch is one design direction; `main` is the trunk.\n\n- **Split:** a **major** step opens a new branch. A step is major when it changes how one of the pillars (beside the title) shows up in play. Anything else is **minor** and stays on its parent's branch.\n- **Nest:** a major step built on a branch that still has open steps sits inside that branch.\n- **Merge:** once none of a branch's steps are open, it merges back into the branch it came from. Either add a merge entry under its last step, or build the next major step on that last step.\n- **End:** a merged branch takes no more steps. A branch whose major step is discarded is abandoned.\n- **Name** it in short lowercase words joined by hyphens, e.g. `pit-orchestra`, and never reuse a name.\n\nA merge entry, under the branch's last step:\n\n```\n### Merge · pit-orchestra · The pit joins the crew night\n> date: 2026-12-01\n```\n\n## 2. Steps: add, close and change\n\nA step changes **one variable**: one design element you can name, like a rule, a number or a role. If one part could be kept while another is reverted, they are two steps.\n\n- **Add** it below the last step, with the next ID. `parents` is the step it follows: for a minor step, the latest step on its branch; for a major step, the step it builds on.\n- **While it's open**, Observe reads `Not tested yet.` and Reflect is the test to run, `Pending; test whether …`. The Next tests tab lists it.\n- **Close** it when evidence comes in: fill in Observe and Reflect, then set `evidence` and set `status` to `kept` or `discarded`.\n- **Change it again** with a new step under the same variable name, and set the old step to `superseded by AR-xx`.\n- **Keep** every step that was tried, even a failed one: close it instead. Delete only a mistake.\n\nA new step:\n\n```\n### AR-28 · Pit cues · Musicians wave when they need something\n> branch: pit-orchestra · scale: minor · parents: AR-27 · date: 2026-12-08 · evidence: desk analysis · status: open\n\n- **Plan:** What to change, why, and what you expect to see.\n- **Act:** What was changed.\n- **Observe:** Not tested yet.\n- **Reflect:** Pending; test whether the crew notices a wave mid-aria.\n![A caption](images/cues.png)\n```\n\n- Each field is **one line**. Neither the variable nor the change may contain ` · `.\n- `evidence` is the strongest the step rests on: `desk analysis` (reasoning, paper tests), `feedback`, `prototype` or `playtest`.\n- `status` is `open`, `kept`, `discarded` or `superseded by AR-xx`.\n- `owner` (optional, last on the line, e.g. `· owner: Zak`, or `· owner: Zak, Thibaud` for several) is who looks after a branch. Only a branch's **major** step has one; its minor steps take theirs from it. Each must be one of the owners in the **Settings** tab (a name can't contain a comma): add them there first (**+ Owner**), with their role. On the page, a major step's **Owner** menu ticks one or more (it saves when the menu closes); renaming an owner in Settings renames them on their steps too, and an owner can be removed once no branch names them.\n- **Images:** in the editor, **+ Assign image** on a step picks one already in `Changelog/images/`, or **+ New image** (first in that menu, or a file dropped on the step) copies one in from your computer, made smaller if it's a big photo and named after its caption. **×** takes one off the step (the file stays, and the build warns until it's used or deleted), and the caption is typed in the enlarged image. By hand: put the file in `Changelog/images/`, named after what it shows, and add its `![caption](images/file)` line under the step. (`Changelog/assets/` is the page's own code: no images there.)\n\n## 3. Notes: add and assign\n\nA note is any markdown about the design: an idea, research, a sketch, a brainstorm. Every file in `Notes/` and `Foundational/` shows in the Notes tab; assigned to steps, it also shows in their panels.\n\n- **Add** a note with **+ Note** in the Notes tab or **+ New note** (first in a step's **+ Assign note** menu), or by putting its file in `Notes/` (copy `_template.md`). Until it's assigned, the Notes tab lists it under \"Not assigned yet\".\n- **Its title is its file name.** Change the title at the top of the open note and the file is renamed, with every `[[link]]` to it. Don't start the text with a `# Title`: the page shows the title above it.\n- **Edit** it on the page: open it and type. It saves a moment after you stop, and when you close it. The text formats itself as you type (the `#`, `**` and `-` show only on the line you're in), and `Ctrl Z` undoes typing. Once it's closed, `Ctrl Z` undoes the whole edit.\n- **Images:** paste or drop one into the text. It's copied into the note's `assets/` folder (made smaller if it's a big photo) and linked where it landed.\n- **Assign** it from a step's panel (**+ Assign note**, then pick it), or from the note's own **Steps** (**+ Assign**). **×** beside a step unassigns it. By hand, its `steps:` line lists the step IDs.\n- **Pillars and status are worked out for you.** Its pillars are the ones its text names (`P1`, `Pillar 2`) and its steps' Plans name. Its status follows its steps: **in use** on a kept step, **under test** on open ones, **dropped** if they were all discarded or superseded, and an **idea** until it's assigned.\n- **Where it came from** goes in the text, like any link: `From [[VOPUS mini-game ideas]], idea 8.`\n\nA note's whole header:\n\n```\n---\nsteps: [AR-06, AR-15]\n---\n```\n\n***\n\n## Troubleshooting\n\nWhen the build stops, it says why in the terminal. On the page, the edit is undone and the error shows.\n\n- **It stops** on:\n  - a bad status or scale;\n  - an unknown parent;\n  - a minor step on a different branch from its parent;\n  - a major step reusing a branch name;\n  - a step added to a merged branch;\n  - a merge of a branch with open steps;\n  - a note naming a step that doesn't exist.\n- **A pillar needs a key:** each `## 1. Name` heading in `Game Design Pillars.md` needs a `` Key: `name` `` line under it. Rename or reorder the pillars freely, but keep the keys.\n- **It warns** about missing images or files, a step whose owner isn't in `Settings.md`, an `owner:` on a minor step, `[[links]]` to no note, and images in `Changelog/images/` or a folder's `assets/` that no step or note shows.\n- **Delete is refused** while another step builds on the step or names it as its replacement, or while a note is assigned to it. Change or unassign those first.\n- **The editor won't start:** it needs Python 3. If another program holds its port, run `python3 Changelog/serve.py 8124`.\n"
+ "guide": "\n# How the design log works\n\nThe log is rapid Action Research: each step changes one thing, tests it, records what happened and decides what's next. It has three levels: **branches** hold **steps**, and **notes** are assigned to steps.\n\n### The main files\n\nThere's one of each, and the page depends on them.\n\n| File | What it is | Where it shows |\n| --- | --- | --- |\n| `Changelog/Game Design Changelog.md` | every branch, step and merge, oldest first | the tree, Current design, Next tests |\n| `Foundational/Game Design Pillars.md` | the pillars, most important first | beside the title |\n| `Changelog/Guide.md` | this guide | the Guide tab |\n| `Changelog/Settings.md` | the owners who can own a step, each with their role and colour | the Settings tab |\n| `Changelog/Overview.md` | the tree and current design, written by the build: don't edit | the repo only |\n\n### The folders\n\nThese hold any number of smaller notes, one per file. Templates start with `_`.\n\n| Folder | What goes in it | Where it shows |\n| --- | --- | --- |\n| `Foundational/` | foundation documents: architecture, limitations | the Notes tab, and on the steps they list |\n| `Notes/` | ideas, research, sketches, anything else | the Notes tab, and on the steps they're assigned to |\n\n### Ways to edit\n\n- **On the page:** double-click the `Edit Changelog` launcher for your system in the repo folder (it needs Python 3). Type into a step; it saves when you leave the field. What grows from a step (`+ Step`, `+ Branch`, `Merge`) is at the foot of its panel, with `− Delete step` at the far right. Notes are made and assigned from a step's panel or the note itself, and save as you type. Ctrl+Z undoes. **Open file** and **Open folder** open what you're looking at on your computer, and **Show in folder**, under a note or an image, opens its folder in your file manager.\n- **From another of your devices** (over Tailscale): run `python3 Changelog/serve.py 8123 --host <machine>.ts.net` and `tailscale serve --bg --https=8123 http://127.0.0.1:8123`, then open `https://<machine>.ts.net:8123/Changelog/game-design-changelog.html`. Everything edits as on the computer itself, except **Open file** and **Show in folder**.\n- **In the markdown:** edit the files by hand or in Obsidian, then run `python3 Changelog/build.py`, or reload the page while the editor runs.\n- **With an AI:** ask Claude Code to \"log this\" or \"close AR-xx\". Its `changelog` skill follows this guide.\n- **To publish:** commit and push to `main`, and GitHub rebuilds the public page. Nothing on the page touches git.\n\n### Search and keys\n\n- **The tree** shows each branch folded to its major step, with its name and number of steps after it. Click the point (or the name) to unfold that branch and see every step; `Esc` or **Close** folds it again. The title page always shows it folded. An abandoned branch (its major step discarded) folds away further, into a dashed stub that curves *back* from the point it grew from, against the way the tree grows: a hollow copy of its branch icon with a **×** in it, and its name; click it to open the branch, or use **Show discarded** above the tree to see them all as lanes (the page remembers your choice).\n- **Search** the whole log with `/` or the Search button: steps, branches and notes, with the tree fading what doesn't match. In an open tab, `/` searches that tab. In a long menu, just type.\n- **Keys:** `?` lists them all. `1`–`5` open the tabs, `←` `→` step through the tree, `Esc` closes the top-most thing. In the editor: `S` + Step, `B` + Branch, `M` Merge, `A` assign a note, `G` assign an image, `Delete` deletes (it asks first), `Ctrl Enter` saves a form. A note saves as you type.\n- **Colours:** a step's point is drawn in its owner's colour, and a branch's line in its major step's owner's. Nobody's, `main` included, is purple. Teal `+` puts something into the log, red `−` and `×` take it out. A step is shown everywhere by its point from the tree, a branch by its line.\n\n## 1. Branches: split and merge\n\nA branch is one design direction; `main` is the trunk.\n\n- **Split:** a **major** step opens a new branch. A step is major when it changes how one of the pillars (beside the title) shows up in play. Anything else is **minor** and stays on its parent's branch.\n- **Nest:** a major step built on a branch that still has open steps sits inside that branch.\n- **Merge:** once none of a branch's steps are open, it merges back into the branch it came from. Either add a merge entry under its last step, or build the next major step on that last step.\n- **Join:** two branches that become one design: merge the settled one into the other with `· into: <branch>` on the merge's date line. The other branch carries on from the merge with its next steps. (By hand only; the page's Merge button merges back into the base.)\n- **End:** a merged branch takes no more steps. A branch whose major step is discarded is abandoned.\n- **Name** it in short lowercase words joined by hyphens, e.g. `pit-orchestra`, and never reuse a name.\n\nA merge entry, under the branch's last step:\n\n```\n### Merge · pit-orchestra · The pit joins the crew night\n> date: 2026-12-01\n```\n\nInto another branch, which carries on:\n\n```\n### Merge · ladder-balance · The light and ladder games become one game\n> date: 2026-12-08 · into: light-hanging\n```\n\n## 2. Steps: add, close and change\n\nA step changes **one variable**: one design element you can name, like a rule, a number or a role. If one part could be kept while another is reverted, they are two steps.\n\n- **Add** it below the last step, with the next ID. `parents` is the step it follows: for a minor step, the latest step on its branch; for a major step, the step it builds on.\n- **While it's open**, Observe reads `Not tested yet.` and Reflect is the test to run, `Pending; test whether …`. The Next tests tab lists it.\n- **Close** it when evidence comes in: fill in Observe and Reflect, then set `evidence` and set `status` to `kept` or `discarded`.\n- **Change it again** with a new step under the same variable name, and set the old step to `superseded by AR-xx`.\n- **Keep** every step that was tried, even a failed one: close it instead. Delete only a mistake.\n\nA new step:\n\n```\n### AR-28 · Pit cues · Musicians wave when they need something\n> branch: pit-orchestra · scale: minor · parents: AR-27 · date: 2026-12-08 · evidence: desk analysis · status: open\n\n- **Plan:** What to change, why, and what you expect to see.\n- **Act:** What was changed.\n- **Observe:** Not tested yet.\n- **Reflect:** Pending; test whether the crew notices a wave mid-aria.\n![A caption](images/cues.png)\n```\n\n- Each field is **one line**. Neither the variable nor the change may contain ` · `.\n- `evidence` is the strongest the step rests on: `desk analysis` (reasoning, paper tests), `feedback`, `prototype` or `playtest`.\n- `status` is `open`, `kept`, `discarded` or `superseded by AR-xx`.\n- `owner` (optional, last on the line, e.g. `· owner: Zak`) is who looks after a step: **one** per step. A major step's owner owns its branch, and a minor step without one takes its major step's; give a minor step its own to hand that change to someone else. It must be one of the owners in the **Settings** tab (a name can't contain a comma): add them there first (**+ Owner**), with their role. Each owner has their own colour, one of ten: a new owner gets the first that's free, and the **Colour** menu changes it. On the page, a step's **Owner** menu picks one: a minor step's shows its major step's owner until you pick someone else, and picking that owner again sets it back to following its major step; renaming an owner in Settings renames them on their steps too, and an owner can be removed once no step names them.\n- **Images:** in the editor, **+ Assign image** on a step picks one already in `Changelog/images/`, or **+ New image** (first in that menu, or a file dropped on the step) copies one in from your computer, made smaller if it's a big photo and named after its caption. **×** takes one off the step (the file stays, and the build warns until it's used or deleted), and the caption is typed in the enlarged image. By hand: put the file in `Changelog/images/`, named after what it shows, and add its `![caption](images/file)` line under the step. (`Changelog/assets/` is the page's own code: no images there.)\n\n## 3. Notes: add and assign\n\nA note is any markdown about the design: an idea, research, a sketch, a brainstorm. Every file in `Notes/` and `Foundational/` shows in the Notes tab; assigned to steps, it also shows in their panels.\n\n- **Add** a note with **+ Note** in the Notes tab or **+ New note** (first in a step's **+ Assign note** menu), or by putting its file in `Notes/` (copy `_template.md`). Until it's assigned, the Notes tab lists it under \"Not assigned yet\".\n- **Its title is its file name.** Change the title at the top of the open note and the file is renamed, with every `[[link]]` to it. Don't start the text with a `# Title`: the page shows the title above it.\n- **Edit** it on the page: open it and type. It saves a moment after you stop, and when you close it. The text formats itself as you type (the `#`, `**` and `-` show only on the line you're in), and `Ctrl Z` undoes typing. Once it's closed, `Ctrl Z` undoes the whole edit.\n- **Images:** paste or drop one into the text. It's copied into the note's `assets/` folder (made smaller if it's a big photo) and linked where it landed.\n- **Assign** it from a step's panel (**+ Assign note**, then pick it), or from the note's own **Steps** (**+ Assign**). **×** beside a step unassigns it. By hand, its `steps:` line lists the step IDs.\n- **Pillars and status are worked out for you.** Its pillars are the ones its text names (`P1`, `Pillar 2`) and its steps' Plans name. Its status follows its steps: **in use** on a kept step, **under test** on open ones, **dropped** if they were all discarded or superseded, and an **idea** until it's assigned.\n- **Where it came from** goes in the text, like any link: `From [[VOPUS mini-game ideas]], idea 8.`\n\nA note's whole header:\n\n```\n---\nsteps: [AR-06, AR-15]\n---\n```\n\n***\n\n## Troubleshooting\n\nWhen the build stops, it says why in the terminal. On the page, the edit is undone and the error shows.\n\n- **It stops** on:\n  - a bad status or scale;\n  - an unknown parent;\n  - a minor step on a different branch from its parent;\n  - a major step reusing a branch name;\n  - a step added to a merged branch;\n  - a merge of a branch with open steps;\n  - a note naming a step that doesn't exist.\n- **A pillar needs a key:** each `## 1. Name` heading in `Game Design Pillars.md` needs a `` Key: `name` `` line under it. Rename or reorder the pillars freely, but keep the keys.\n- **It warns** about missing images or files, a step whose owner isn't in `Settings.md`, an owner with no colour (or a colour someone else has), a step with more than one owner, `[[links]]` to no note, and images in `Changelog/images/` or a folder's `assets/` that no step or note shows.\n- **Delete is refused** while another step builds on the step or names it as its replacement, or while a note is assigned to it. Change or unassign those first.\n- **The editor won't start:** it needs Python 3. If another program holds its port, run `python3 Changelog/serve.py 8124`.\n"
 }</script>
 <script src="assets/marked.min.js"></script>
 <script src="assets/changelog.js"></script>

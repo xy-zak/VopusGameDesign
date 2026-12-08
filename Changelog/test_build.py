@@ -27,12 +27,24 @@ assert [n["id"] for n in nodes] == ["AR-00", "AR-01", "AR-02", "merge-a", "AR-03
 m = nodes[3]
 assert (m["from"], m["into"], m["trigger"], m["change"], m["date"]) == ("a", "main", None, "A joins main", "2026-01-05"), m
 assert {b["name"]: (b["fork"], b["state"]) for b in branches}["b"] == ("merge-a", "open")
+# a merge into another branch: two branches join, and the one it goes into carries on from the merge
+two = "## Steps\n" + "".join([step(0, "main", "major", "—", "kept"), step(1, "a", "major", "AR-00", "superseded by AR-04"),
+                               step(2, "b", "major", "AR-00", "open"), step(3, "b", "minor", "AR-02", "open")]) \
+      + "### Merge · a · A joins b\n> date: 2026-01-05 · into: b\n\n" + step(4, "b", "minor", "AR-03", "open")
+nodes, branches = build.build_graph(build.parse_steps(two))
+assert [n["id"] for n in nodes] == ["AR-00", "AR-01", "AR-02", "AR-03", "merge-a", "AR-04"], [n["id"] for n in nodes]
+m = nodes[4]
+assert (m["branch"], m["from"], m["into"], m["gparents"]) == ("b", "a", "b", ["AR-03", "AR-01"]), m
+assert {b["name"]: b["state"] for b in branches} == {"main": "trunk", "a": "merged", "b": "open"}
+assert "merge a" in build.mermaid(nodes, branches)
 def fails(log):
     try: build.build_graph(build.parse_steps("## Steps\n" + log))
     except SystemExit: return True
     return False
 assert fails(step(0, "main", "major", "—", "kept") + step(1, "a", "major", "AR-00", "open") + "### Merge · a\n> date: x\n")  # still open
 assert fails(step(0, "main", "major", "—", "kept") + "### Merge · main\n> date: x\n")  # the trunk
+assert fails(step(0, "main", "major", "—", "kept") + step(1, "a", "major", "AR-00", "kept") + "### Merge · a\n> date: x · into: nowhere\n")  # no such branch
+assert fails(step(0, "main", "major", "—", "kept") + step(1, "a", "major", "AR-00", "kept") + "### Merge · a\n> date: x · into: a\n")  # itself
 assert fails(step(0, "main", "major", "—", "kept") + step(1, "a", "major", "AR-00", "kept") + "### Merge · a\n> date: x\n" + step(2, "a", "minor", "AR-01", "open"))  # no steps after a merge
 print("ok")
 

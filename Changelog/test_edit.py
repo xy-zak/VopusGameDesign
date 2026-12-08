@@ -59,17 +59,20 @@ assert next(e for e in entries if e.get("id") == "AR-03")["by"] == "AR-04"
 # owners: a step's owner goes at the end of its meta line, and comes off it when emptied
 md = build.edit_step(md, "AR-02", {"owner": "Zak"})
 assert "evidence: desk analysis · status: kept · owner: Zak" in md and next(s for s in build.parse_steps(md) if s.get("id") == "AR-02")["owners"] == ["Zak"]
-# several owners: comma-separated, each once, spaces tidied
-two = build.edit_step(md, "AR-02", {"owner": " Zak ,Thibaud, Zak"})
-assert "status: kept · owner: Zak, Thibaud" in two and next(s for s in build.parse_steps(two) if s.get("id") == "AR-02")["owners"] == ["Zak", "Thibaud"]
+# one owner per step: never two (a name said twice is still one)
+assert fails(build.edit_step, md, "AR-02", {"owner": "Zak, Thibaud"}, match="one owner")
+assert "status: kept · owner: Zak\n" in build.edit_step(md, "AR-02", {"owner": " Zak ,Zak"})
 assert fails(build.edit_step, md, "AR-02", {"owner": "Zak, A · B"}, match="can't contain")
 assert "owner:" not in build.edit_step(md, "AR-02", {"owner": ""}).split("### AR-02")[1].split("###")[0]
 assert fails(build.edit_step, md, "AR-02", {"owner": "A · B"}, match="can't contain")
-# only a branch's major step has owners: a minor step takes them from it, so it can't be given any
-assert fails(build.edit_step, md, "AR-03", {"owner": "Zak"}, match="minor step")
+# a minor step can name its own owner too (without one, it takes its major step's)
+assert "owner: Thibaud" in build.edit_step(md, "AR-03", {"owner": "Thibaud"}).split("### AR-03")[1].split("###")[0]
 assert build.edit_step(md, "AR-03", {"owner": ""}) == md  # clearing one is always allowed
 md2, sid, _ = build.add_step(md, {**base, "parent": "AR-02", "scale": "minor", "owner": "Thibaud"})
+assert "status: open · owner: Thibaud" in md2.split(f"### {sid}")[1]
+md2, sid, _ = build.add_step(md, {**base, "parent": "AR-02", "scale": "minor", "owner": ""})
 assert "owner:" not in md2.split(f"### {sid}")[1]
+assert fails(build.add_step, md, {**base, "parent": "AR-02", "scale": "minor", "owner": "Zak, Thibaud"}, match="one owner")
 md2, sid, _ = build.add_step(md, {**base, "parent": "AR-02", "scale": "major", "branch": "rope", "owner": "Thibaud"})
 assert "status: open · owner: Thibaud" in md2
 
@@ -78,26 +81,40 @@ st = build.set_owners("", [])
 assert st.startswith("---\ntitle: Settings") and build.parse_owners(st) == []
 st, md, label = build.edit_owners(st, md, {"op": "owner-add", "name": "Zak", "role": "Game design"})
 st, md, _ = build.edit_owners(st, md, {"op": "owner-add", "name": " Thibaud ", "role": ""})
-assert build.parse_owners(st) == [{"name": "Zak", "role": "Game design"}, {"name": "Thibaud", "role": ""}] and label == "add owner Zak"
+assert build.parse_owners(st) == [{"name": "Zak", "role": "Game design", "colour": "cyan"}, {"name": "Thibaud", "role": "", "colour": "pink"}] and label == "add owner Zak"
+# colours: each owner gets the first one free, can be given another, and only from the palette; once all are taken, the least used
+st2, _, label = build.edit_owners(st, md, {"op": "owner-edit", "name": "Zak", "colour": "Rust"})
+assert label == "owner Zak colour" and "| Zak | Game design | rust |" in st2
+assert fails(build.edit_owners, st, md, {"op": "owner-edit", "name": "Zak", "colour": "teal"}, match="isn't one of the owners' colours")
+assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "Ana", "colour": "purple"}, match="isn't one of the owners' colours")
+st2, _, _ = build.edit_owners(st2, md, {"op": "owner-add", "name": "Ana"})
+assert build.parse_owners(st2)[2]["colour"] == "cyan", "a colour freed by another is handed out first"
+many = [{"name": f"O{i}", "role": "", "colour": c} for i, c in enumerate(build.COLOURS)]
+assert build.free_colour(many) == "cyan" and build.free_colour(many + [{"colour": "cyan"}]) == "pink"
+# a table from before colours: read with none, and given them on the next edit
+old = "## Owners\n\n| Name | Role |\n| --- | --- |\n| A | x |\n| B | y |\n"
+assert build.parse_owners(old) == [{"name": "A", "role": "x", "colour": ""}, {"name": "B", "role": "y", "colour": ""}]
+assert [o["colour"] for o in build.with_colours(build.parse_owners(old))] == ["cyan", "pink"]
+assert "| B | z | pink |" in build.edit_owners(old, md, {"op": "owner-edit", "name": "B", "role": "z"})[0]
 assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "zak"}, match="already an owner")
 assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "A | B"}, match="can't contain")
 assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "A, B"}, match="can't contain")
 assert fails(build.edit_owners, st, md, {"op": "owner-delete", "name": "Zak"}, match="Zak owns AR-02")
 st, md, label = build.edit_owners(st, md, {"op": "owner-edit", "name": "Zak", "to": "Zak S", "role": "Lead"})
 assert label == "rename owner Zak to Zak S" and "owner: Zak S" in md and "owner: Zak\n" not in md
-assert build.parse_owners(st)[0] == {"name": "Zak S", "role": "Lead"}
+assert build.parse_owners(st)[0] == {"name": "Zak S", "role": "Lead", "colour": "cyan"}
 assert fails(build.edit_owners, st, md, {"op": "owner-edit", "name": "Thibaud", "to": "zak s"}, match="already an owner")
-# a step with two owners: a rename changes only that name, and neither can be removed while the step names them
-md = build.edit_step(md, "AR-02", {"owner": "Zak S, Thibaud"})
-assert fails(build.edit_owners, st, md, {"op": "owner-delete", "name": "Thibaud"}, match="Thibaud owns AR-02")
+# a minor step's own owner: a rename follows onto it, and it can't be removed while the step names them
+md = build.edit_step(md, "AR-03", {"owner": "Thibaud"})
+assert fails(build.edit_owners, st, md, {"op": "owner-delete", "name": "Thibaud"}, match="Thibaud owns AR-03")
 st, md, _ = build.edit_owners(st, md, {"op": "owner-edit", "name": "Thibaud", "to": "Thib"})
-assert "owner: Zak S, Thib\n" in md
+assert "owner: Thib\n" in md.split("### AR-03")[1]
 st, md, _ = build.edit_owners(st, md, {"op": "owner-edit", "name": "Thib", "to": "Thibaud"})
-md = build.edit_step(md, "AR-02", {"owner": "Zak S"})
+md = build.edit_step(md, "AR-03", {"owner": ""})
 st, md, _ = build.edit_owners(st, md, {"op": "owner-delete", "name": "Thibaud"})
 assert [o["name"] for o in build.parse_owners(st)] == ["Zak S"]
 # the table is found under its heading, whatever comes after it
 st = "# S\n\n## Owners\n\ntext\n\n| Name | Role |\n| --- | --- |\n| A | x |\n\n## Other\n\nkept\n"
-assert build.parse_owners(st) == [{"name": "A", "role": "x"}]
-assert build.set_owners(st, [{"name": "B", "role": ""}]) == st.replace("| A | x |", "| B |  |")
+assert build.parse_owners(st) == [{"name": "A", "role": "x", "colour": ""}]
+assert build.set_owners(st, [{"name": "B", "role": "", "colour": "olive"}]) == st.replace("| Name | Role |\n| --- | --- |\n| A | x |", "| Name | Role | Colour |\n| --- | --- | --- |\n| B |  | olive |")
 print("edit ok")

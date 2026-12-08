@@ -1,5 +1,5 @@
 ---
-steps: [AR-06, AR-15]
+steps: [AR-06, AR-15, AR-28, AR-29, AR-30, AR-37]
 ---
 
 Idea 2 of [[VOPUS mini-game ideas]], where the pillar key and the shared verbs live.

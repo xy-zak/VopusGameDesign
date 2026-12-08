@@ -163,12 +163,21 @@ with tempfile.TemporaryDirectory() as d:
     settings = root / "Changelog" / "Settings.md"
     settings.unlink(missing_ok=True)
     assert call("/api/edit", {"op": "owner-add", "name": "Zak", "role": "Design"}) == (200, {"go": "settings-panel", "label": "add owner Zak"})
-    assert "| Zak | Design |" in text(settings) and '"owners": [' in text(page)
+    assert "| Zak | Design | cyan |" in text(settings) and '"owners": [' in text(page)
+    data = json.loads(serve.build.DATA_RE.search(text(page)).group(2))
+    assert data["owners"][0]["colour"] == "cyan" and data["colours"][0] == "cyan", "the page knows each owner's colour, and the palette"
+    assert call("/api/edit", {"op": "owner-edit", "name": "Zak", "colour": "rust"}) == (200, {"go": "settings-panel", "label": "owner Zak colour"})
+    assert "| Zak | Design | rust |" in text(settings)
+    assert call("/api/undo", {})[0] == 200 and "| Zak | Design | cyan |" in text(settings)
     assert call("/api/edit", {"op": "edit", "id": "AR-00", "fields": {"owner": "Zak"}})[0] == 200 and "status: kept · owner: Zak" in text(note)
-    assert "minor step" in call("/api/edit", {"op": "edit", "id": "AR-01", "fields": {"owner": "Zak"}})[1]["error"]
+    assert "one owner" in call("/api/edit", {"op": "edit", "id": "AR-01", "fields": {"owner": "Zak, Ana"}})[1]["error"]
     steps = {n["id"]: n for n in json.loads(serve.build.DATA_RE.search(text(page)).group(2))["nodes"] if n["kind"] == "step"}
-    assert steps["AR-01"]["owners"] == ["Zak"] and steps["AR-01"]["lead"] == "AR-00", "a minor step takes its branch's owners"
-    assert steps["AR-03"]["owners"] == [] and steps["AR-03"]["lead"] == "AR-02"
+    assert (steps["AR-01"]["own"], steps["AR-01"]["owner"], steps["AR-01"]["lead"]) == ("", "Zak", "AR-00"), "a minor step without one takes its major step's owner"
+    assert steps["AR-03"]["owner"] == "" and steps["AR-03"]["lead"] == "AR-02"
+    assert call("/api/edit", {"op": "edit", "id": "AR-01", "fields": {"owner": "Ana"}})[0] == 200  # its own, even one not in Settings (the build warns)
+    steps = {n["id"]: n for n in json.loads(serve.build.DATA_RE.search(text(page)).group(2))["nodes"] if n["kind"] == "step"}
+    assert (steps["AR-01"]["own"], steps["AR-01"]["owner"]) == ("Ana", "Ana")
+    assert call("/api/undo", {})[0] == 200
     assert "Zak owns AR-00" in call("/api/edit", {"op": "owner-delete", "name": "Zak"})[1]["error"]
     assert call("/api/edit", {"op": "owner-edit", "name": "Zak", "to": "Zakaria", "role": "Design"})[0] == 200
     assert "owner: Zakaria" in text(note) and "| Zakaria | Design |" in text(settings)
@@ -179,6 +188,9 @@ with tempfile.TemporaryDirectory() as d:
     opened, serve.open_here = [], lambda p: opened.append(p)
     assert call("/api/open", {"path": "Notes/"}) == (200, {}) and call("/api/open", {"path": "Changelog/Game Design Changelog.md"}) == (200, {})
     assert [x.name for x in opened] == ["Notes", "Game Design Changelog.md"]
+    shown, serve.reveal_here = [], lambda p: shown.append(p)  # Show in folder: the same paths, the same checks
+    assert call("/api/open", {"path": "Notes/_template.md", "reveal": True}) == (200, {}) and [x.name for x in shown] == ["_template.md"]
+    assert call("/api/open", {"path": "Changelog/serve.py", "reveal": True})[0] == 400 and len(shown) == 1
     for bad in ("../", "Changelog/serve.py", "Notes/missing.md", ".git", "/etc/passwd"):
         assert call("/api/open", {"path": bad})[0] == 400, bad
     assert call("/api/open", {"path": "Notes/"}, **{"X-Changelog": None})[0] == 403

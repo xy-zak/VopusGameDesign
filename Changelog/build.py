@@ -160,11 +160,12 @@ def parse_steps(text):
     for chunk in re.split(r"\n(?=### )", body)[1:]:
         head, *rest = chunk.strip().splitlines()
         parts = [p.strip() for p in head[4:].split(" · ", 2)]
-        if parts[0].lower() == "merge":  # ### Merge · <branch> · <what it brings>, then > date: …
+        if parts[0].lower() == "merge":  # ### Merge · <branch> · <what it brings>, then > date: … (· into: <branch>)
             meta = parse_meta(rest) or {}
             if len(parts) < 2 or not parts[1]:
                 sys.exit(f"Merge heading needs 'Merge · branch · what it brings': {head!r}")
-            steps.append({"kind": "merge", "from": parts[1], "change": parts[2] if len(parts) > 2 else "", "date": meta.get("date", "")})
+            steps.append({"kind": "merge", "from": parts[1], "change": parts[2] if len(parts) > 2 else "", "date": meta.get("date", ""),
+                          "into": meta.get("into") or None})
             continue
         if len(parts) != 3:
             sys.exit(f"Step heading needs 'ID · Variable · Change': {head!r}")
@@ -196,12 +197,13 @@ def parse_steps(text):
     return steps
 
 
-def merge_node(b, tip, date, trigger=None, change=""):
-    """Merge branch b back into the branch it forked from."""
-    m = {"kind": "merge", "id": f"merge-{b['name']}", "branch": b["base"], "gparents": [tip[b["base"]], b["last"]],
-         "from": b["name"], "into": b["base"], "first": b["first"], "last": b["last"], "trigger": trigger,
+def merge_node(b, tip, date, trigger=None, change="", into=None):
+    """Merge branch b into the branch it forked from, or into another open branch (into), which carries on from the merge."""
+    into = into or b["base"]
+    m = {"kind": "merge", "id": f"merge-{b['name']}", "branch": into, "gparents": [tip[into], b["last"]],
+         "from": b["name"], "into": into, "first": b["first"], "last": b["last"], "trigger": trigger,
          "change": change, "date": date}
-    tip[b["base"]] = b["merge"] = m["id"]
+    tip[into] = b["merge"] = m["id"]
     return m
 
 
@@ -218,7 +220,12 @@ def build_graph(entries):
                 sys.exit(f"Merge · {s['from']}: already merged")
             if not settled(b, steps):
                 sys.exit(f"Merge · {s['from']}: settle it first (no open steps, and its major step not discarded)")
-            nodes.append(merge_node(b, tip, s["date"], change=s["change"]))
+            into = s.get("into")
+            if into is not None:
+                t = branches.get(into) or sys.exit(f"Merge · {s['from']}: into {into}: no such branch above it")
+                if into == b["name"] or t.get("merge") or t["base"] is not None and by_id[t["major"]]["state"] == "discarded":
+                    sys.exit(f"Merge · {s['from']}: into {into}: it must be another branch that is still going")
+            nodes.append(merge_node(b, tip, s["date"], change=s["change"], into=into))
             continue
         if s["id"] in by_id:
             sys.exit(f"{s['id']}: duplicate step id")
@@ -368,6 +375,8 @@ def check(f):
         raise ValueError("Say what changes.")
     if "·" in ",".join(owner_list(f.get("owner", ""))):
         raise ValueError("An owner's name can't contain ·.")
+    if len(owner_list(f.get("owner", ""))) > 1:
+        raise ValueError("A step has one owner.")
 
 
 def edit_step(md, sid, f):
@@ -384,9 +393,7 @@ def edit_step(md, sid, f):
         raise ValueError(f"{sid} has no meta line.")
     meta = parse_meta(lines)
     meta.update({k: one_line(f[k]) for k in ("evidence", "status") if k in f})
-    if "owner" in f and owner_list(f["owner"]) and meta.get("scale") != "major":
-        raise ValueError(f"{sid} is a minor step: it takes its owners from its branch's major step, so set them there.")
-    if "owner" in f:  # the last key on the line ('owner: A, B' for several), and left off it when the step has none
+    if "owner" in f:  # the last key on the line, and left off it when the step has none (a minor step then takes its major step's)
         meta.pop("owner", None)
         if owner_list(f["owner"]):
             meta["owner"] = ", ".join(owner_list(f["owner"]))
@@ -427,7 +434,7 @@ def add_step(md, s):
     sid = next_id(md)
     meta = {"branch": branch, "scale": s["scale"], "parents": parent, "date": one_line(s.get("date")) or datetime.date.today().isoformat(),
             "evidence": one_line(s.get("evidence")), "status": one_line(s.get("status"))}
-    if s["scale"] == "major" and owner_list(s.get("owner")):  # a minor step takes its branch's owners
+    if owner_list(s.get("owner")):  # without one, a minor step takes its major step's owner
         meta["owner"] = ", ".join(owner_list(s.get("owner")))
     block = "\n".join([f"### {sid} · {one_line(s.get('variable'))} · {one_line(s.get('change'))}", meta_line(meta), ""]
                       + [f"- **{name}:** {one_line(s.get(name.lower()))}" for name in FIELDS])
@@ -496,8 +503,13 @@ OWNERS_RE = re.compile(r"^## Owners[ \t]*\n(.*?)(?=^#{1,2} |\Z)", re.M | re.S)  
 TABLE_RE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)  # a markdown table: its lines, each starting with |
 SETTINGS_HEAD = ("---\ntitle: Settings\n---\n\n# Settings\n\nThe changelog page's settings, shown in its Settings tab. "
                  "Change them there while the editor runs, or here, then run `python3 build.py`.\n\n")
-OWNERS_HEAD = ("## Owners\n\nWho can own a branch. A branch's major step names its owners at the end of its meta line, e.g. `· owner: Zak` or `· owner: Zak, Thibaud`, and the branch's minor steps take them from it. "
+OWNERS_HEAD = ("## Owners\n\nWho can own a step, each with their colour. A step names its one owner at the end of its meta line, e.g. `· owner: Zak`; a minor step without one takes its major step's. A step's point is drawn in its owner's colour and a branch's line in its major step's owner's; purple is for nobody's. "
                "Renaming an owner in the Settings tab renames them on their steps too; by hand, change both.\n\n")
+
+
+# the owners' colours, in the order they're handed out (their values are in assets/changelog.css): each owner has one, a step's
+# point is drawn in its owner's and a branch's line in its major step's owner's. Purple is no one's: a step or branch nobody owns, main included.
+COLOURS = ("cyan", "pink", "orange", "green", "blue", "slate", "rust", "olive", "berry", "rose")
 
 
 def settings_file(note_path, fm=None):
@@ -508,20 +520,38 @@ def settings_file(note_path, fm=None):
 
 
 def parse_owners(text):
-    """The owners in the '## Owners' table of the settings: each its name and role, in the table's order."""
+    """The owners in the '## Owners' table of the settings: each its name, role and colour ("" if it has none), in the table's order."""
     sec = OWNERS_RE.search(text or "")
     table = TABLE_RE.search(sec.group(1)) if sec else None
+    lines = table.group(0).splitlines() if table else []
+    cells = lambda line: [c.strip() for c in line.strip().strip("|").split("|")]
+    head = [c.lower() for c in cells(lines[0])] if lines else []
+    col = next((i for i, c in enumerate(head) if c in ("colour", "color")), None)  # a table from before colours has none
     out = []
-    for line in table.group(0).splitlines()[2:] if table else []:  # after its header and its | --- | line
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if cells[0]:
-            out.append({"name": cells[0], "role": cells[1] if len(cells) > 1 else ""})
+    for line in lines[2:]:  # after its header and its | --- | line
+        c = cells(line)
+        if c[0]:
+            out.append({"name": c[0], "role": c[1] if len(c) > 1 else "", "colour": c[col].lower() if col is not None and col < len(c) else ""})
+    return out
+
+
+def free_colour(owners):
+    """The colour a new owner gets: the first of COLOURS that no owner has, or once all are taken, the one fewest have."""
+    taken = [o.get("colour") for o in owners]
+    return min(COLOURS, key=lambda c: (taken.count(c), COLOURS.index(c)))
+
+
+def with_colours(owners):
+    """The owners, each without a colour of COLOURS (by hand, or from a table before colours) given a free one, in order."""
+    out = []
+    for o in owners:
+        out.append({**o, "colour": o.get("colour") if o.get("colour") in COLOURS else free_colour(out + [x for x in owners if x.get("colour") in COLOURS])})
     return out
 
 
 def set_owners(text, owners):
     """The settings' text with its Owners table rewritten from owners; the section, and the file's head, made if missing."""
-    table = "\n".join(["| Name | Role |", "| --- | --- |"] + [f"| {o['name']} | {o['role']} |" for o in owners])
+    table = "\n".join(["| Name | Role | Colour |", "| --- | --- | --- |"] + [f"| {o['name']} | {o['role']} | {o.get('colour', '')} |" for o in owners])
     sec = OWNERS_RE.search(text or "")
     if not sec:
         return ((text.rstrip() + "\n\n") if (text or "").strip() else SETTINGS_HEAD) + OWNERS_HEAD + table + "\n"
@@ -529,6 +559,13 @@ def set_owners(text, owners):
     t = TABLE_RE.search(body)
     body = body[:t.start()] + table + body[t.end():] if t else body.rstrip("\n") + "\n\n" + table + "\n" + ("\n" if sec.end(1) < len(text) else "")
     return text[:sec.start(1)] + body + text[sec.end(1):]
+
+
+def check_colour(colour):
+    colour = one_line(colour).lower()
+    if colour not in COLOURS:
+        raise ValueError(f"{colour or 'That'} isn't one of the owners' colours: {', '.join(COLOURS)}.")
+    return colour
 
 
 def check_owner(name, role):
@@ -541,16 +578,17 @@ def check_owner(name, role):
 
 
 def edit_owners(settings, md, req):
-    """The Settings tab's edits: {"op": "owner-add", "name", "role"}, {"op": "owner-edit", "name", "to", "role"} (a new name is
-    written onto their steps too) or {"op": "owner-delete", "name"} (not while a step names them).
-    Returns (the new settings, the new changelog, a label for the undo history)."""
-    owners, op = parse_owners(settings), req.get("op")
+    """The Settings tab's edits: {"op": "owner-add", "name", "role", "colour"?} (a free colour if none is given), {"op": "owner-edit",
+    "name", "to", "role", "colour"?} (a new name is written onto their steps too) or {"op": "owner-delete", "name"} (not while a step
+    names them). Every owner without a colour is given one on the way. Returns (the new settings, the new changelog, a label for the undo history)."""
+    owners, op = with_colours(parse_owners(settings)), req.get("op")
     taken = lambda name, but=None: any(o["name"].lower() == name.lower() and o["name"] != but for o in owners)
     if op == "owner-add":
         name, role = check_owner(req.get("name"), req.get("role", ""))
         if taken(name):
             raise ValueError(f"{name} is already an owner.")
-        return set_owners(settings, owners + [{"name": name, "role": role}]), md, f"add owner {name}"
+        colour = check_colour(req["colour"]) if req.get("colour") else free_colour(owners)
+        return set_owners(settings, owners + [{"name": name, "role": role, "colour": colour}]), md, f"add owner {name}"
     old = one_line(req.get("name"))
     if old not in [o["name"] for o in owners]:
         raise ValueError(f"{old} is not in the owners.")
@@ -562,12 +600,13 @@ def edit_owners(settings, md, req):
     if op == "owner-edit":
         was = next(o for o in owners if o["name"] == old)
         name, role = check_owner(req.get("to", old), req.get("role", was["role"]))
+        colour = check_colour(req.get("colour", was["colour"]))
         if taken(name, but=old):
             raise ValueError(f"{name} is already an owner.")
         for st in theirs if name != old else []:
             md = edit_step(md, st["id"], {"owner": ", ".join(name if x == old else x for x in st["owners"])})
-        label = f"rename owner {old} to {name}" if name != old else f"owner {old} role"
-        return set_owners(settings, [{"name": name, "role": role} if o["name"] == old else o for o in owners]), md, label
+        label = f"rename owner {old} to {name}" if name != old else f"owner {old} colour" if colour != was["colour"] else f"owner {old} role"
+        return set_owners(settings, [{"name": name, "role": role, "colour": colour} if o["name"] == old else o for o in owners]), md, label
     raise ValueError("Unknown edit.")
 
 
@@ -635,11 +674,18 @@ def main(note_path):
     who = {o["name"] for o in owners}
     if len(who) < len(owners):
         warnings.append(f"{rel(settings_path)}: two owners have the same name")
+    warnings += [f"{rel(settings_path)}: {o['name']} " + (f"has the colour {o['colour']}, which isn't one of: {', '.join(COLOURS)}" if o["colour"] else "has no colour")
+                 + f"; the page gives them {c['colour']} for now" for o, c in zip(owners, with_colours(owners)) if o["colour"] != c["colour"]]
+    owners = with_colours(owners)
+    for c in COLOURS:
+        same = [o["name"] for o in owners if o["colour"] == c]
+        if len(same) > 1:
+            warnings.append(f"{rel(settings_path)}: {', '.join(same)} have the same colour, {c}")
     warnings += [f"{rel(note)}: {s['id']} is owned by {o}, who isn't in the owners in {rel(settings_path)}"
                  for s in steps for o in s["owners"] if o not in who]
-    lead = {b["name"]: b["major"] for b in branches}  # a branch's major step: the one that holds its owners
-    warnings += [f"{rel(note)}: {s['id']} is a minor step, so it takes its owners from {lead[s['branch']]}; take its owner: off"
-                 for s in steps if s["scale"] == "minor" and s["owners"]]
+    lead = {b["name"]: b["major"] for b in branches}  # a branch's major step: its owner is the branch's, and its minor steps' unless they name their own
+    warnings += [f"{rel(note)}: {s['id']} has more than one owner, but a step has one; the page shows only {s['owners'][0]}"
+                 for s in steps if len(s["owners"]) > 1]
     used = set()
     notes = collect_notes(root, note.parent, {s["id"] for s in steps}, warnings, used)
     shown = "".join(f"![]({i['src']})" for s in steps for i in s["images"])
@@ -651,8 +697,12 @@ def main(note_path):
     by_id = {n["id"]: n for n in nodes if n["kind"] == "step"}  # the page's copies of the steps
     for s in by_id.values():
         s["pillars"] = pillars_named(s["plan"], pillars)
-        s["lead"] = lead[s["branch"]]  # every step on a branch is owned by whoever owns its major step
-        s["owners"] = list(by_id[s["lead"]]["owners"]) if s["lead"] in by_id else []
+        s["lead"] = lead[s["branch"]]
+    for s in by_id.values():  # own: the owner the step names; owner: its own, else its major step's ("" for nobody)
+        s["own"] = s["owners"][0] if s["owners"] else ""
+    for s in by_id.values():
+        s["owner"] = s["own"] or (by_id[s["lead"]]["own"] if s["lead"] in by_id else "")
+        del s["owners"]
     for o in notes.values():  # a note's pillars and status follow from its text and its steps
         on = [by_id[x] for x in o["steps"]]
         mine = set(pillars_named(o["body"], pillars)).union(*(s["pillars"] for s in on))
@@ -674,7 +724,7 @@ def main(note_path):
     data = {k: fm.get(k, "") for k in ("title", "heading", "project", "intro", "major", "minor")}
     files = {"changelog": rel(note), "pillars": rel(pillars_path), "guide": rel(GUIDE), "settings": rel(settings_path), "page": rel(note.parent), "notes": "Notes"}  # from the repo root, for the editor's Open buttons
     images = sorted(f"{STEP_IMAGES}/{p.name}" for p in (note.parent / STEP_IMAGES).glob("*") if p.suffix.lower() in IMAGES)  # for the editor's + Assign image
-    data.update(files=files, images=images, owners=owners, nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S))
+    data.update(files=files, images=images, owners=owners, colours=list(COLOURS), nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S))
     html_path = note.parent / fm.get("html", DEFAULT_HTML)
     html = html_path.read_text(encoding="utf-8")
     if not DATA_RE.search(html):

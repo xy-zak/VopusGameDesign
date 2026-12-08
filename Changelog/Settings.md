@@ -8,15 +8,15 @@ The changelog page's settings, shown in its Settings tab. Change them there whil
 
 ## Owners
 
-Who can own a branch. A branch's major step names its owners at the end of its meta line, e.g. `· owner: Zak` or `· owner: Zak, Thibaud`, and the branch's minor steps take them from it. Renaming an owner in the Settings tab renames them on their steps too; by hand, change both.
+Who can own a step, each with their colour. A step names its one owner at the end of its meta line, e.g. `· owner: Zak`; a minor step without one takes its major step's. A step's point is drawn in its owner's colour and a branch's line in its major step's owner's; purple is for nobody's. Renaming an owner in the Settings tab renames them on their steps too; by hand, change both.
 
-| Name | Role |
-| --- | --- |
-| Zak | Game Designer |
-| Anton | Lead Developer |
-| Balsa | Game Developer |
-| Thibaud | Lead Artist |
-| Veljko | Backend Developer |
-| Ivan | Backend Developer |
-| Lea | Designer |
-| Damian | Developer |
+| Name | Role | Colour |
+| --- | --- | --- |
+| Zak | Game Designer | cyan |
+| Anton | Lead Developer | pink |
+| Balsa | Game Developer | orange |
+| Thibaud | Lead Artist | green |
+| Veljko | Backend Developer | blue |
+| Ivan | Backend Developer | slate |
+| Lea | Designer | berry |
+| Damian | Developer | rose |

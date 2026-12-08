@@ -63,6 +63,7 @@ Show the user the split in one short list: ID, variable, change, major/minor, br
   ### Merge · pit-orchestra · The pit joins the crew night
   > date: 2026-12-01
   ```
+- **Joining two branches:** when two branches become one design, merge the settled one into the other by adding `· into: <branch>` to the merge's date line (`> date: 2026-12-08 · into: light-hanging`). The target must be another branch that is still going; it carries on from the merge with minor steps, so no new branch is opened. Only the build checks this; the page's Merge button merges back into the base.
 - A merged branch takes no more steps. Further work on it is a major step on its last step.
 - **Discarding:** setting a branch's major step to `discarded` abandons the branch. Don't merge it: the page folds it into a stub that curves back from its fork point (its steps stay reachable), and further work is a new major step.
 - **Branch names:** short, lowercase, hyphenated, and they name the idea. Never reuse one.
@@ -71,7 +72,7 @@ Show the user the split in one short list: ID, variable, change, major/minor, br
 
 The format is in the Guide's "2. Steps" section. The parser is strict:
 - The heading is `### AR-NN · Variable · Change`.
-- The meta line goes in this order: `branch · scale · parents · date (today) · evidence · status`, then `· owner: Name` (or `· owner: Name, Name` for several) on a major step that has owners. Minor steps never carry `owner:`: they take their branch's major step's owners.
+- The meta line goes in this order: `branch · scale · parents · date (today) · evidence · status`, then `· owner: Name` on a step that has an owner. One owner per step, never two. A minor step without `owner:` takes its major step's.
 - Plan, Act, Observe and Reflect take **one line each**, with no sub-bullets.
 - Neither the variable nor any field may contain ` · `.
 
@@ -79,7 +80,7 @@ Statuses:
 - **New step:** `open`, unless the user already has evidence that settles it. With no evidence, write `Observe: Not tested yet.` and `Reflect: Pending; test whether …` (the Next tests tab lists that line). Never invent observations.
 - **Results for an open step:** fill in its Observe and Reflect, and set `evidence:` and `status:` to `kept` or `discarded`. Add a step only if the results lead to a new change.
 - **A later step changes a kept variable again:** set the old step to `superseded by AR-xx` in the same edit.
-- **Owner:** owners belong to a branch, so set them only on its major step (the build warns about one on a minor step), and only when the user says who looks after the branch. Use names from `Settings.md`'s Owners table, comma-separated when there are several; if the user asks for a new owner, add them to the `| Name | Role |` table first (a name can't contain a comma). Never guess one. Renaming an owner means changing the table and every `owner:` that names them.
+- **Owner:** one per step, and only when the user says who looks after it. A major step's owner owns its branch; leave `owner:` off a minor step unless the user names someone other than its major step's owner. Use a name from `Settings.md`'s Owners table; if the user asks for a new owner, add them to the `| Name | Role | Colour |` table first (a name can't contain a comma), with the first colour in `build.py`'s `COLOURS` that no owner has yet. A step's point is drawn in its owner's colour and its branch's line in its major step's owner's. Never guess one. Renaming an owner means changing the table and every `owner:` that names them.
 - **Don't delete steps** unless the user asks.
 - **Notes:** everything that isn't a step is a note in `Notes/` (ideas included; there is no Ideas folder). When a step grows out of a note, assign it: add the step's ID to that note's `steps:` line, kept in step order (the page's editor does the same). `steps:` is a note's only header line: its title is its file name (no `# heading` repeating it), its pillars come from its text (`P1`, `Pillar 2`) and its steps' Plans, its status from its steps, and where it came from is a line in its text (`From [[…]]`). Renaming a note means updating every `[[link]]` to it.
 - **Images:** a step's go in `Changelog/images/`, named after what they show (`main-hall.jpg`, not after a step), listed under the step as `![caption](images/file)`. A note's go in its folder's `assets/`. Never put images in `Changelog/assets/` (the page's code). Scale big photos to about 2000px first. The build warns about images nothing shows.

@@ -24,6 +24,12 @@ gitGraph TB:
   checkout crew-night
   branch pit-orchestra
   checkout crew-night
+  branch light-hanging
+  checkout crew-night
+  branch ladder-balance
+  checkout crew-night
+  branch cable-run
+  checkout crew-night
   commit id: "AR-07 Run timing" type: HIGHLIGHT
   branch performance-enemy
   checkout crew-night
@@ -57,10 +63,36 @@ gitGraph TB:
   commit id: "AR-27 Pit out-of-tune cue" type: NORMAL tag: "open"
   checkout main
   merge crew-night id: "merge-crew-night"
+  branch two-channel-info
   checkout generative-theatres
   commit id: "AR-22 House generation" type: NORMAL tag: "MAJOR · open"
   checkout keepsakes
   commit id: "AR-23 Run keepsake" type: NORMAL tag: "MAJOR · open"
+  checkout light-hanging
+  commit id: "AR-28 Light aiming" type: NORMAL tag: "MAJOR"
+  commit id: "AR-29 Light breakage" type: REVERSE
+  checkout ladder-balance
+  commit id: "AR-30 Ladder balance" type: NORMAL tag: "MAJOR"
+  commit id: "AR-31 Ladder carry" type: HIGHLIGHT
+  checkout cable-run
+  commit id: "AR-32 Cable trip" type: HIGHLIGHT tag: "MAJOR"
+  commit id: "AR-33 Cable tidy" type: REVERSE
+  checkout two-channel-info
+  commit id: "AR-34 Information channels" type: NORMAL tag: "MAJOR · open"
+  commit id: "AR-35 Onboarding" type: NORMAL tag: "open"
+  checkout generative-theatres
+  commit id: "AR-36 House zones" type: NORMAL tag: "open"
+  checkout light-hanging
+  merge ladder-balance id: "merge-ladder-balance"
+  commit id: "AR-37 Light hanging" type: NORMAL tag: "open"
+  commit id: "AR-38 Ladder balance" type: NORMAL tag: "open"
+  checkout cable-run
+  commit id: "AR-39 Cable physics" type: NORMAL tag: "open"
+  commit id: "AR-40 Socket layout" type: NORMAL tag: "open"
+  checkout light-hanging
+  commit id: "AR-41 Ladder count" type: NORMAL tag: "open"
+  checkout main
+  merge core-verbs id: "merge-core-verbs"
 ```
 
 ## Current design
@@ -92,3 +124,16 @@ gitGraph TB:
 | Pit setup hint | Ghost stands in the pit show where the music stands go | [[Game Design Changelog#AR-25 · Pit setup hint · Ghost stands in the pit show where the music stands go\|AR-25]] | — |
 | Pit playing indicator | Music notes float above a musician while they play | [[Game Design Changelog#AR-26 · Pit playing indicator · Music notes float above a musician while they play\|AR-26]] | — |
 | Pit out-of-tune cue | *(new, under test)* | — | [[Game Design Changelog#AR-27 · Pit out-of-tune cue · A late page or fallen stand makes the music and its notes go wrong\|AR-27]] A late page or fallen stand makes the music and its notes go wrong |
+| Light aiming | *(dropped)* | — | — |
+| Light breakage | *(dropped)* | — | — |
+| Ladder balance | *(new, under test)* | — | [[Game Design Changelog#AR-38 · Ladder balance · The hanging aim wobbles with the ladder and must be held in a gauge's green sliver\|AR-38]] The hanging aim wobbles with the ladder and must be held in a gauge's green sliver |
+| Ladder carry | A ladder is easy to carry with two players and swings wildly with one | [[Game Design Changelog#AR-31 · Ladder carry · A ladder is easy to carry with two players and swings wildly with one\|AR-31]] | — |
+| Cable trip | A plugged-in cable becomes a trip wire that unplugs its device | [[Game Design Changelog#AR-32 · Cable trip · A plugged-in cable becomes a trip wire that unplugs its device\|AR-32]] | — |
+| Cable tidy | *(dropped)* | — | — |
+| Information channels | *(new, under test)* | — | [[Game Design Changelog#AR-34 · Information channels · Every game cue comes two ways, in words and as an icon or sound placed in the world\|AR-34]] Every game cue comes two ways, in words and as an icon or sound placed in the world |
+| Onboarding | *(new, under test)* | — | [[Game Design Changelog#AR-35 · Onboarding · Teaches the crew's values, in text, pictures and sound\|AR-35]] Teaches the crew's values, in text, pictures and sound |
+| House zones | *(new, under test)* | — | [[Game Design Changelog#AR-36 · House zones · Every generated house keeps a front and a back of house\|AR-36]] Every generated house keeps a front and a back of house |
+| Light hanging | *(new, under test)* | — | [[Game Design Changelog#AR-37 · Light hanging · One game: place a ladder, carry a light up and hang it on the truss\|AR-37]] One game: place a ladder, carry a light up and hang it on the truss |
+| Cable physics | *(new, under test)* | — | [[Game Design Changelog#AR-39 · Cable physics · Power cables are rope-physics lines pulled from rolls on the ground\|AR-39]] Power cables are rope-physics lines pulled from rolls on the ground |
+| Socket layout | *(new, under test)* | — | [[Game Design Changelog#AR-40 · Socket layout · Sockets near the stage fill up, so later cables have to run further\|AR-40]] Sockets near the stage fill up, so later cables have to run further |
+| Ladder count | *(new, under test)* | — | [[Game Design Changelog#AR-41 · Ladder count · One ladder for the whole crew, moved around the stage to each mission\|AR-41]] One ladder for the whole crew, moved around the stage to each mission |
