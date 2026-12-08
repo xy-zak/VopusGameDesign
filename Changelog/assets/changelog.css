@@ -156,6 +156,7 @@ a.ref:hover .ref-id { border-color: var(--ink); }
 .tab:hover, .tab[aria-selected="true"] { color: var(--ink); --rond: 100; }
 .tab[aria-selected="true"]::after { transform: none; }
 .tab .short { display: none; }
+.tab .gear { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; vertical-align: -.15em; }
 /* search: the top bar's [ Search ] opens one box for the whole log; each tab has its own field that filters its rows */
 .top { grid-template-columns: 1fr auto 1fr; }  /* search sits in the middle: it spans every tab */
 .top-find { justify-self: center; }
@@ -288,8 +289,22 @@ main section.on .fold { opacity: 1; transform: none; clip-path: inset(0); pointe
 #tree.compact .tree-wrap { overflow-x: hidden; }  /* compact, the tree always fits the width */
 .tree-wrap.dragging, .tree-wrap.dragging svg, .tree-wrap.dragging .nd { cursor: grabbing; user-select: none; }
 .edge { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s var(--ease); }
-.blabel { font: 450 11px var(--font); fill: var(--c); letter-spacing: .02em; text-transform: uppercase; pointer-events: none; transition: opacity .5s var(--ease); }
-#tree.compact .blabel { opacity: 0; }
+.blabel { font: 450 11px var(--font); fill: var(--c); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; transition: opacity .5s var(--ease), fill .6s var(--ease); }  /* a click opens the branch */
+.blabel .bcount { fill: var(--faint); text-transform: none; letter-spacing: 0; }
+#tree.compact .blabel { fill: var(--ink); pointer-events: none; }  /* compact: in the black of the sketch */
+/* folded: a branch shows its major step alone; its other points fade as they slide into it (a filter, as .dim, so the fade-in can't undo it) */
+.nd.hid { filter: opacity(0); pointer-events: none; }
+.edge.gone, .blabel.gone { opacity: 0; pointer-events: none; }  /* a discarded branch, folded away into its stub */
+.edge { transition: stroke .6s var(--ease), opacity .5s var(--ease); }
+.gone-stub { cursor: pointer; outline: none; transition: opacity .5s var(--ease); }
+.gone-stub.hid { opacity: 0; pointer-events: none; }
+.gone-stub .hit { fill: transparent; }
+.gs-line { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 2 2.5; stroke-linecap: round; }  /* it hangs from the point it folds into */
+.gs-ring { fill: var(--bg); stroke: var(--c); stroke-width: .125rem; transition: fill .2s; }  /* as an open step's outline */
+.gs-x { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; transition: stroke .2s; }
+.gone-stub:hover .gs-ring, .gone-stub:focus-visible .gs-ring { fill: var(--c); }  /* hovered, the ring fills and the ✕ cuts out of it */
+.gone-stub:hover .gs-x, .gone-stub:focus-visible .gs-x { stroke: var(--bg); }
+.att.hid { opacity: 0; pointer-events: none; }
 .nd { cursor: pointer; outline: none; }
 .nd .hit { fill: transparent; }
 .nd .m, .nd .ring { transition: scale .5s var(--spring), rotate .8s var(--spring), fill .6s var(--ease), stroke .6s var(--ease), opacity .2s; transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }  /* the outline keeps its weight as the shape grows */
@@ -630,7 +645,23 @@ footer { display: flex; justify-content: space-between; gap: 1rem; padding: 3.75
   .s-side { margin-top: 1rem; padding: 0.75rem 0 0; border-left: 0; border-top: 0.0625rem solid var(--line); }
 }
 
+@media (max-width: 420px) {  /* a small phone: the five tabs, search and name still fit the top bar */
+  .top { gap: .625rem; }
+  .bar, .top { font-size: 1rem; }
+  .tabs { gap: 0 .75rem; }
+  .tab-guide { margin-left: .75rem; }
+  .tab-guide::before { left: -.75rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
   html { scroll-behavior: auto; }
 }
+
+/* the Settings tab: its sections, and the owners typed into in place while the editor runs */
+.set-h { margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 450; color: var(--faint); }
+.owners .ed-inline { width: 100%; min-width: 8rem; font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 0.0625rem solid transparent; border-radius: 0; padding: 0; outline: none; transition: border-color .2s; }
+.owners .ed-inline:hover { border-bottom-color: var(--line); }
+.owners .ed-inline:focus { border-bottom-color: var(--ink); }
+.owners .n-steps > .n-x { margin-left: .6rem; }
+.own-add .ask-in + .ask-in { margin-top: 0.5rem; }

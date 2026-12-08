@@ -21,10 +21,11 @@
     ["Step panel (editor)", "M", "Merge its branch into its base"], ["Step panel (editor)", "A", "Assign a note to it, or + New note"], ["Step panel (editor)", "G", "Assign an image to it, or + New image (or drop one on the step)"], ["Step panel (editor)", "Delete", "Delete the step (it asks first)"],
     ["Forms", "Ctrl Enter", "Save the form"], ["Notes (editor)", "Ctrl Z  Ctrl Shift Z", "Undo or redo typing (a note saves as you type)"], ["Forms", "Esc", "Leave the field, then cancel the form"], ["Saves", "Ctrl Z  Ctrl Shift Z", "Undo or redo the last save"]);
   function rerender() { var n = P.current(); if (n) P.reopen(n); }
-  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) local("/api/status").then(function (st) {
+  /* this computer, or your own devices over Tailscale (serve.py --host): anywhere else, e.g. GitHub Pages, the page stays read-only */
+  if (/^(localhost|127\.0\.0\.1)$|\.ts\.net$/.test(location.hostname)) local("/api/status").then(function (st) {
     editable = true;
-    document.documentElement.classList.add("local");  /* shows the Open file / Open folder buttons */
-    rerender(); notesTab();
+    if (!st.remote) document.documentElement.classList.add("local");  /* shows the Open file / Open folder buttons, which open on the computer serve.py runs on */
+    rerender(); notesTab(); settingsTab();
     var k = null; try { k = sessionStorage.getItem(REOPEN); sessionStorage.removeItem(REOPEN); } catch (e) {}
     if (k && NOTES[k]) P.showNote(NOTES[k], k, null);  /* a note just made: straight into its editor */
     var said = null; try { said = sessionStorage.getItem(TOAST); sessionStorage.removeItem(TOAST); } catch (e) {}
@@ -105,6 +106,13 @@
     var ev = meta.querySelector(".s-ev"), eSel = choice(evidenceOpts(n.evidence), n.evidence || "desk analysis", "Evidence");
     var evv = ev.querySelector(".prop-v"); evv.textContent = ""; evv.appendChild(eSel);
     eSel.addEventListener("change", function () { saveField(n, { evidence: eSel.value }, state, true); });
+    /* owners, on a branch's major step only (its minor steps show them, from it): any of the owners in Settings, or none;
+       the list stays open to tick several, and saves when it closes */
+    if (n.lead === n.id) {
+      var ov = meta.querySelector(".s-own .prop-v"), oSel = ownersDropdown(n.owners, "ed-inline prop-dd", "Owners");
+      ov.textContent = ""; ov.appendChild(oSel);
+      oSel.addEventListener("change", function () { saveField(n, { owner: oSel.value.join(", ") }, state, true); });
+    }
     /* Plan, Act, Observe, Reflect */
     var dds = box.querySelectorAll(".paor dd");
     PAOR.forEach(function (p, i) { dds[i].textContent = ""; dds[i].appendChild(text(p[0], n[p[0]], "", true)); });
@@ -157,6 +165,13 @@
   function sel(opts, v) { return dropdown(opts, v, "ed-dd"); }
   function show(ctl, on) { ctl.parentNode.hidden = !on; }
   var statusOpts = P.STATES.map(function (s) { return [s, STATUS[s][0]]; });
+  var NOBODY = "\u0000nobody";  /* the owner menu's No owner option, never a name */
+  function ownerOpts(cur) {  /* the owners from Settings, the step's own that aren't among them, then No owner */
+    var o = P.OWNERS.map(function (x) { return [x.name, x.name + (x.role ? " · " + x.role : "")]; });
+    (cur || []).forEach(function (c) { if (!P.OWNERS.some(function (x) { return x.name === c; })) o.push([c, c + " · not in Settings"]); });
+    o.push([NOBODY, "No owner"]);
+    return o;
+  }
   function evidenceOpts(v) { var o = EVID.map(function (x) { return [x[0], x[0]]; }); if (v && !o.some(function (x) { return x[0] === v; })) o.push([v, v]); return o; }
   function paorFields(body, f, n) {
     var dl = el("dl", "paor");
@@ -185,10 +200,12 @@
       f.change = fld(row, "Change", inp(""), "wide");
       f.evidence = fld(row, "Evidence", sel(evidenceOpts(), "desk analysis"));
       f.status = fld(row, "Status", sel(statusOpts.filter(function (o) { return o[0] !== "superseded"; }), "open"));
+      f.owner = fld(row, "Owners", ownersDropdown(start.owners, "ed-dd", "Owners"));  /* a new branch's owners: the step it follows', to start with */
       f.sup = el("input"); f.sup.type = "checkbox"; fld(row, "", f.sup, "check");
       function sync() {
         var major = f.scale.value === "major", p = N[at[f.parent.value]], b = B[p.branch];
         show(f.branch, major); show(f.pillar, major && PILLARS.length > 0); info.hidden = major;
+        show(f.owner, major && (P.OWNERS.length > 0 || p.owners.length > 0));  /* a minor step takes its branch's owners */
         info.textContent = b.outs.length ? p.branch + " is merged: make it major" : "Stays on " + p.branch;
         var old = S.filter(function (s) { return s.variable === f.variable.value.trim() && s.state === "kept"; }).pop();
         f.sup.dataset.id = old ? old.id : ""; f.sup.checked = f.sup.checked && !!old; show(f.sup, !!old);
@@ -204,7 +221,7 @@
       if (val(f, "status") === "open" && val(f, "reflect").trim() === PENDING.trim()) throw new Error("Finish the Reflect: what test would settle this step?");
       var plan = major && PILLARS[pillar - 1] ? "Pillar " + pillar + " (" + PILLARS[pillar - 1].toLowerCase() + "): " + val(f, "plan").trim() : val(f, "plan");
       return edit({ op: "add", supersedes: val(f, "sup") ? f.sup.dataset.id : "", step: { parent: p.id, scale: val(f, "scale"), branch: major ? val(f, "branch") : "",
-        variable: val(f, "variable"), change: val(f, "change"), evidence: val(f, "evidence"), status: val(f, "status"),
+        variable: val(f, "variable"), change: val(f, "change"), evidence: val(f, "evidence"), status: val(f, "status"), owner: major ? val(f, "owner").join(", ") : "",
         plan: plan, act: val(f, "act"), observe: val(f, "observe"), reflect: val(f, "reflect") } });
     }, function (n) { if (n.kind === "step") { f.parent.value = n.id; f.sync(); } }, [scale === "major" ? "+ Add branch" : "+ Add step", "do add"]);
   }
@@ -235,10 +252,10 @@
       var it = el("div", "mi" + (o[3] ? " " + o[3] : ""));
       if (o[2]) it.appendChild(o[2]());
       it.appendChild(el("span", null, o[1]));
-      it.id = "mi-" + (++menuN); it.setAttribute("role", "option"); it.setAttribute("aria-selected", String(o[0] === owner.value));
+      it.id = "mi-" + (++menuN); it.setAttribute("role", "option"); it.setAttribute("aria-selected", String(owner.picked ? owner.picked(o[0]) : o[0] === owner.value));
       it.addEventListener("pointerdown", function (e) { e.preventDefault(); });  /* focus stays on the owner */
       it.addEventListener("pointermove", function () { menuMove(i); });
-      it.addEventListener("click", function () { menuClose(); menuPick(o[0]); });
+      it.addEventListener("click", function () { if (!owner.multi) menuClose(); menuPick(o[0]); });  /* a multi-pick list stays open */
       menuEl.appendChild(it); return it;
     });
     var r = owner.getBoundingClientRect(), below = window.innerHeight - r.bottom - 12;
@@ -258,8 +275,10 @@
   function menuClose() {
     if (!menuFor) return;
     if (menuEl.matches(":popover-open")) menuEl.hidePopover();
+    var was = menuFor;
     menuFor.setAttribute("aria-expanded", "false"); menuFor.removeAttribute("aria-activedescendant");
     menuFor = null; menuItems = []; menuAt = -1;
+    if (was.onMenuClose) was.onMenuClose();
   }
   function menuKey(e, owner) {  /* the open list's keys; true if the key was its */
     if (menuFor !== owner) return false;
@@ -293,6 +312,29 @@
       if (menuKey(e, b)) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); menuOpen(b, listed, pick); }
       else if (listed.length > 7 && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) { menuOpen(b, listed, pick); menuKey(e, b); }  /* typing on a long list opens it, filtered */
+    });
+    b.addEventListener("blur", menuClose);
+    show(); return b;
+  }
+  function ownersDropdown(start, cls, name) {  /* a dropdown that ticks several owners: .value is the names picked; "change" when the list closes changed */
+    var b = el("button", "dd " + (cls || "")), shown = el("span", "dd-v"), cur = (start || []).slice(), opened = null, opts = ownerOpts(start);
+    b.type = "button"; b.setAttribute("aria-haspopup", "listbox"); b.setAttribute("aria-expanded", "false"); b.multi = true;
+    b.appendChild(shown); b.appendChild(el("span", "dd-c", "\u2304"));
+    function show() { var text = cur.length ? cur.join(", ") : "No owner"; shown.textContent = text; b.setAttribute("aria-label", name + ": " + text); }
+    b.picked = function (v) { return v === NOBODY ? !cur.length : cur.indexOf(v) >= 0; };
+    function pick(v) {
+      if (v === NOBODY) cur = [];
+      else if (cur.indexOf(v) >= 0) cur = cur.filter(function (x) { return x !== v; });
+      else cur = opts.map(function (o) { return o[0]; }).filter(function (x) { return x === v || cur.indexOf(x) >= 0; });  /* kept in the Settings order */
+      var at = menuAt; show(); menuRender(); menuMove(at);
+    }
+    function open() { opened = cur.join("\n"); menuOpen(b, opts, pick); }
+    b.onMenuClose = function () { if (opened !== null && opened !== cur.join("\n")) { opened = null; b.dispatchEvent(new Event("input")); b.dispatchEvent(new Event("change")); } opened = null; };
+    Object.defineProperty(b, "value", { get: function () { return cur.slice(); }, set: function (v) { cur = (v || []).slice(); show(); } });
+    b.addEventListener("click", function () { if (menuFor === b) menuClose(); else open(); });
+    b.addEventListener("keydown", function (e) {
+      if (menuKey(e, b)) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
     });
     b.addEventListener("blur", menuClose);
     show(); return b;
@@ -624,6 +666,48 @@
         try { sessionStorage.setItem(REOPEN, r.file); } catch (e) {}
         later("Made " + r.file + " · Ctrl+Z undoes it"); reloadAt(r.go);
       }, function (e) { toast(e.message); });
+    });
+  }
+
+  /* the Settings tab's owners: a name and role are typed into in place and save when you leave them (a new name is written onto
+     their steps too); × removes one, once no step names them; + Owner adds one. serve.py rewrites Settings.md's Owners table. */
+  function ownerEdit(req, done) {
+    saving = saving.then(function () { return edit(req); }).then(function (r) { later(done + " · Ctrl+Z undoes it"); reloadAt(r.go); }, function (e) { toast(e.message); });
+  }
+  function settingsTab() {
+    var head = document.querySelector("#settings-panel .sheet-head");
+    head.insertBefore(button("+ Owner", addOwner, "do add"), head.querySelector(".open-f, [data-close]"));
+    document.querySelectorAll("#owner-rows tr[data-owner]").forEach(function (tr) {
+      var name = tr.dataset.owner, o = P.OWNERS.filter(function (x) { return x.name === name; })[0];
+      var nIn = el("input", "ed-inline"), rIn = el("input", "ed-inline"), nc = tr.querySelector(".o-name"), rc = tr.querySelector(".o-role");
+      nIn.type = rIn.type = "text"; nIn.value = o.name; rIn.value = o.role; rIn.placeholder = "Role, e.g. Game design";
+      nIn.setAttribute("aria-label", "Name"); rIn.setAttribute("aria-label", "Role of " + o.name);
+      nIn.dataset.tip = "Renaming them renames them on their steps too";
+      function save() {
+        if (nIn.value.trim() === o.name && rIn.value.trim() === o.role) return;
+        ownerEdit({ op: "owner-edit", name: o.name, to: nIn.value, role: rIn.value }, nIn.value.trim() !== o.name ? "Renamed " + o.name + " to " + nIn.value.trim() : "Saved " + o.name + "'s role");
+      }
+      [nIn, rIn].forEach(function (i) {
+        i.addEventListener("change", save);
+        i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); i.blur(); } });
+      });
+      nc.textContent = ""; nc.appendChild(nIn); rc.textContent = ""; rc.classList.remove("faint"); rc.appendChild(rIn);
+      var x = button("\u00D7", function () { removeOwner(o); }, "inl n-x"); x.dataset.tip = "Remove " + o.name; x.setAttribute("aria-label", "Remove " + o.name);
+      tr.querySelector(".n-steps").appendChild(x);
+    });
+  }
+  function removeOwner(o) {  /* refused, with the reason, while a step names them */
+    var theirs = S.filter(function (s) { return s.lead === s.id && s.owners.indexOf(o.name) >= 0; }).map(function (s) { return s.id; });
+    if (theirs.length) return ask("Can't remove " + o.name + " yet", o.name + " owns " + theirs.join(", ") + ". Take them off " + (theirs.length > 1 ? "those steps" : "it") + " first.");
+    ownerEdit({ op: "owner-delete", name: o.name }, "Removed " + o.name);
+  }
+  function addOwner() {
+    var f = el("div", "own-add"), name = el("input", "ask-in"), role = el("input", "ask-in");
+    name.type = role.type = "text"; name.placeholder = "Name, e.g. Thibaud"; role.placeholder = "Role, e.g. Concept art (optional)";
+    name.setAttribute("aria-label", "Name"); role.setAttribute("aria-label", "Role");
+    f.appendChild(name); f.appendChild(role);
+    choose("New owner", "Someone who can own a branch. They are added to the Owners table in " + (FILES.settings || "Changelog/Settings.md") + ".", [["+ Add owner", "do add", true]], f).then(function (yes) {
+      if (yes) ownerEdit({ op: "owner-add", name: name.value, role: role.value }, "Added " + name.value.trim());
     });
   }
 

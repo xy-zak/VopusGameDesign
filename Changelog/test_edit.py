@@ -55,4 +55,49 @@ entries = build.parse_steps(md)
 nodes, _ = build.build_graph(entries)
 assert [n["id"] for n in nodes[-3:]] == ["AR-04", "AR-05", "merge-side"], [n["id"] for n in nodes]
 assert next(e for e in entries if e.get("id") == "AR-03")["by"] == "AR-04"
+
+# owners: a step's owner goes at the end of its meta line, and comes off it when emptied
+md = build.edit_step(md, "AR-02", {"owner": "Zak"})
+assert "evidence: desk analysis · status: kept · owner: Zak" in md and next(s for s in build.parse_steps(md) if s.get("id") == "AR-02")["owners"] == ["Zak"]
+# several owners: comma-separated, each once, spaces tidied
+two = build.edit_step(md, "AR-02", {"owner": " Zak ,Thibaud, Zak"})
+assert "status: kept · owner: Zak, Thibaud" in two and next(s for s in build.parse_steps(two) if s.get("id") == "AR-02")["owners"] == ["Zak", "Thibaud"]
+assert fails(build.edit_step, md, "AR-02", {"owner": "Zak, A · B"}, match="can't contain")
+assert "owner:" not in build.edit_step(md, "AR-02", {"owner": ""}).split("### AR-02")[1].split("###")[0]
+assert fails(build.edit_step, md, "AR-02", {"owner": "A · B"}, match="can't contain")
+# only a branch's major step has owners: a minor step takes them from it, so it can't be given any
+assert fails(build.edit_step, md, "AR-03", {"owner": "Zak"}, match="minor step")
+assert build.edit_step(md, "AR-03", {"owner": ""}) == md  # clearing one is always allowed
+md2, sid, _ = build.add_step(md, {**base, "parent": "AR-02", "scale": "minor", "owner": "Thibaud"})
+assert "owner:" not in md2.split(f"### {sid}")[1]
+md2, sid, _ = build.add_step(md, {**base, "parent": "AR-02", "scale": "major", "branch": "rope", "owner": "Thibaud"})
+assert "status: open · owner: Thibaud" in md2
+
+# the settings' owners table: written, read back, edited; a rename follows onto the steps, a delete waits until no step names them
+st = build.set_owners("", [])
+assert st.startswith("---\ntitle: Settings") and build.parse_owners(st) == []
+st, md, label = build.edit_owners(st, md, {"op": "owner-add", "name": "Zak", "role": "Game design"})
+st, md, _ = build.edit_owners(st, md, {"op": "owner-add", "name": " Thibaud ", "role": ""})
+assert build.parse_owners(st) == [{"name": "Zak", "role": "Game design"}, {"name": "Thibaud", "role": ""}] and label == "add owner Zak"
+assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "zak"}, match="already an owner")
+assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "A | B"}, match="can't contain")
+assert fails(build.edit_owners, st, md, {"op": "owner-add", "name": "A, B"}, match="can't contain")
+assert fails(build.edit_owners, st, md, {"op": "owner-delete", "name": "Zak"}, match="Zak owns AR-02")
+st, md, label = build.edit_owners(st, md, {"op": "owner-edit", "name": "Zak", "to": "Zak S", "role": "Lead"})
+assert label == "rename owner Zak to Zak S" and "owner: Zak S" in md and "owner: Zak\n" not in md
+assert build.parse_owners(st)[0] == {"name": "Zak S", "role": "Lead"}
+assert fails(build.edit_owners, st, md, {"op": "owner-edit", "name": "Thibaud", "to": "zak s"}, match="already an owner")
+# a step with two owners: a rename changes only that name, and neither can be removed while the step names them
+md = build.edit_step(md, "AR-02", {"owner": "Zak S, Thibaud"})
+assert fails(build.edit_owners, st, md, {"op": "owner-delete", "name": "Thibaud"}, match="Thibaud owns AR-02")
+st, md, _ = build.edit_owners(st, md, {"op": "owner-edit", "name": "Thibaud", "to": "Thib"})
+assert "owner: Zak S, Thib\n" in md
+st, md, _ = build.edit_owners(st, md, {"op": "owner-edit", "name": "Thib", "to": "Thibaud"})
+md = build.edit_step(md, "AR-02", {"owner": "Zak S"})
+st, md, _ = build.edit_owners(st, md, {"op": "owner-delete", "name": "Thibaud"})
+assert [o["name"] for o in build.parse_owners(st)] == ["Zak S"]
+# the table is found under its heading, whatever comes after it
+st = "# S\n\n## Owners\n\ntext\n\n| Name | Role |\n| --- | --- |\n| A | x |\n\n## Other\n\nkept\n"
+assert build.parse_owners(st) == [{"name": "A", "role": "x"}]
+assert build.set_owners(st, [{"name": "B", "role": ""}]) == st.replace("| A | x |", "| B |  |")
 print("edit ok")

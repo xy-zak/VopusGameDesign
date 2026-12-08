@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Open the changelog page with its editor on.
 
-    python3 serve.py [port]        (or double-click one of the "Edit Changelog" launchers in the repo folder)
+    python3 serve.py [port] [--host NAME]...   (or double-click one of the "Edit Changelog" launchers in the repo folder)
 
-Serves the repo at http://127.0.0.1:<port>/ (this machine only) and opens the page. Loading the page rebuilds it first,
+Serves the repo at http://127.0.0.1:<port>/ (this machine only) and opens the page. --host also lets the page edit when it is
+opened under NAME, e.g. through `tailscale serve` from another of your own devices (--host zak-pi.tail7fcff9.ts.net); there
+the Open file buttons are hidden, since they would open on this machine. Loading the page rebuilds it first,
 so edits made straight in the markdown (by hand or by an AI) always show. The page's editor:
-  GET  /api/status       is serve.py there, and does the note build? ({"error": reason or null})
+  GET  /api/status       is serve.py there, and does the note build? ({"error": reason or null, "remote": opened under a --host})
   POST /api/edit         one edit (edit, add, merge or delete), e.g. {"op": "edit", "id": "AR-05", "fields": {"plan": "…"}};
                          see apply(). Or a note assigned to a step or taken off it: {"op": "assign" or "unassign",
                          "note": "Notes/x.md", "step": "AR-05"}, which writes that note's steps: line (see assign()).
@@ -18,6 +20,9 @@ so edits made straight in the markdown (by hand or by an AI) always show. The pa
                          {"op": "image-assign", "step", "src": "images/x.png", "caption"}, "image-unassign" (step, src),
                          "image-caption" (step, src, caption), or "image-add" (step, caption, "file": {"name", "data": base64}),
                          which first copies the file into the changelog's images/ folder (see upload()).
+                         An owner, in the Settings tab: {"op": "owner-add", "name", "role"}, {"op": "owner-edit", "name",
+                         "to", "role"} or {"op": "owner-delete", "name"}, which write Settings.md, and the steps they own
+                         when renamed (see owners()).
                          It is made to the files as they are on disk, which are written, rebuilt and, if build.py rejects
                          it, put back. Answers {"go": the point to show, "label": what changed}, and for a note saved
                          {"note": it as the page shows it}.
@@ -166,6 +171,13 @@ def notes(note, req):
     return {path: text}, path, go, label
 
 
+def owners(note, req):
+    """The Settings tab's owner edits (build.edit_owners): returns ({file: its new text}, the changelog, point to show, label)."""
+    path, md = build.settings_file(note), note.read_text(encoding="utf-8")
+    settings, new, label = build.edit_owners(path.read_text(encoding="utf-8") if path.exists() else "", md, req)
+    return {path: settings, **({note: new} if new != md else {})}, note, "settings-panel", label
+
+
 def repo_path(root, rel):
     """A file or folder the page names, for /api/open: in the repo but not a hidden folder (.git), and no program."""
     p = (root / str(rel)).resolve()
@@ -206,6 +218,7 @@ def put(path, text):
 class Handler(SimpleHTTPRequestHandler):
     note = build.NOTE.resolve()  # the one file the editor may write
     broken = None  # why the note last failed to build on a page load, if it did
+    hosts = set()  # the --host names the page may also edit under (served to this machine by a proxy such as tailscale serve)
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,  # Windows' registry can map these wrongly
                       ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 
@@ -244,9 +257,15 @@ class Handler(SimpleHTTPRequestHandler):
         which another site's form or script can't send without a CORS preflight this server never grants."""
         port = self.server.server_address[1]
         hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-        origin = self.headers.get("Origin")
-        return (self.headers.get("Host") in hosts and self.headers.get("X-Changelog") == "1"
+        host, origin = self.headers.get("Host", ""), self.headers.get("Origin")
+        if self.remote():  # a --host name, with any port the proxy serves it on, over http or https
+            return self.headers.get("X-Changelog") == "1" and (origin is None or origin in {"https://" + host, "http://" + host})
+        return (host in hosts and self.headers.get("X-Changelog") == "1"
                 and (origin is None or origin in {"http://" + h for h in hosts}))
+
+    def remote(self):
+        """Is the page opened under one of the --host names, not on this machine?"""
+        return self.headers.get("Host", "").rsplit(":", 1)[0].lower() in self.hosts
 
     def reply(self, code, body):
         data = json.dumps(body).encode("utf-8")
@@ -261,7 +280,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/status":
             if not self.allowed():
                 return self.reply(403, {"error": "Not allowed."})
-            return self.reply(200, {"error": Handler.broken})
+            return self.reply(200, {"error": Handler.broken, "remote": self.remote()})
         if path == "/api/note":
             if not self.allowed():
                 return self.reply(403, {"error": "Not allowed."})
@@ -297,6 +316,8 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError:
             return self.reply(400, {"error": "The edit request was malformed."})
         if self.path == "/api/open":
+            if self.remote():
+                return self.reply(400, {"error": "Open file works only on the computer serve.py runs on."})
             try:
                 open_here(repo_path(self.note.parent.parent, req.get("path", "")))
             except ValueError as e:
@@ -322,6 +343,8 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 if req.get("op") in ("assign", "unassign", "note", "new-note", "rename"):
                     changes, path, go, label = notes(self.note, req)
+                elif str(req.get("op")).startswith("owner-"):
+                    changes, path, go, label = owners(self.note, req)
                 else:
                     path = self.note
                     if req.get("op") == "image-add":
@@ -393,7 +416,14 @@ def running(port):
 
 
 def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
+    args, hosts = sys.argv[1:], []
+    while "--host" in args:
+        i = args.index("--host")
+        if i + 1 >= len(args):
+            sys.exit("--host needs a name, e.g. --host zak-pi.tail7fcff9.ts.net")
+        hosts.append(args[i + 1].lower().split(":")[0]); del args[i:i + 2]
+    Handler.hosts = set(hosts)
+    port = int(args[0]) if args else 8123
     note = Handler.note
     page = build.frontmatter(note.read_text(encoding="utf-8")).get("html", build.DEFAULT_HTML)
     url = f"http://127.0.0.1:{port}/{HERE.name}/{page}"

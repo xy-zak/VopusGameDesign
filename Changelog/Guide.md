@@ -15,6 +15,7 @@ There's one of each, and the page depends on them.
 | `Changelog/Game Design Changelog.md` | every branch, step and merge, oldest first | the tree, Current design, Next tests |
 | `Foundational/Game Design Pillars.md` | the pillars, most important first | beside the title |
 | `Changelog/Guide.md` | this guide | the Guide tab |
+| `Changelog/Settings.md` | the owners who can own a branch, each with their role | the Settings tab |
 | `Changelog/Overview.md` | the tree and current design, written by the build: don't edit | the repo only |
 
 ### The folders
@@ -29,14 +30,16 @@ These hold any number of smaller notes, one per file. Templates start with `_`.
 ### Ways to edit
 
 - **On the page:** double-click the `Edit Changelog` launcher for your system in the repo folder (it needs Python 3). Type into a step; it saves when you leave the field. What grows from a step (`+ Step`, `+ Branch`, `Merge`) is at the foot of its panel, with `− Delete step` at the far right. Notes are made and assigned from a step's panel or the note itself, and save as you type. Ctrl+Z undoes. **Open file** and **Open folder** open what you're looking at on your computer.
+- **From another of your devices** (over Tailscale): run `python3 Changelog/serve.py 8123 --host <machine>.ts.net` and `tailscale serve --bg --https=8123 http://127.0.0.1:8123`, then open `https://<machine>.ts.net:8123/Changelog/game-design-changelog.html`. Everything edits as on the computer itself, except **Open file**.
 - **In the markdown:** edit the files by hand or in Obsidian, then run `python3 Changelog/build.py`, or reload the page while the editor runs.
 - **With an AI:** ask Claude Code to "log this" or "close AR-xx". Its `changelog` skill follows this guide.
 - **To publish:** commit and push to `main`, and GitHub rebuilds the public page. Nothing on the page touches git.
 
 ### Search and keys
 
+- **The tree** shows each branch folded to its major step, with its name and number of steps after it. Click the point (or the name) to unfold that branch and see every step; `Esc` or **Close** folds it again. The title page always shows it folded. An abandoned branch (its major step discarded) folds away further, into a dashed stub that curves *back* from the point it grew from, against the way the tree grows: a hollow copy of its branch icon with a **×** in it, and its name; click it to open the branch, or use **Show discarded** above the tree to see them all as lanes (the page remembers your choice).
 - **Search** the whole log with `/` or the Search button: steps, branches and notes, with the tree fading what doesn't match. In an open tab, `/` searches that tab. In a long menu, just type.
-- **Keys:** `?` lists them all. `1`–`4` open the tabs, `←` `→` step through the tree, `Esc` closes the top-most thing. In the editor: `S` + Step, `B` + Branch, `M` Merge, `A` assign a note, `G` assign an image, `Delete` deletes (it asks first), `Ctrl Enter` saves a form. A note saves as you type.
+- **Keys:** `?` lists them all. `1`–`5` open the tabs, `←` `→` step through the tree, `Esc` closes the top-most thing. In the editor: `S` + Step, `B` + Branch, `M` Merge, `A` assign a note, `G` assign an image, `Delete` deletes (it asks first), `Ctrl Enter` saves a form. A note saves as you type.
 - **Colours:** teal `+` puts something into the log, red `−` and `×` take it out. A step is shown everywhere by its point from the tree, a branch by its line.
 
 ## 1. Branches: split and merge
@@ -69,8 +72,8 @@ A step changes **one variable**: one design element you can name, like a rule, a
 A new step:
 
 ```
-### AR-24 · Pit cues · Musicians wave when they need something
-> branch: pit-orchestra · scale: minor · parents: AR-21 · date: 2026-12-01 · evidence: desk analysis · status: open
+### AR-28 · Pit cues · Musicians wave when they need something
+> branch: pit-orchestra · scale: minor · parents: AR-27 · date: 2026-12-08 · evidence: desk analysis · status: open
 
 - **Plan:** What to change, why, and what you expect to see.
 - **Act:** What was changed.
@@ -82,6 +85,7 @@ A new step:
 - Each field is **one line**. Neither the variable nor the change may contain ` · `.
 - `evidence` is the strongest the step rests on: `desk analysis` (reasoning, paper tests), `feedback`, `prototype` or `playtest`.
 - `status` is `open`, `kept`, `discarded` or `superseded by AR-xx`.
+- `owner` (optional, last on the line, e.g. `· owner: Zak`, or `· owner: Zak, Thibaud` for several) is who looks after a branch. Only a branch's **major** step has one; its minor steps take theirs from it. Each must be one of the owners in the **Settings** tab (a name can't contain a comma): add them there first (**+ Owner**), with their role. On the page, a major step's **Owner** menu ticks one or more (it saves when the menu closes); renaming an owner in Settings renames them on their steps too, and an owner can be removed once no branch names them.
 - **Images:** in the editor, **+ Assign image** on a step picks one already in `Changelog/images/`, or **+ New image** (first in that menu, or a file dropped on the step) copies one in from your computer, made smaller if it's a big photo and named after its caption. **×** takes one off the step (the file stays, and the build warns until it's used or deleted), and the caption is typed in the enlarged image. By hand: put the file in `Changelog/images/`, named after what it shows, and add its `![caption](images/file)` line under the step. (`Changelog/assets/` is the page's own code: no images there.)
 
 ## 3. Notes: add and assign
@@ -119,6 +123,6 @@ When the build stops, it says why in the terminal. On the page, the edit is undo
   - a merge of a branch with open steps;
   - a note naming a step that doesn't exist.
 - **A pillar needs a key:** each `## 1. Name` heading in `Game Design Pillars.md` needs a `` Key: `name` `` line under it. Rename or reorder the pillars freely, but keep the keys.
-- **It warns** about missing images or files, `[[links]]` to no note, and images in `Changelog/images/` or a folder's `assets/` that no step or note shows.
+- **It warns** about missing images or files, a step whose owner isn't in `Settings.md`, an `owner:` on a minor step, `[[links]]` to no note, and images in `Changelog/images/` or a folder's `assets/` that no step or note shows.
 - **Delete is refused** while another step builds on the step or names it as its replacement, or while a note is assigned to it. Change or unassign those first.
 - **The editor won't start:** it needs Python 3. If another program holds its port, run `python3 Changelog/serve.py 8124`.

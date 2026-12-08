@@ -34,7 +34,15 @@ with tempfile.TemporaryDirectory() as d:
             assert r.status == 200
 
     assert call("/api/status", **{"X-Changelog": None})[0] == 403  # no custom header: refused
-    assert call("/api/status") == (200, {"error": None})
+    assert call("/api/status") == (200, {"error": None, "remote": False})
+    # another of your devices, through a proxy such as tailscale serve: only under a --host name, never a foreign origin
+    serve.Handler.hosts = {"pi.example.ts.net"}
+    assert call("/api/status", Host="pi.example.ts.net:8443") == (200, {"error": None, "remote": True})
+    assert call("/api/status", Host="pi.example.ts.net:8443", Origin="https://pi.example.ts.net:8443")[0] == 200
+    assert call("/api/status", Host="pi.example.ts.net:8443", Origin="https://evil.example")[0] == 403
+    assert call("/api/status", Host="other.ts.net")[0] == 403
+    assert call("/api/open", {"path": "Notes/"}, Host="pi.example.ts.net")[0] == 400  # it would open on the Pi
+    serve.Handler.hosts = set()
     assert serve.running(port)
     step = {"parent": "AR-03", "scale": "minor", "variable": "Pit tempo", "change": "The piece speeds up", "evidence": "desk analysis",
             "status": "open", "plan": "p", "act": "a", "observe": "Not tested yet.", "reflect": "Pending.", "date": "2026-12-01"}
@@ -151,6 +159,22 @@ with tempfile.TemporaryDirectory() as d:
     for _ in range(4):
         assert call("/api/undo", {})[0] == 200
     assert "main-hall" not in text(note)
+    # owners, in the Settings tab: Settings.md is written (made if missing), a rename follows onto the steps, and undo puts both back
+    settings = root / "Changelog" / "Settings.md"
+    settings.unlink(missing_ok=True)
+    assert call("/api/edit", {"op": "owner-add", "name": "Zak", "role": "Design"}) == (200, {"go": "settings-panel", "label": "add owner Zak"})
+    assert "| Zak | Design |" in text(settings) and '"owners": [' in text(page)
+    assert call("/api/edit", {"op": "edit", "id": "AR-00", "fields": {"owner": "Zak"}})[0] == 200 and "status: kept · owner: Zak" in text(note)
+    assert "minor step" in call("/api/edit", {"op": "edit", "id": "AR-01", "fields": {"owner": "Zak"}})[1]["error"]
+    steps = {n["id"]: n for n in json.loads(serve.build.DATA_RE.search(text(page)).group(2))["nodes"] if n["kind"] == "step"}
+    assert steps["AR-01"]["owners"] == ["Zak"] and steps["AR-01"]["lead"] == "AR-00", "a minor step takes its branch's owners"
+    assert steps["AR-03"]["owners"] == [] and steps["AR-03"]["lead"] == "AR-02"
+    assert "Zak owns AR-00" in call("/api/edit", {"op": "owner-delete", "name": "Zak"})[1]["error"]
+    assert call("/api/edit", {"op": "owner-edit", "name": "Zak", "to": "Zakaria", "role": "Design"})[0] == 200
+    assert "owner: Zakaria" in text(note) and "| Zakaria | Design |" in text(settings)
+    for _ in range(3):
+        assert call("/api/undo", {})[0] == 200
+    assert not settings.exists() and "owner:" not in text(note)
     # open on this computer: files and folders of the repo only, never a script or anything outside it
     opened, serve.open_here = [], lambda p: opened.append(p)
     assert call("/api/open", {"path": "Notes/"}) == (200, {}) and call("/api/open", {"path": "Changelog/Game Design Changelog.md"}) == (200, {})

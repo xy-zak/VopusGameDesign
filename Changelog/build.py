@@ -2,14 +2,15 @@
 """Rebuild the changelog page from the design notes. Guide.md (next to this file) says where each kind of note lives
 and the format it takes; the page shows that guide in its Guide tab.
 
-Reads the steps in "Game Design Changelog.md", the pillars, the notes in the folders of FOLDERS and the guide, then
+Reads the steps in "Game Design Changelog.md", the pillars, the owners in Settings.md, the notes in the folders of FOLDERS
+and the guide, then
   - writes Overview.md (the tree and the current design, generated: never edit it), and
   - rewrites the data block inside the HTML page named by `html:` in the changelog's frontmatter.
 It stops, saying why, on anything the page can't show right (an unknown step, status or parent); smaller problems
 (a missing image, a [[link]] to no note, an image nothing shows) are printed as warnings.
 
-It also holds the edits serve.py makes for the page's editor (edit_step, add_step, add_merge), so the note's format
-lives in this one file: the parser and the writer side by side.
+It also holds the edits serve.py makes for the page's editor (edit_step, add_step, add_merge, edit_owners), so the note's
+format lives in this one file: the parser and the writer side by side.
 
 Usage:  python3 build.py ["Game Design Changelog.md"]
 """
@@ -20,6 +21,7 @@ NOTE = Path(__file__).with_name("Game Design Changelog.md")
 DEFAULT_HTML = "game-design-changelog.html"
 DEFAULT_PILLARS = "../Foundational/Game Design Pillars.md"  # relative to the note
 DEFAULT_OVERVIEW = "Overview.md"  # relative to the note: generated
+DEFAULT_SETTINGS = "Settings.md"  # relative to the note: the page's settings (its owners), shown in its Settings tab
 GUIDE = Path(__file__).with_name("Guide.md")
 STATES = {"kept", "open", "superseded", "discarded"}
 # the folders (from the repo root) whose notes the page shows, and what the page calls a note in each
@@ -176,7 +178,7 @@ def parse_steps(text):
             "kind": "step", "id": parts[0], "variable": parts[1], "change": parts[2],
             "branch": meta.get("branch", ""), "scale": meta.get("scale", ""),
             "parents": [p.strip() for p in meta.get("parents", "—").split(",") if p.strip() not in ("", "—", "-")],
-            "date": meta.get("date", ""), "evidence": meta.get("evidence", ""),
+            "date": meta.get("date", ""), "evidence": meta.get("evidence", ""), "owners": owner_list(meta.get("owner", "")),
             "state": status[0] if status else "",
             "by": status[2] if len(status) == 3 and status[1] == "by" else None,
             **{f.lower(): field(f) for f in FIELDS},
@@ -310,7 +312,7 @@ def overview(note, nodes, branches, steps):
 # ── editing the note: what serve.py does for the page's editor. Markdown in, markdown out, in exactly the format
 #    parse_steps reads. Bad input raises ValueError with a message for the page. ──
 
-EDITABLE = {"variable", "change", "status", "evidence", *(f.lower() for f in FIELDS)}
+EDITABLE = {"variable", "change", "status", "evidence", "owner", *(f.lower() for f in FIELDS)}
 BRANCH_RE = re.compile(r"^> branch: ([^·\n]+?) ·", re.M)  # a step's meta line, capturing its branch
 
 
@@ -346,6 +348,16 @@ def meta_line(meta):
     return "> " + " · ".join(f"{k}: {v}" for k, v in meta.items())
 
 
+def owner_list(v):
+    """A step's owners from its 'owner: A, B' (or a list of names): each name once, in order."""
+    names = v if isinstance(v, list) else str(v or "").split(",")
+    out = []
+    for n in (one_line(x) for x in names):
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
 def check(f):
     if "variable" in f:
         if not one_line(f["variable"]):
@@ -354,6 +366,8 @@ def check(f):
             raise ValueError("The variable can't contain ·.")
     if "change" in f and not one_line(f["change"]):
         raise ValueError("Say what changes.")
+    if "·" in ",".join(owner_list(f.get("owner", ""))):
+        raise ValueError("An owner's name can't contain ·.")
 
 
 def edit_step(md, sid, f):
@@ -370,6 +384,12 @@ def edit_step(md, sid, f):
         raise ValueError(f"{sid} has no meta line.")
     meta = parse_meta(lines)
     meta.update({k: one_line(f[k]) for k in ("evidence", "status") if k in f})
+    if "owner" in f and owner_list(f["owner"]) and meta.get("scale") != "major":
+        raise ValueError(f"{sid} is a minor step: it takes its owners from its branch's major step, so set them there.")
+    if "owner" in f:  # the last key on the line ('owner: A, B' for several), and left off it when the step has none
+        meta.pop("owner", None)
+        if owner_list(f["owner"]):
+            meta["owner"] = ", ".join(owner_list(f["owner"]))
     lines[mi] = meta_line(meta)
     for name in FIELDS:
         if name.lower() in f:
@@ -386,8 +406,8 @@ def append(md, block):
 
 def add_step(md, s):
     """A new step after s["parent"]: a minor one stays on the parent's branch, a major one opens s["branch"].
-    s also has variable, change, evidence, status, plan, act, observe, reflect and maybe date. Returns (md, id, branch)."""
-    check({"variable": s.get("variable", ""), "change": s.get("change", "")})
+    s also has variable, change, evidence, status, plan, act, observe, reflect and maybe date and owner. Returns (md, id, branch)."""
+    check({"variable": s.get("variable", ""), "change": s.get("change", ""), "owner": s.get("owner", "")})
     parent = one_line(s.get("parent"))
     if parent not in step_ids(md):
         raise ValueError(f"Parent {parent} is not in the note.")
@@ -407,6 +427,8 @@ def add_step(md, s):
     sid = next_id(md)
     meta = {"branch": branch, "scale": s["scale"], "parents": parent, "date": one_line(s.get("date")) or datetime.date.today().isoformat(),
             "evidence": one_line(s.get("evidence")), "status": one_line(s.get("status"))}
+    if s["scale"] == "major" and owner_list(s.get("owner")):  # a minor step takes its branch's owners
+        meta["owner"] = ", ".join(owner_list(s.get("owner")))
     block = "\n".join([f"### {sid} · {one_line(s.get('variable'))} · {one_line(s.get('change'))}", meta_line(meta), ""]
                       + [f"- **{name}:** {one_line(s.get(name.lower()))}" for name in FIELDS])
     return append(md, block), sid, branch
@@ -470,6 +492,85 @@ def note_steps(text, steps):
     return "---\n" + (head if n else (m.group(1) or "") + line) + "---\n" + text[m.end():]
 
 
+OWNERS_RE = re.compile(r"^## Owners[ \t]*\n(.*?)(?=^#{1,2} |\Z)", re.M | re.S)  # the section, up to the next heading
+TABLE_RE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)  # a markdown table: its lines, each starting with |
+SETTINGS_HEAD = ("---\ntitle: Settings\n---\n\n# Settings\n\nThe changelog page's settings, shown in its Settings tab. "
+                 "Change them there while the editor runs, or here, then run `python3 build.py`.\n\n")
+OWNERS_HEAD = ("## Owners\n\nWho can own a branch. A branch's major step names its owners at the end of its meta line, e.g. `· owner: Zak` or `· owner: Zak, Thibaud`, and the branch's minor steps take them from it. "
+               "Renaming an owner in the Settings tab renames them on their steps too; by hand, change both.\n\n")
+
+
+def settings_file(note_path, fm=None):
+    """Where the page's settings live: Settings.md next to the changelog, unless its frontmatter names another file."""
+    note_path = Path(note_path)
+    fm = frontmatter(note_path.read_text(encoding="utf-8")) if fm is None else fm
+    return note_path.parent / fm.get("settings", DEFAULT_SETTINGS)
+
+
+def parse_owners(text):
+    """The owners in the '## Owners' table of the settings: each its name and role, in the table's order."""
+    sec = OWNERS_RE.search(text or "")
+    table = TABLE_RE.search(sec.group(1)) if sec else None
+    out = []
+    for line in table.group(0).splitlines()[2:] if table else []:  # after its header and its | --- | line
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0]:
+            out.append({"name": cells[0], "role": cells[1] if len(cells) > 1 else ""})
+    return out
+
+
+def set_owners(text, owners):
+    """The settings' text with its Owners table rewritten from owners; the section, and the file's head, made if missing."""
+    table = "\n".join(["| Name | Role |", "| --- | --- |"] + [f"| {o['name']} | {o['role']} |" for o in owners])
+    sec = OWNERS_RE.search(text or "")
+    if not sec:
+        return ((text.rstrip() + "\n\n") if (text or "").strip() else SETTINGS_HEAD) + OWNERS_HEAD + table + "\n"
+    body = sec.group(1)
+    t = TABLE_RE.search(body)
+    body = body[:t.start()] + table + body[t.end():] if t else body.rstrip("\n") + "\n\n" + table + "\n" + ("\n" if sec.end(1) < len(text) else "")
+    return text[:sec.start(1)] + body + text[sec.end(1):]
+
+
+def check_owner(name, role):
+    name, role = one_line(name), one_line(role)
+    if not name:
+        raise ValueError("Name the owner.")
+    if "|" in name + role or "·" in name or "," in name:
+        raise ValueError("An owner's name can't contain |, · or a comma, nor their role |.")
+    return name, role
+
+
+def edit_owners(settings, md, req):
+    """The Settings tab's edits: {"op": "owner-add", "name", "role"}, {"op": "owner-edit", "name", "to", "role"} (a new name is
+    written onto their steps too) or {"op": "owner-delete", "name"} (not while a step names them).
+    Returns (the new settings, the new changelog, a label for the undo history)."""
+    owners, op = parse_owners(settings), req.get("op")
+    taken = lambda name, but=None: any(o["name"].lower() == name.lower() and o["name"] != but for o in owners)
+    if op == "owner-add":
+        name, role = check_owner(req.get("name"), req.get("role", ""))
+        if taken(name):
+            raise ValueError(f"{name} is already an owner.")
+        return set_owners(settings, owners + [{"name": name, "role": role}]), md, f"add owner {name}"
+    old = one_line(req.get("name"))
+    if old not in [o["name"] for o in owners]:
+        raise ValueError(f"{old} is not in the owners.")
+    theirs = [s for s in only_steps(parse_steps(md)) if old in s["owners"]]
+    if op == "owner-delete":
+        if theirs:
+            raise ValueError(f"{old} owns {', '.join(s['id'] for s in theirs)}. Take them off {'it' if len(theirs) == 1 else 'those steps'} first.")
+        return set_owners(settings, [o for o in owners if o["name"] != old]), md, f"remove owner {old}"
+    if op == "owner-edit":
+        was = next(o for o in owners if o["name"] == old)
+        name, role = check_owner(req.get("to", old), req.get("role", was["role"]))
+        if taken(name, but=old):
+            raise ValueError(f"{name} is already an owner.")
+        for st in theirs if name != old else []:
+            md = edit_step(md, st["id"], {"owner": ", ".join(name if x == old else x for x in st["owners"])})
+        label = f"rename owner {old} to {name}" if name != old else f"owner {old} role"
+        return set_owners(settings, [{"name": name, "role": role} if o["name"] == old else o for o in owners]), md, label
+    raise ValueError("Unknown edit.")
+
+
 def split_note(text):
     """A note as (its frontmatter, as frontmatter() reads it, and the text after it)."""
     m = re.match(r"---\n(.*?\n)?---\n", text, re.S)
@@ -529,6 +630,16 @@ def main(note_path):
             warnings.append(f"{rel(pillars_path)}: the pillars aren't numbered 1, 2, 3… in order")
     else:
         warnings.append(f"{rel(pillars_path)}: no pillars found (## 1. Name headings)")
+    settings_path = settings_file(note, fm)
+    owners = parse_owners(settings_path.read_text(encoding="utf-8")) if settings_path.exists() else []
+    who = {o["name"] for o in owners}
+    if len(who) < len(owners):
+        warnings.append(f"{rel(settings_path)}: two owners have the same name")
+    warnings += [f"{rel(note)}: {s['id']} is owned by {o}, who isn't in the owners in {rel(settings_path)}"
+                 for s in steps for o in s["owners"] if o not in who]
+    lead = {b["name"]: b["major"] for b in branches}  # a branch's major step: the one that holds its owners
+    warnings += [f"{rel(note)}: {s['id']} is a minor step, so it takes its owners from {lead[s['branch']]}; take its owner: off"
+                 for s in steps if s["scale"] == "minor" and s["owners"]]
     used = set()
     notes = collect_notes(root, note.parent, {s["id"] for s in steps}, warnings, used)
     shown = "".join(f"![]({i['src']})" for s in steps for i in s["images"])
@@ -540,6 +651,8 @@ def main(note_path):
     by_id = {n["id"]: n for n in nodes if n["kind"] == "step"}  # the page's copies of the steps
     for s in by_id.values():
         s["pillars"] = pillars_named(s["plan"], pillars)
+        s["lead"] = lead[s["branch"]]  # every step on a branch is owned by whoever owns its major step
+        s["owners"] = list(by_id[s["lead"]]["owners"]) if s["lead"] in by_id else []
     for o in notes.values():  # a note's pillars and status follow from its text and its steps
         on = [by_id[x] for x in o["steps"]]
         mine = set(pillars_named(o["body"], pillars)).union(*(s["pillars"] for s in on))
@@ -559,9 +672,9 @@ def main(note_path):
 
     # shortcut: no "Game Description" panel yet; add a `description` entry here if you start one.
     data = {k: fm.get(k, "") for k in ("title", "heading", "project", "intro", "major", "minor")}
-    files = {"changelog": rel(note), "pillars": rel(pillars_path), "guide": rel(GUIDE), "page": rel(note.parent), "notes": "Notes"}  # from the repo root, for the editor's Open buttons
+    files = {"changelog": rel(note), "pillars": rel(pillars_path), "guide": rel(GUIDE), "settings": rel(settings_path), "page": rel(note.parent), "notes": "Notes"}  # from the repo root, for the editor's Open buttons
     images = sorted(f"{STEP_IMAGES}/{p.name}" for p in (note.parent / STEP_IMAGES).glob("*") if p.suffix.lower() in IMAGES)  # for the editor's + Assign image
-    data.update(files=files, images=images, nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S))
+    data.update(files=files, images=images, owners=owners, nodes=nodes, branches=branches, notes=notes, pillars=pillars, guide=re.sub(r"\A---\n.*?\n---\n", "", guide, count=1, flags=re.S))
     html_path = note.parent / fm.get("html", DEFAULT_HTML)
     html = html_path.read_text(encoding="utf-8")
     if not DATA_RE.search(html):

@@ -15,6 +15,7 @@
     <button class="tab" type="button" role="tab" id="t-notes" aria-controls="notes" aria-selected="false">Notes</button>
     <button class="tab" type="button" role="tab" id="t-desc" aria-controls="desc-panel" aria-selected="false" hidden>The game</button>
     <button class="tab tab-guide" type="button" role="tab" id="t-guide" aria-controls="guide-panel" aria-selected="false">Guide</button>
+    <button class="tab" type="button" role="tab" id="t-settings" aria-controls="settings-panel" aria-selected="false" aria-label="Settings"><span class="long">Settings</span><span class="short"><svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1.6 -10.5h3.2l.6 3a7.6 7.6 0 0 1 2.1 1.2l2.9-1 1.6 2.8-2.3 2a7.6 7.6 0 0 1 0 2.4l2.3 2-1.6 2.8-2.9-1a7.6 7.6 0 0 1-2.1 1.2l-.6 3h-3.2l-.6-3a7.6 7.6 0 0 1-2.1-1.2l-2.9 1-1.6-2.8 2.3-2a7.6 7.6 0 0 1 0-2.4l-2.3-2 1.6-2.8 2.9 1a7.6 7.6 0 0 1 2.1-1.2z"/><circle r="3"/></svg></span></button>
   </nav>
 </header>
 
@@ -35,7 +36,7 @@
     <div class="scroll-x">
       <p class="lede" id="next-lede"></p>
       <table>
-        <thead class="label"><tr><th>Step</th><th>Change</th><th>What to test</th><th>Evidence so far</th></tr></thead>
+        <thead class="label"><tr><th>Step</th><th>Change</th><th>What to test</th><th>Owner</th><th>Evidence so far</th></tr></thead>
         <tbody id="next-rows"></tbody>
       </table>
     </div>
@@ -53,6 +54,17 @@
   <section class="sheet-page" id="guide-panel" role="tabpanel" aria-labelledby="t-guide" hidden>
     <div class="sheet-head"><h2>Guide</h2><button class="bk" type="button" data-close>Close</button></div>
     <div class="lb-note guide" id="guide"></div>
+  </section>
+  <section class="sheet-page" id="settings-panel" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <div class="sheet-head"><h2>Settings</h2><button class="bk" type="button" data-close>Close</button></div>
+    <div class="scroll-x">
+      <h3 class="set-h label">Owners</h3>
+      <p class="lede" id="owners-lede"></p>
+      <table class="owners">
+        <thead class="label"><tr><th>Name</th><th>Role</th><th>Steps</th></tr></thead>
+        <tbody id="owner-rows"></tbody>
+      </table>
+    </div>
   </section>
   <section class="sheet-page" id="desc-panel" role="tabpanel" aria-labelledby="t-desc" hidden>
     <div class="sheet-head"><h2>The game as it stands</h2><button class="bk" type="button" data-close>Close</button></div>
@@ -112,6 +124,7 @@
   "changelog": "Changelog/Game Design Changelog.md",
   "pillars": "Foundational/Game Design Pillars.md",
   "guide": "Changelog/Guide.md",
+  "settings": "Changelog/Settings.md",
   "page": "Changelog",
   "notes": "Notes"
  },
@@ -126,6 +139,40 @@
   "images/typologies.svg",
   "images/walkie-talkie.svg"
  ],
+ "owners": [
+  {
+   "name": "Zak",
+   "role": "Game Designer"
+  },
+  {
+   "name": "Anton",
+   "role": "Lead Developer"
+  },
+  {
+   "name": "Balsa",
+   "role": "Game Developer"
+  },
+  {
+   "name": "Thibaud",
+   "role": "Lead Artist"
+  },
+  {
+   "name": "Veljko",
+   "role": "Backend Developer"
+  },
+  {
+   "name": "Ivan",
+   "role": "Backend Developer"
+  },
+  {
+   "name": "Lea",
+   "role": "Designer"
+  },
+  {
+   "name": "Damian",
+   "role": "Developer"
+  }
+ ],
  "nodes": [
   {
    "kind": "step",
@@ -137,6 +184,7 @@
    "parents": [],
    "date": "2026-11-29",
    "evidence": "desk analysis",
+   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Write down the game as it stands before any change is logged, so every later step has something to change.",
@@ -146,6 +194,7 @@
    "images": [],
    "gparents": [],
    "pillars": [],
+   "lead": "AR-00",
    "notes": []
   },
   {
@@ -160,6 +209,7 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Set the design pillars first, since they decide what counts as a major step and give every later idea something to be judged against.",
@@ -176,6 +226,7 @@
     "AR-00"
    ],
    "pillars": [],
+   "lead": "AR-00",
    "notes": [
     "Foundational/Game Design Pillars.md",
     "Notes/Chaos-Management Co-op Games - A Design Breakdown.md"
@@ -193,6 +244,7 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Place the game in the wider VOPUS Platform so its design knows where players come from and where they go after a run.",
@@ -204,6 +256,7 @@
     "AR-01"
    ],
    "pillars": [],
+   "lead": "AR-00",
    "notes": [
     "Foundational/Game High-Level Architecture.md"
    ]
@@ -220,6 +273,7 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [],
    "state": "kept",
    "by": null,
    "plan": "Fix the device targets early, since they limit processing, input, movement and UI for every later idea.",
@@ -231,6 +285,7 @@
     "AR-02"
    ],
    "pillars": [],
+   "lead": "AR-00",
    "notes": [
     "Foundational/Game Design Limitations.md"
    ]
@@ -247,6 +302,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 3 (teach what opera crew does) and Pillar 4 (teamwork is key): give the game a premise that puts players in many crew roles at once and makes them need each other.",
@@ -266,6 +325,7 @@
     "what-not-how",
     "teamwork"
    ],
+   "lead": "AR-04",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -282,6 +342,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Set how many players share a run, since team size decides how many jobs each player holds and how much they have to talk.",
@@ -298,6 +362,7 @@
     "AR-04"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -314,6 +379,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Pick a small set of crew jobs that shows the breadth of a performance without going deep into any one of them.",
@@ -330,6 +399,7 @@
     "AR-05"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/Lights on the floor.md",
     "Notes/Patch the rig.md",
@@ -352,6 +422,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Pace the run so the pressure builds by itself instead of through extra rules.",
@@ -368,6 +442,7 @@
     "AR-06"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -384,6 +459,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Try a run that also shows the work before the curtain goes up, while the house fills.",
@@ -395,6 +474,7 @@
     "AR-07"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/VOPUS game timing by Thibaud.md"
    ]
@@ -411,6 +491,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Let the team coordinate with simple, limited means, which is also what the communication research needs to observe.",
@@ -427,6 +511,7 @@
     "AR-08"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/The walkie-talkie is an object.md",
     "Notes/VOPUS game concepts by Thibaud.md"
@@ -444,6 +529,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Let players solve a room in more than one way without adding more controls.",
@@ -460,6 +549,7 @@
     "AR-09"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/Attach anything to anything.md",
     "Notes/The pit - broken instruments, missing instruments, wandering musicians.md",
@@ -478,6 +568,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Make every run different while keeping it grounded in real stages.",
@@ -494,6 +588,7 @@
     "AR-10"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -510,6 +605,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Give players something that lasts beyond one run, so a community can grow across runs.",
@@ -526,6 +625,7 @@
     "AR-11"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/VOPUS game concepts by Thibaud.md"
    ]
@@ -542,6 +642,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Thibaud"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Turn communication itself into part of the chaos.",
@@ -553,6 +657,7 @@
     "AR-12"
    ],
    "pillars": [],
+   "lead": "AR-04",
    "notes": [
     "Notes/The walkie-talkie is an object.md"
    ]
@@ -569,6 +674,9 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Thibaud"
+   ],
    "state": "discarded",
    "by": null,
    "plan": "Pillar 1 (order the chaos): add pressure from the room itself, so the team works around the audience instead of planning.",
@@ -582,6 +690,7 @@
    "pillars": [
     "chaos"
    ],
+   "lead": "AR-14",
    "notes": [
     "Notes/VOPUS game timing by Thibaud.md"
    ]
@@ -598,6 +707,9 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [
+    "Anton"
+   ],
    "state": "kept",
    "by": null,
    "plan": "Pillar 2 (simple, embodied interactions): build every job from one small set of verbs that works on every device.",
@@ -611,6 +723,7 @@
    "pillars": [
     "embodied"
    ],
+   "lead": "AR-15",
    "notes": [
     "Notes/Attach anything to anything.md",
     "Notes/Lights on the floor.md",
@@ -631,6 +744,7 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [],
    "state": "discarded",
    "by": null,
    "plan": "Pillar 1 (order the chaos) and Pillar 4 (teamwork is key): decide what works against the crew without setting players against each other.",
@@ -645,6 +759,7 @@
     "chaos",
     "teamwork"
    ],
+   "lead": "AR-16",
    "notes": [
     "Notes/Who is the enemy.md"
    ]
@@ -661,6 +776,7 @@
    ],
    "date": "2026-11-30",
    "evidence": "desk analysis",
+   "owners": [],
    "state": "discarded",
    "by": null,
    "plan": "Keep the crew out of sight once the curtain is up, so props have to reach the stage by indirect routes.",
@@ -672,6 +788,7 @@
     "AR-16"
    ],
    "pillars": [],
+   "lead": "AR-16",
    "notes": [
     "Notes/Nobody on stage during the show.md"
    ]
@@ -680,20 +797,24 @@
    "kind": "step",
    "id": "AR-18",
    "variable": "Pit instruments",
-   "change": "Musicians stop playing without the right instrument, players deliver from a rack",
+   "change": "Musicians stop playing without an instrument of the type they ask for",
    "branch": "pit-orchestra",
    "scale": "major",
    "parents": [
     "AR-06"
    ],
    "date": "2026-11-30",
-   "evidence": "desk analysis",
-   "state": "open",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
    "by": null,
    "plan": "Pillar 1 (order the chaos): turn the pit job into a live loop where the opera never waits and the crew keeps the orchestra whole, growing out of the idea `Notes/The pit - broken instruments, missing instruments, wandering musicians.md`.",
-   "act": "Core design note `Notes/The pit - core design.md`: an opera piece plays throughout, the musicians are NPCs who each need one specific instrument, and players give or throw the right one from a rack when it is needed; with a wrong instrument or none, a musician stops playing.",
-   "observe": "Not tested yet.",
-   "reflect": "Pending; test whether a silent section is enough for players to spot which musician lacks an instrument.",
+   "act": "Prototype of `Notes/The pit - core design.md`: an opera piece plays throughout, each musician NPC asks for a type of instrument and takes any instrument of that type (no musician is locked to one instrument asset), and players find one and hand or throw it to them; without one, a musician stops playing.",
+   "observe": "Playtest: handing instruments to the musicians in the pit played very well.",
+   "reflect": "Kept; matching by instrument type, not by asset, lets any musician ask for any instrument, which keeps the requests varied from run to run.",
    "images": [],
    "gparents": [
     "AR-06"
@@ -701,6 +822,7 @@
    "pillars": [
     "chaos"
    ],
+   "lead": "AR-18",
    "notes": [
     "Notes/The pit - broken instruments, missing instruments, wandering musicians.md",
     "Notes/The pit - core design.md"
@@ -710,25 +832,30 @@
    "kind": "step",
    "id": "AR-19",
    "variable": "Pit sheet music",
-   "change": "Players turn each musician's pages on time",
+   "change": "Musicians ask for a page turn about every two minutes",
    "branch": "pit-orchestra",
    "scale": "minor",
    "parents": [
     "AR-18"
    ],
    "date": "2026-11-30",
-   "evidence": "desk analysis",
-   "state": "open",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
    "by": null,
    "plan": "Add a second, timed need per musician so the pit asks for attention all through the piece, not only when an instrument is missing.",
-   "act": "Each musician has a music stand with their sheet music; players turn the page at the right moment, and a page turned too early, too late or not at all makes that musician play out of tune.",
-   "observe": "Not tested yet.",
-   "reflect": "Pending; test whether players can hear the difference between out of tune (wrong page) and silent (wrong instrument).",
+   "act": "Each musician has a music stand with their sheet music; at random, about once every two minutes, a musician asks for their page to be turned, and a player has to go to that stand and turn it.",
+   "observe": "Playtest: page turning worked well and plays nicely with stands being knocked over (AR-20).",
+   "reflect": "Kept; what a late page does to the music is tested separately (AR-27).",
    "images": [],
    "gparents": [
     "AR-18"
    ],
    "pillars": [],
+   "lead": "AR-18",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -737,25 +864,30 @@
    "kind": "step",
    "id": "AR-20",
    "variable": "Pit collisions",
-   "change": "Bumping musicians drops instruments, bumping stands drops sheets",
+   "change": "Stands can be knocked over and must be stood back up",
    "branch": "pit-orchestra",
    "scale": "minor",
    "parents": [
     "AR-19"
    ],
    "date": "2026-11-30",
-   "evidence": "desk analysis",
-   "state": "open",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
    "by": null,
    "plan": "Make the crowded pit itself a hazard, so careless movement creates new problems and the team has to plan routes and split the work (AR-10).",
-   "act": "Bumping into a musician makes them drop their instrument and stop playing; bumping into a music stand makes the sheets fall and the musician play out of tune until the right page is back.",
-   "observe": "Desk note: dropped instruments and fallen sheets are gameplay physics, which AR-10 says to keep few of for network sync.",
-   "reflect": "Pending; test whether collisions feel fair or whether players need a clear way to see the pit's no-bump zones.",
+   "act": "Once the stands are placed and the musicians want their instruments, players handing or throwing instruments can knock a music stand over, and someone has to stand it back up.",
+   "observe": "Playtest: knocking stands over turned delivery into a dexterity game and worked well, especially alongside page turning (AR-19).",
+   "reflect": "Kept; the desk worry from AR-10 still stands, so keep the number of knockable physics objects low for network sync.",
    "images": [],
    "gparents": [
     "AR-19"
    ],
    "pillars": [],
+   "lead": "AR-18",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -764,20 +896,24 @@
    "kind": "step",
    "id": "AR-21",
    "variable": "Pit cues",
-   "change": "Musicians signal when they need a page turn or an instrument",
+   "change": "A thought bubble shows the instrument each musician wants",
    "branch": "pit-orchestra",
    "scale": "minor",
    "parents": [
     "AR-20"
    ],
    "date": "2026-11-30",
-   "evidence": "desk analysis",
-   "state": "open",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
    "by": null,
    "plan": "Pillar 2 asks for readable signals on every device, so the players know ahead of time what each musician will need.",
-   "act": "Musicians notify the players before they need something, with one signal for a page turn and another for an instrument.",
-   "observe": "Not tested yet.",
-   "reflect": "Pending; test how early the cue should come, since that lead time is the main difficulty setting of the pit.",
+   "act": "Every musician has a thought bubble showing the type of instrument they want.",
+   "observe": "Playtest: players could see what each musician needed, and the loop played very well.",
+   "reflect": "Kept; the bubble shows the instrument type, which matches type-based requests (AR-18).",
    "images": [],
    "gparents": [
     "AR-20"
@@ -785,6 +921,137 @@
    "pillars": [
     "embodied"
    ],
+   "lead": "AR-18",
+   "notes": [
+    "Notes/The pit - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-24",
+   "variable": "Pit setup",
+   "change": "Before the opera, players fetch music stands from the back rooms",
+   "branch": "pit-orchestra",
+   "scale": "minor",
+   "parents": [
+    "AR-21"
+   ],
+   "date": "2026-12-08",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
+   "by": null,
+   "plan": "Give the pit job a setup phase in the organisation time (AR-08), so the pit has work before the music starts and the musicians have somewhere to play.",
+   "act": "Before the opera starts, players travel to the back rooms, pick up the music stands and place them in the pit; then the musicians come in and ask for their instruments, which starts the main instrument loop (AR-18).",
+   "observe": "Playtest: the fetch worked, but players did not know at first that they had to go and find the stands.",
+   "reflect": "Kept; the setup needs a hint that shows players what to fetch and where it goes (AR-25).",
+   "images": [],
+   "gparents": [
+    "AR-21"
+   ],
+   "pillars": [],
+   "lead": "AR-18",
+   "notes": [
+    "Notes/The pit - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-25",
+   "variable": "Pit setup hint",
+   "change": "Ghost stands in the pit show where the music stands go",
+   "branch": "pit-orchestra",
+   "scale": "minor",
+   "parents": [
+    "AR-24"
+   ],
+   "date": "2026-12-08",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
+   "by": null,
+   "plan": "Onboard the setup phase without text, after the playtest of AR-24 showed players did not know to fetch the stands.",
+   "act": "At the start, ghost outlines of the music stands sit in the pit where the real stands belong, telling players to go and find those objects and put them there.",
+   "observe": "Playtest: the ghost stands worked well as an indicator of what to fetch.",
+   "reflect": "Kept; ghost outlines are a cheap way to teach other placement tasks too.",
+   "images": [],
+   "gparents": [
+    "AR-24"
+   ],
+   "pillars": [],
+   "lead": "AR-18",
+   "notes": [
+    "Notes/The pit - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-26",
+   "variable": "Pit playing indicator",
+   "change": "Music notes float above a musician while they play",
+   "branch": "pit-orchestra",
+   "scale": "minor",
+   "parents": [
+    "AR-25"
+   ],
+   "date": "2026-12-08",
+   "evidence": "playtest",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "kept",
+   "by": null,
+   "plan": "Pillar 2 (simple, embodied interactions): show who is playing without relying on sound, which also helps accessibility.",
+   "act": "Music notes appear above each musician while they play, and stop when their instrument is taken away.",
+   "observe": "Playtest: the notes worked well and showed at a glance when a musician stopped playing.",
+   "reflect": "Kept; the notes give a visual channel that later cues can build on (AR-27).",
+   "images": [],
+   "gparents": [
+    "AR-25"
+   ],
+   "pillars": [
+    "embodied"
+   ],
+   "lead": "AR-18",
+   "notes": [
+    "Notes/The pit - core design.md"
+   ]
+  },
+  {
+   "kind": "step",
+   "id": "AR-27",
+   "variable": "Pit out-of-tune cue",
+   "change": "A late page or fallen stand makes the music and its notes go wrong",
+   "branch": "pit-orchestra",
+   "scale": "minor",
+   "parents": [
+    "AR-26"
+   ],
+   "date": "2026-12-08",
+   "evidence": "desk analysis",
+   "owners": [
+    "Zak",
+    "Balsa"
+   ],
+   "state": "open",
+   "by": null,
+   "plan": "Show players that something is going wrong at a stand, since they may not hear that the music is out of tune.",
+   "act": "When a page turn is late (AR-19) or a stand is knocked over (AR-20), that musician plays out of tune and the notes above their head (AR-26) go erratic and lose their colour.",
+   "observe": "Not tested yet.",
+   "reflect": "Pending; test whether players notice the erratic, off-colour notes and fix the page or the stand without hearing the out-of-tune music.",
+   "images": [],
+   "gparents": [
+    "AR-26"
+   ],
+   "pillars": [],
+   "lead": "AR-18",
    "notes": [
     "Notes/The pit - core design.md"
    ]
@@ -817,6 +1084,10 @@
    ],
    "date": "2026-11-30",
    "evidence": "prototype",
+   "owners": [
+    "Thibaud",
+    "Damian"
+   ],
    "state": "open",
    "by": null,
    "plan": "Pillar 1 (order the chaos): Experiment using Thibaud & Damian's random generators, and how they could impact gameplay.",
@@ -830,6 +1101,7 @@
    "pillars": [
     "chaos"
    ],
+   "lead": "AR-22",
    "notes": []
   },
   {
@@ -844,6 +1116,9 @@
    ],
    "date": "2026-11-30",
    "evidence": "feedback",
+   "owners": [
+    "Lea"
+   ],
    "state": "open",
    "by": null,
    "plan": "Pillar 5 (replayability and progress through learning and creativity): Experimenting with different forms of player 'keepsakes'. These could include static virtual items (meshes, 3D models) or animations of the game replay.",
@@ -857,6 +1132,7 @@
    "pillars": [
     "replay"
    ],
+   "lead": "AR-23",
    "notes": []
   }
  ],
@@ -912,7 +1188,7 @@
    "major": "AR-18",
    "state": "open",
    "first": "AR-18",
-   "last": "AR-21",
+   "last": "AR-27",
    "fork": "AR-06"
   },
   {
@@ -1106,14 +1382,18 @@
     "AR-18",
     "AR-19",
     "AR-20",
-    "AR-21"
+    "AR-21",
+    "AR-24",
+    "AR-25",
+    "AR-26",
+    "AR-27"
    ],
    "body": "\nNarrows [[The pit - broken instruments, missing instruments, wandering musicians]] down to the core loop.\n\n## Setup\n\n- An orchestral opera piece is **playing the whole time**. It does not wait for the players (AR-16: the performance is the enemy).\n- The **musicians are NPCs**. Each one has a seat, a **music stand** with their sheet music, and needs one specific **instrument**.\n- The players have a **rack of instruments** next to the pit.\n\n## What each musician needs\n\nEvery musician needs two things to play well:\n\n| Need | When it goes wrong | What you hear |\n| --- | --- | --- |\n| The **correct instrument** | Wrong instrument, or none at all | The musician **stops playing** |\n| The **correct page** of sheet music, turned **at the right time** | Page turned too early, too late, or not at all | The musician **plays out of tune** |\n\n## What the players do\n\n- **Give or throw** the correct instrument from the rack to the musician who needs it, when they need it (AR-15: grab, throw).\n- **Turn the pages** on the music stands at the right moment.\n\n## Signals\n\n- Musicians **notify the players** when they need something: a page turn or an instrument. Two different signals, so players can tell them apart at a glance (Pillar 2).\n- The music itself is the second signal: a silent section means a missing instrument, a sour section means a wrong page.\n\n## Collisions (AR-10: physics toolbox)\n\n- **Bumping into a musician** makes them **drop their instrument**. They stop playing until someone hands it back.\n- **Bumping into a music stand** makes the **sheets fall**. The musician plays out of tune until the right page is back.\n\nSo the pit is a crowded space where moving carelessly creates new problems. Players have to plan their routes and split the work (Pillars 1 and 4).\n\n## Not in this core (yet)\n\nFrom the original idea: broken instruments that need tape or glue, and musicians who wander around. Both can be layered on later as difficulty.\n\n## Open questions\n\n- How early does a musician signal before they need something? This is the main difficulty dial.\n- Does a missed throw land on the floor, hit another musician, or break the instrument?\n- After a drop, does the musician pick the instrument back up after a while, or does a player always have to?\n- How many musicians per player keeps it hectic but readable?\n- How is a page turn done on each device (phone, desktop, VR) with one simple action?\n",
    "pillars": [
     "chaos",
     "embodied"
    ],
-   "status": "under test"
+   "status": "in use"
   },
   "Notes/The walkie-talkie is an object.md": {
    "title": "The walkie-talkie is an object",
@@ -1244,7 +1524,7 @@
    "body": "Each run should be different through some randomness, but learning each aria (level) should give players advantage of knowledge by knowing what's ahead.\n\nAs players progress, we want to add options for complexity to those who would like to test their knowledge and/or have more creative freedom within the defined arias (performances)."
   }
  ],
- "guide": "\n# How the design log works\n\nThe log is rapid Action Research: each step changes one thing, tests it, records what happened and decides what's next. It has three levels: **branches** hold **steps**, and **notes** are assigned to steps.\n\n### The main files\n\nThere's one of each, and the page depends on them.\n\n| File | What it is | Where it shows |\n| --- | --- | --- |\n| `Changelog/Game Design Changelog.md` | every branch, step and merge, oldest first | the tree, Current design, Next tests |\n| `Foundational/Game Design Pillars.md` | the pillars, most important first | beside the title |\n| `Changelog/Guide.md` | this guide | the Guide tab |\n| `Changelog/Overview.md` | the tree and current design, written by the build: don't edit | the repo only |\n\n### The folders\n\nThese hold any number of smaller notes, one per file. Templates start with `_`.\n\n| Folder | What goes in it | Where it shows |\n| --- | --- | --- |\n| `Foundational/` | foundation documents: architecture, limitations | the Notes tab, and on the steps they list |\n| `Notes/` | ideas, research, sketches, anything else | the Notes tab, and on the steps they're assigned to |\n\n### Ways to edit\n\n- **On the page:** double-click the `Edit Changelog` launcher for your system in the repo folder (it needs Python 3). Type into a step; it saves when you leave the field. What grows from a step (`+ Step`, `+ Branch`, `Merge`) is at the foot of its panel, with `− Delete step` at the far right. Notes are made and assigned from a step's panel or the note itself, and save as you type. Ctrl+Z undoes. **Open file** and **Open folder** open what you're looking at on your computer.\n- **In the markdown:** edit the files by hand or in Obsidian, then run `python3 Changelog/build.py`, or reload the page while the editor runs.\n- **With an AI:** ask Claude Code to \"log this\" or \"close AR-xx\". Its `changelog` skill follows this guide.\n- **To publish:** commit and push to `main`, and GitHub rebuilds the public page. Nothing on the page touches git.\n\n### Search and keys\n\n- **Search** the whole log with `/` or the Search button: steps, branches and notes, with the tree fading what doesn't match. In an open tab, `/` searches that tab. In a long menu, just type.\n- **Keys:** `?` lists them all. `1`–`4` open the tabs, `←` `→` step through the tree, `Esc` closes the top-most thing. In the editor: `S` + Step, `B` + Branch, `M` Merge, `A` assign a note, `G` assign an image, `Delete` deletes (it asks first), `Ctrl Enter` saves a form. A note saves as you type.\n- **Colours:** teal `+` puts something into the log, red `−` and `×` take it out. A step is shown everywhere by its point from the tree, a branch by its line.\n\n## 1. Branches: split and merge\n\nA branch is one design direction; `main` is the trunk.\n\n- **Split:** a **major** step opens a new branch. A step is major when it changes how one of the pillars (beside the title) shows up in play. Anything else is **minor** and stays on its parent's branch.\n- **Nest:** a major step built on a branch that still has open steps sits inside that branch.\n- **Merge:** once none of a branch's steps are open, it merges back into the branch it came from. Either add a merge entry under its last step, or build the next major step on that last step.\n- **End:** a merged branch takes no more steps. A branch whose major step is discarded is abandoned.\n- **Name** it in short lowercase words joined by hyphens, e.g. `pit-orchestra`, and never reuse a name.\n\nA merge entry, under the branch's last step:\n\n```\n### Merge · pit-orchestra · The pit joins the crew night\n> date: 2026-12-01\n```\n\n## 2. Steps: add, close and change\n\nA step changes **one variable**: one design element you can name, like a rule, a number or a role. If one part could be kept while another is reverted, they are two steps.\n\n- **Add** it below the last step, with the next ID. `parents` is the step it follows: for a minor step, the latest step on its branch; for a major step, the step it builds on.\n- **While it's open**, Observe reads `Not tested yet.` and Reflect is the test to run, `Pending; test whether …`. The Next tests tab lists it.\n- **Close** it when evidence comes in: fill in Observe and Reflect, then set `evidence` and set `status` to `kept` or `discarded`.\n- **Change it again** with a new step under the same variable name, and set the old step to `superseded by AR-xx`.\n- **Keep** every step that was tried, even a failed one: close it instead. Delete only a mistake.\n\nA new step:\n\n```\n### AR-24 · Pit cues · Musicians wave when they need something\n> branch: pit-orchestra · scale: minor · parents: AR-21 · date: 2026-12-01 · evidence: desk analysis · status: open\n\n- **Plan:** What to change, why, and what you expect to see.\n- **Act:** What was changed.\n- **Observe:** Not tested yet.\n- **Reflect:** Pending; test whether the crew notices a wave mid-aria.\n![A caption](images/cues.png)\n```\n\n- Each field is **one line**. Neither the variable nor the change may contain ` · `.\n- `evidence` is the strongest the step rests on: `desk analysis` (reasoning, paper tests), `feedback`, `prototype` or `playtest`.\n- `status` is `open`, `kept`, `discarded` or `superseded by AR-xx`.\n- **Images:** in the editor, **+ Assign image** on a step picks one already in `Changelog/images/`, or **+ New image** (first in that menu, or a file dropped on the step) copies one in from your computer, made smaller if it's a big photo and named after its caption. **×** takes one off the step (the file stays, and the build warns until it's used or deleted), and the caption is typed in the enlarged image. By hand: put the file in `Changelog/images/`, named after what it shows, and add its `![caption](images/file)` line under the step. (`Changelog/assets/` is the page's own code: no images there.)\n\n## 3. Notes: add and assign\n\nA note is any markdown about the design: an idea, research, a sketch, a brainstorm. Every file in `Notes/` and `Foundational/` shows in the Notes tab; assigned to steps, it also shows in their panels.\n\n- **Add** a note with **+ Note** in the Notes tab or **+ New note** (first in a step's **+ Assign note** menu), or by putting its file in `Notes/` (copy `_template.md`). Until it's assigned, the Notes tab lists it under \"Not assigned yet\".\n- **Its title is its file name.** Change the title at the top of the open note and the file is renamed, with every `[[link]]` to it. Don't start the text with a `# Title`: the page shows the title above it.\n- **Edit** it on the page: open it and type. It saves a moment after you stop, and when you close it. The text formats itself as you type (the `#`, `**` and `-` show only on the line you're in), and `Ctrl Z` undoes typing. Once it's closed, `Ctrl Z` undoes the whole edit.\n- **Images:** paste or drop one into the text. It's copied into the note's `assets/` folder (made smaller if it's a big photo) and linked where it landed.\n- **Assign** it from a step's panel (**+ Assign note**, then pick it), or from the note's own **Steps** (**+ Assign**). **×** beside a step unassigns it. By hand, its `steps:` line lists the step IDs.\n- **Pillars and status are worked out for you.** Its pillars are the ones its text names (`P1`, `Pillar 2`) and its steps' Plans name. Its status follows its steps: **in use** on a kept step, **under test** on open ones, **dropped** if they were all discarded or superseded, and an **idea** until it's assigned.\n- **Where it came from** goes in the text, like any link: `From [[VOPUS mini-game ideas]], idea 8.`\n\nA note's whole header:\n\n```\n---\nsteps: [AR-06, AR-15]\n---\n```\n\n***\n\n## Troubleshooting\n\nWhen the build stops, it says why in the terminal. On the page, the edit is undone and the error shows.\n\n- **It stops** on:\n  - a bad status or scale;\n  - an unknown parent;\n  - a minor step on a different branch from its parent;\n  - a major step reusing a branch name;\n  - a step added to a merged branch;\n  - a merge of a branch with open steps;\n  - a note naming a step that doesn't exist.\n- **A pillar needs a key:** each `## 1. Name` heading in `Game Design Pillars.md` needs a `` Key: `name` `` line under it. Rename or reorder the pillars freely, but keep the keys.\n- **It warns** about missing images or files, `[[links]]` to no note, and images in `Changelog/images/` or a folder's `assets/` that no step or note shows.\n- **Delete is refused** while another step builds on the step or names it as its replacement, or while a note is assigned to it. Change or unassign those first.\n- **The editor won't start:** it needs Python 3. If another program holds its port, run `python3 Changelog/serve.py 8124`.\n"
+ "guide": "\n# How the design log works\n\nThe log is rapid Action Research: each step changes one thing, tests it, records what happened and decides what's next. It has three levels: **branches** hold **steps**, and **notes** are assigned to steps.\n\n### The main files\n\nThere's one of each, and the page depends on them.\n\n| File | What it is | Where it shows |\n| --- | --- | --- |\n| `Changelog/Game Design Changelog.md` | every branch, step and merge, oldest first | the tree, Current design, Next tests |\n| `Foundational/Game Design Pillars.md` | the pillars, most important first | beside the title |\n| `Changelog/Guide.md` | this guide | the Guide tab |\n| `Changelog/Settings.md` | the owners who can own a branch, each with their role | the Settings tab |\n| `Changelog/Overview.md` | the tree and current design, written by the build: don't edit | the repo only |\n\n### The folders\n\nThese hold any number of smaller notes, one per file. Templates start with `_`.\n\n| Folder | What goes in it | Where it shows |\n| --- | --- | --- |\n| `Foundational/` | foundation documents: architecture, limitations | the Notes tab, and on the steps they list |\n| `Notes/` | ideas, research, sketches, anything else | the Notes tab, and on the steps they're assigned to |\n\n### Ways to edit\n\n- **On the page:** double-click the `Edit Changelog` launcher for your system in the repo folder (it needs Python 3). Type into a step; it saves when you leave the field. What grows from a step (`+ Step`, `+ Branch`, `Merge`) is at the foot of its panel, with `− Delete step` at the far right. Notes are made and assigned from a step's panel or the note itself, and save as you type. Ctrl+Z undoes. **Open file** and **Open folder** open what you're looking at on your computer.\n- **From another of your devices** (over Tailscale): run `python3 Changelog/serve.py 8123 --host <machine>.ts.net` and `tailscale serve --bg --https=8123 http://127.0.0.1:8123`, then open `https://<machine>.ts.net:8123/Changelog/game-design-changelog.html`. Everything edits as on the computer itself, except **Open file**.\n- **In the markdown:** edit the files by hand or in Obsidian, then run `python3 Changelog/build.py`, or reload the page while the editor runs.\n- **With an AI:** ask Claude Code to \"log this\" or \"close AR-xx\". Its `changelog` skill follows this guide.\n- **To publish:** commit and push to `main`, and GitHub rebuilds the public page. Nothing on the page touches git.\n\n### Search and keys\n\n- **The tree** shows each branch folded to its major step, with its name and number of steps after it. Click the point (or the name) to unfold that branch and see every step; `Esc` or **Close** folds it again. The title page always shows it folded. An abandoned branch (its major step discarded) folds away further, into a dashed stub that curves *back* from the point it grew from, against the way the tree grows: a hollow copy of its branch icon with a **×** in it, and its name; click it to open the branch, or use **Show discarded** above the tree to see them all as lanes (the page remembers your choice).\n- **Search** the whole log with `/` or the Search button: steps, branches and notes, with the tree fading what doesn't match. In an open tab, `/` searches that tab. In a long menu, just type.\n- **Keys:** `?` lists them all. `1`–`5` open the tabs, `←` `→` step through the tree, `Esc` closes the top-most thing. In the editor: `S` + Step, `B` + Branch, `M` Merge, `A` assign a note, `G` assign an image, `Delete` deletes (it asks first), `Ctrl Enter` saves a form. A note saves as you type.\n- **Colours:** teal `+` puts something into the log, red `−` and `×` take it out. A step is shown everywhere by its point from the tree, a branch by its line.\n\n## 1. Branches: split and merge\n\nA branch is one design direction; `main` is the trunk.\n\n- **Split:** a **major** step opens a new branch. A step is major when it changes how one of the pillars (beside the title) shows up in play. Anything else is **minor** and stays on its parent's branch.\n- **Nest:** a major step built on a branch that still has open steps sits inside that branch.\n- **Merge:** once none of a branch's steps are open, it merges back into the branch it came from. Either add a merge entry under its last step, or build the next major step on that last step.\n- **End:** a merged branch takes no more steps. A branch whose major step is discarded is abandoned.\n- **Name** it in short lowercase words joined by hyphens, e.g. `pit-orchestra`, and never reuse a name.\n\nA merge entry, under the branch's last step:\n\n```\n### Merge · pit-orchestra · The pit joins the crew night\n> date: 2026-12-01\n```\n\n## 2. Steps: add, close and change\n\nA step changes **one variable**: one design element you can name, like a rule, a number or a role. If one part could be kept while another is reverted, they are two steps.\n\n- **Add** it below the last step, with the next ID. `parents` is the step it follows: for a minor step, the latest step on its branch; for a major step, the step it builds on.\n- **While it's open**, Observe reads `Not tested yet.` and Reflect is the test to run, `Pending; test whether …`. The Next tests tab lists it.\n- **Close** it when evidence comes in: fill in Observe and Reflect, then set `evidence` and set `status` to `kept` or `discarded`.\n- **Change it again** with a new step under the same variable name, and set the old step to `superseded by AR-xx`.\n- **Keep** every step that was tried, even a failed one: close it instead. Delete only a mistake.\n\nA new step:\n\n```\n### AR-28 · Pit cues · Musicians wave when they need something\n> branch: pit-orchestra · scale: minor · parents: AR-27 · date: 2026-12-08 · evidence: desk analysis · status: open\n\n- **Plan:** What to change, why, and what you expect to see.\n- **Act:** What was changed.\n- **Observe:** Not tested yet.\n- **Reflect:** Pending; test whether the crew notices a wave mid-aria.\n![A caption](images/cues.png)\n```\n\n- Each field is **one line**. Neither the variable nor the change may contain ` · `.\n- `evidence` is the strongest the step rests on: `desk analysis` (reasoning, paper tests), `feedback`, `prototype` or `playtest`.\n- `status` is `open`, `kept`, `discarded` or `superseded by AR-xx`.\n- `owner` (optional, last on the line, e.g. `· owner: Zak`, or `· owner: Zak, Thibaud` for several) is who looks after a branch. Only a branch's **major** step has one; its minor steps take theirs from it. Each must be one of the owners in the **Settings** tab (a name can't contain a comma): add them there first (**+ Owner**), with their role. On the page, a major step's **Owner** menu ticks one or more (it saves when the menu closes); renaming an owner in Settings renames them on their steps too, and an owner can be removed once no branch names them.\n- **Images:** in the editor, **+ Assign image** on a step picks one already in `Changelog/images/`, or **+ New image** (first in that menu, or a file dropped on the step) copies one in from your computer, made smaller if it's a big photo and named after its caption. **×** takes one off the step (the file stays, and the build warns until it's used or deleted), and the caption is typed in the enlarged image. By hand: put the file in `Changelog/images/`, named after what it shows, and add its `![caption](images/file)` line under the step. (`Changelog/assets/` is the page's own code: no images there.)\n\n## 3. Notes: add and assign\n\nA note is any markdown about the design: an idea, research, a sketch, a brainstorm. Every file in `Notes/` and `Foundational/` shows in the Notes tab; assigned to steps, it also shows in their panels.\n\n- **Add** a note with **+ Note** in the Notes tab or **+ New note** (first in a step's **+ Assign note** menu), or by putting its file in `Notes/` (copy `_template.md`). Until it's assigned, the Notes tab lists it under \"Not assigned yet\".\n- **Its title is its file name.** Change the title at the top of the open note and the file is renamed, with every `[[link]]` to it. Don't start the text with a `# Title`: the page shows the title above it.\n- **Edit** it on the page: open it and type. It saves a moment after you stop, and when you close it. The text formats itself as you type (the `#`, `**` and `-` show only on the line you're in), and `Ctrl Z` undoes typing. Once it's closed, `Ctrl Z` undoes the whole edit.\n- **Images:** paste or drop one into the text. It's copied into the note's `assets/` folder (made smaller if it's a big photo) and linked where it landed.\n- **Assign** it from a step's panel (**+ Assign note**, then pick it), or from the note's own **Steps** (**+ Assign**). **×** beside a step unassigns it. By hand, its `steps:` line lists the step IDs.\n- **Pillars and status are worked out for you.** Its pillars are the ones its text names (`P1`, `Pillar 2`) and its steps' Plans name. Its status follows its steps: **in use** on a kept step, **under test** on open ones, **dropped** if they were all discarded or superseded, and an **idea** until it's assigned.\n- **Where it came from** goes in the text, like any link: `From [[VOPUS mini-game ideas]], idea 8.`\n\nA note's whole header:\n\n```\n---\nsteps: [AR-06, AR-15]\n---\n```\n\n***\n\n## Troubleshooting\n\nWhen the build stops, it says why in the terminal. On the page, the edit is undone and the error shows.\n\n- **It stops** on:\n  - a bad status or scale;\n  - an unknown parent;\n  - a minor step on a different branch from its parent;\n  - a major step reusing a branch name;\n  - a step added to a merged branch;\n  - a merge of a branch with open steps;\n  - a note naming a step that doesn't exist.\n- **A pillar needs a key:** each `## 1. Name` heading in `Game Design Pillars.md` needs a `` Key: `name` `` line under it. Rename or reorder the pillars freely, but keep the keys.\n- **It warns** about missing images or files, a step whose owner isn't in `Settings.md`, an `owner:` on a minor step, `[[links]]` to no note, and images in `Changelog/images/` or a folder's `assets/` that no step or note shows.\n- **Delete is refused** while another step builds on the step or names it as its replacement, or while a note is assigned to it. Change or unassign those first.\n- **The editor won't start:** it needs Python 3. If another program holds its port, run `python3 Changelog/serve.py 8124`.\n"
 }</script>
 <script src="assets/marked.min.js"></script>
 <script src="assets/changelog.js"></script>
